@@ -400,7 +400,7 @@
                         <span class="bg-amber-400 text-emerald-950 text-xs font-bold px-3 py-1 rounded-full">অনলাইন ভর্তি পোর্টাল</span>
                         <h3 class="text-2xl font-bold leading-snug">নতুন শিক্ষাবর্ষে অনলাইনে ভর্তির আবেদন করুন</h3>
                         <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
-                            ঘরে বসেই ১ম থেকে ১০ম শ্রেণিতে ভর্তির প্রাথমিক আবেদন সম্পন্ন করুন। আবেদন জমা দেওয়ার সাথে সাথেই শিক্ষার্থী ডাটাবেসে তথ্য সংরক্ষিত হবে।
+                            ঘরে বসেই ১ম থেকে ১০ম শ্রেণিতে ভর্তির প্রাথমিক আবেদন সম্পন্ন করুন। আবেদন জমা দেওয়ার পর স্কুল কর্তৃপক্ষ যাচাই করে অনুমোদন দিলে তথ্য শিক্ষার্থী তালিকায় যুক্ত হবে।
                         </p>
                     </div>
                     <div class="space-y-2 text-xs text-emerald-200 pt-6 border-t border-white/15 mt-6">
@@ -414,7 +414,7 @@
                             <i class="fas fa-file-download"></i> পূর্বের আবেদন কপি ডাউনলোড করুন
                         </div>
                         <form onsubmit="event.preventDefault(); findAndDownloadAdmissionCopy();" class="flex gap-2">
-                            <input type="text" id="pub-adm-lookup-query" placeholder="আইডি (STD-2601) বা মোবাইল নম্বর" class="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white placeholder-emerald-200/70 text-xs font-semibold focus:outline-none focus:border-amber-400">
+                            <input type="text" id="pub-adm-lookup-query" placeholder="আবেদন আইডি (যেমন ADM26-K7QX9M2P)" class="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white placeholder-emerald-200/70 text-xs font-semibold focus:outline-none focus:border-amber-400">
                             <button type="submit" class="bg-amber-400 hover:bg-amber-500 text-emerald-950 font-bold px-3 py-2 rounded-xl text-xs shrink-0 transition">
                                 ডাউনলোড
                             </button>
@@ -809,6 +809,11 @@
                 <!-- MODULE 2: STUDENTS MANAGEMENT (শিক্ষার্থী ব্যবস্থাপনা) -->
                 <!-- ==================================================== -->
                 <section id="module-students" class="app-module hidden space-y-5">
+                    <div id="fb-adm-card" class="bg-white p-4 rounded-2xl border border-amber-200 shadow-xs space-y-3">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2 text-sm sm:text-base"><i class="fas fa-inbox text-amber-600"></i> অনলাইন ভর্তি আবেদন (যাচাই বাকি) <span id="fb-adm-count" class="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full">0</span></h3>
+                        <p id="fb-adm-note" class="hidden text-xs font-semibold p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900"></p>
+                        <div id="fb-adm-list" class="space-y-2"></div>
+                    </div>
                     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
@@ -3736,82 +3741,86 @@
                 `;
             }
 
-            function submitPublicAdmission(e) {
+            async function submitPublicAdmission(e) {
                 if (e && typeof e.preventDefault === 'function') e.preventDefault();
-                const cls = document.getElementById('pub-adm-class').value;
-                const classCount = db.students.filter(s => s.className === cls).length;
-                const photoVal = (document.getElementById('pub-adm-photo')?.value || '').trim();
-                const newStudent = {
-                    id: 's_' + Date.now(),
-                    code: `STD-26${(db.students.length + 1).toString().padStart(2, '0')}`,
-                    roll: classCount + 1,
-                    admissionDate: new Date().toISOString().split('T')[0],
-                    nameBn: document.getElementById('pub-adm-name-bn').value.trim(),
-                    nameEn: document.getElementById('pub-adm-name-en').value.trim(),
-                    className: cls,
-                    section: 'ক',
+                const form = e && e.target;
+                if (typeof window.__submitAdmissionToCloud !== 'function') {
+                    showToast('সার্ভারের সাথে সংযোগ প্রস্তুত নয়। ইন্টারনেট দেখে কিছুক্ষণ পর আবার চেষ্টা করুন।', 'error');
+                    return;
+                }
+                const val = (id) => (document.getElementById(id)?.value || '').trim();
+                const appData = {
+                    nameBn: val('pub-adm-name-bn'),
+                    nameEn: val('pub-adm-name-en'),
+                    className: document.getElementById('pub-adm-class').value,
                     group: document.getElementById('pub-adm-group').value,
-                    father: document.getElementById('pub-adm-father').value.trim(),
-                    mother: document.getElementById('pub-adm-mother').value.trim(),
-                    birthReg: document.getElementById('pub-adm-birth-reg')?.value.trim() || '',
+                    father: val('pub-adm-father'),
+                    mother: val('pub-adm-mother'),
+                    birthReg: val('pub-adm-birth-reg'),
                     dob: document.getElementById('pub-adm-dob')?.value || '',
-                    phone: document.getElementById('pub-adm-phone').value.trim(),
-                    address: document.getElementById('pub-adm-address').value.trim(),
-                    photo: photoVal
+                    phone: val('pub-adm-phone'),
+                    address: val('pub-adm-address'),
+                    photo: val('pub-adm-photo')
                 };
-                db.students.push(newStudent);
-                recordAuditLog(`অনলাইন ওয়েবসাইট থেকে নতুন ভর্তি আবেদন জমা হয়েছে: ${newStudent.nameBn} (${cls} শ্রেণি)`);
-                saveDatabase();
-                e.target.reset();
-                syncImagePreviewInput('pub-adm-photo', 'pub-adm-photo-preview');
-                renderPublicWebsite();
+                const submitBtn = form ? form.querySelector('[type="submit"]') : null;
+                if (submitBtn) submitBtn.disabled = true;
+                try {
+                    const saved = await window.__submitAdmissionToCloud(appData);
+                    const view = Object.assign({ code: 'অনুমোদন সাপেক্ষে', section: 'ক', roll: '—', admissionDate: saved.submittedDate }, saved);
+                    if (form) form.reset();
+                    syncImagePreviewInput('pub-adm-photo', 'pub-adm-photo-preview');
 
-                const banner = document.getElementById('pub-adm-success-banner');
-                const titleEl = document.getElementById('pub-adm-success-title');
-                const metaEl = document.getElementById('pub-adm-success-meta');
-                const printBtn = document.getElementById('pub-adm-print-btn');
-                const dlBtn = document.getElementById('pub-adm-download-btn');
-                if (banner && titleEl && metaEl) {
-                    titleEl.textContent = `${newStudent.nameBn}-এর ভর্তি আবেদন কপি প্রস্তুত!`;
-                    metaEl.textContent = `আবেদন / শিক্ষার্থী আইডি: ${newStudent.code} | শ্রেণি: ${newStudent.className} | রোল: ${toBn(newStudent.roll)} | তারিখ: ${toBn(newStudent.admissionDate)}`;
-                    banner.classList.remove('hidden');
-                }
-                if (printBtn) {
-                    printBtn.onclick = () => printAdmissionApplicationCopy(newStudent.id);
-                }
-                if (dlBtn) {
-                    dlBtn.onclick = () => downloadAdmissionApplicationCopy(newStudent.id);
-                }
+                    const banner = document.getElementById('pub-adm-success-banner');
+                    const titleEl = document.getElementById('pub-adm-success-title');
+                    const metaEl = document.getElementById('pub-adm-success-meta');
+                    const printBtn = document.getElementById('pub-adm-print-btn');
+                    const dlBtn = document.getElementById('pub-adm-download-btn');
+                    if (banner && titleEl && metaEl) {
+                        titleEl.textContent = `${view.nameBn}-এর ভর্তি আবেদন জমা হয়েছে! আবেদন আইডি সংরক্ষণ করুন।`;
+                        metaEl.textContent = `আবেদন আইডি: ${view.appId} | শ্রেণি: ${view.className} | তারিখ: ${toBn(view.submittedDate)} | স্কুল কর্তৃপক্ষ যাচাই করে অনুমোদন দেবে`;
+                        banner.classList.remove('hidden');
+                    }
+                    if (printBtn) printBtn.onclick = () => printAdmissionApplicationCopy(view);
+                    if (dlBtn) dlBtn.onclick = () => downloadAdmissionApplicationCopy(view);
 
-                showToast(`অভিনন্দন! ${newStudent.nameBn}-এর ভর্তি আবেদন সফলভাবে গৃহীত হয়েছে (আইডি: ${newStudent.code})।`);
-                printAdmissionApplicationCopy(newStudent.id);
+                    showToast(`আবেদন সফলভাবে জমা হয়েছে (আইডি: ${view.appId})। এই আইডিটি সংরক্ষণ করুন।`);
+                    printAdmissionApplicationCopy(view);
+                } catch (err) {
+                    showToast('আবেদন জমা হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।', 'error');
+                } finally {
+                    if (submitBtn) submitBtn.disabled = false;
+                }
             }
 
-            function findAndDownloadAdmissionCopy() {
+            async function findAndDownloadAdmissionCopy() {
                 const rawQ = (document.getElementById('pub-adm-lookup-query')?.value || '').trim();
                 if (!rawQ) {
-                    showToast('আবেদন কপি খুঁজতে শিক্ষার্থী আইডি বা মোবাইল নম্বর লিখুন।', 'error');
+                    showToast('আবেদন কপি খুঁজতে আপনার আবেদন আইডি লিখুন।', 'error');
                     return;
                 }
-                const normQ = normalizePinInput(rawQ).replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
-                const found = [...db.students].reverse().find(s => {
-                    const codeClean = (s.code || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
-                    const phoneClean = normalizePinInput(s.phone || '').replace(/[^0-9]/g, '');
-                    return codeClean === normQ || phoneClean === normQ || (s.nameBn && s.nameBn.includes(rawQ));
-                });
-                if (!found) {
-                    showToast('প্রদত্ত আইডি বা মোবাইল নম্বরে কোনো ভর্তি আবেদন পাওয়া যায়নি!', 'error');
+                if (typeof window.__fetchAdmission !== 'function') {
+                    showToast('সার্ভারের সাথে সংযোগ প্রস্তুত নয়। কিছুক্ষণ পর আবার চেষ্টা করুন।', 'error');
                     return;
                 }
-                downloadAdmissionApplicationCopy(found.id);
-                printAdmissionApplicationCopy(found.id);
+                try {
+                    const a = await window.__fetchAdmission(rawQ.toUpperCase().replace(/\s+/g, ''));
+                    if (!a) {
+                        showToast('এই আইডিতে কোনো ভর্তি আবেদন পাওয়া যায়নি!', 'error');
+                        return;
+                    }
+                    const view = Object.assign({ code: a.studentCode || 'অনুমোদন সাপেক্ষে', section: 'ক', roll: '—', admissionDate: a.submittedDate }, a);
+                    downloadAdmissionApplicationCopy(view);
+                    printAdmissionApplicationCopy(view);
+                } catch (err) {
+                    showToast('আবেদন খুঁজে আনা যায়নি। ইন্টারনেট সংযোগ দেখুন।', 'error');
+                }
             }
 
             function buildAdmissionApplicationCopyHTML(studentId) {
-                const st = db.students.find(x => x.id === studentId);
+                const st = (studentId && typeof studentId === 'object') ? studentId : db.students.find(x => x.id === studentId);
                 if (!st) return '';
                 const info = db.schoolInfo;
-                const appSerial = `ADM-${toBn(info.year || '২০২৬')}-${st.code.replace(/[^0-9]/g, '') || toBn(st.roll)}`;
+                const appSerial = st.appId || `ADM-${toBn(info.year || '২০২৬')}-${st.code.replace(/[^0-9]/g, '') || toBn(st.roll)}`;
 
                 return `
                     <div class="border-4 border-double border-emerald-950 p-6 sm:p-8 bg-white max-w-3xl mx-auto">
@@ -3909,17 +3918,17 @@
             }
 
             function printAdmissionApplicationCopy(studentId) {
-                const st = db.students.find(x => x.id === studentId);
+                const st = (studentId && typeof studentId === 'object') ? studentId : db.students.find(x => x.id === studentId);
                 if (!st) return;
-                const html = buildAdmissionApplicationCopyHTML(studentId);
-                openPrintModal(`অনলাইন ভর্তি আবেদন কপি - ${st.nameBn} (${st.code})`, html);
+                const html = buildAdmissionApplicationCopyHTML(st);
+                openPrintModal(`অনলাইন ভর্তি আবেদন কপি - ${st.nameBn} (${st.appId || st.code})`, html);
             }
 
             function downloadAdmissionApplicationCopy(studentId) {
-                const st = db.students.find(x => x.id === studentId);
+                const st = (studentId && typeof studentId === 'object') ? studentId : db.students.find(x => x.id === studentId);
                 if (!st) return;
-                lastPrintTitle = `Admission_Copy_${st.code}_${st.nameBn}`;
-                lastPrintHtml = buildAdmissionApplicationCopyHTML(studentId);
+                lastPrintTitle = `Admission_Copy_${st.appId || st.code}_${st.nameBn}`;
+                lastPrintHtml = buildAdmissionApplicationCopyHTML(st);
                 downloadPrintableDocument();
             }
 
@@ -6357,6 +6366,25 @@
             window.__appSubmitPublicAdmission = submitPublicAdmission;
             window.__appLogoutAdminSession = logoutAdminSession;
             window.__recordAudit = function(t) { recordAuditLog(t); saveDatabase(); };
+            window.__addStudentFromApplication = function(a) {
+                const cls = a.className;
+                const classCount = db.students.filter(s => s.className === cls).length;
+                const st = {
+                    id: 's_' + Date.now(),
+                    code: `STD-26${(db.students.length + 1).toString().padStart(2, '0')}`,
+                    roll: classCount + 1,
+                    admissionDate: a.submittedDate || new Date().toISOString().split('T')[0],
+                    nameBn: a.nameBn, nameEn: a.nameEn || '', className: cls, section: 'ক', group: a.group || '',
+                    father: a.father || '', mother: a.mother || '', birthReg: a.birthReg || '', dob: a.dob || '',
+                    phone: a.phone || '', address: a.address || '', photo: a.photo || ''
+                };
+                db.students.push(st);
+                recordAuditLog(`অনলাইন ভর্তি আবেদন অনুমোদন করা হয়েছে: ${st.nameBn} (${cls} শ্রেণি, আবেদন ${a.appId})`);
+                saveDatabase();
+                renderStudentsTable();
+                renderDashboard();
+                return { id: st.id, code: st.code, roll: st.roll };
+            };
 
             window.__bindCloudSync = function(writerFn, onCloudLoadedFn) {
                 cloudWriter = writerFn;
@@ -6446,7 +6474,6 @@
     <!-- ==================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // For Firebase JS SDK v7.20.0 and later, measurementId is optional
@@ -6462,11 +6489,8 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        const rtdb = getDatabase(app);
         const firestore = getFirestore(app);
 
-        const schoolPath = "schoolManagement/ksidm_2026";
-        const rtdbRef = ref(rtdb, schoolPath);
         const fsDocRef = doc(firestore, "schools", "ksidm_2026");
 
         let isApplyingRemoteState = false;
@@ -6485,8 +6509,10 @@
                     if (payload.data === lastSerializedPush) return;
                     lastSerializedPush = payload.data;
 
-                    set(rtdbRef, payload).catch(() => {});
-                    setDoc(fsDocRef, payload, { merge: true }).catch(() => {});
+                    setDoc(fsDocRef, payload, { merge: true }).catch((err) => {
+                        lastSerializedPush = "";
+                        window.dispatchEvent(new CustomEvent("cloud-push-failed", { detail: (err && err.code) || "unknown" }));
+                    });
                 },
                 (initialDb) => {
                     const applyIncomingRaw = (rawStr) => {
@@ -6507,27 +6533,20 @@
                         }
                     };
 
-                    onValue(rtdbRef, (snap) => {
-                        const val = snap.val();
-                        if (val && val.data) {
-                            applyIncomingRaw(val.data);
-                        } else if (val && val.schoolInfo && Array.isArray(val.students)) {
-                            applyIncomingRaw(JSON.stringify(val));
-                        } else if (initialDb) {
-                            const initRaw = JSON.stringify(initialDb);
-                            lastSerializedPush = initRaw;
-                            set(rtdbRef, { data: initRaw, updatedAt: Date.now() }).catch(() => {});
-                            setDoc(fsDocRef, { data: initRaw, updatedAt: Date.now() }, { merge: true }).catch(() => {});
-                        }
-                    });
-
                     onSnapshot(fsDocRef, (snap) => {
-                        if (!snap.exists()) return;
+                        if (!snap.exists()) {
+                            if (initialDb) {
+                                const initRaw = JSON.stringify(initialDb);
+                                lastSerializedPush = initRaw;
+                                setDoc(fsDocRef, { data: initRaw, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+                            }
+                            return;
+                        }
                         const docData = snap.data();
                         if (docData && docData.data) {
                             applyIncomingRaw(docData.data);
                         }
-                    });
+                    }, () => {});
                 }
             );
         }
@@ -6901,7 +6920,7 @@
     import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
              createUserWithEmailAndPassword, deleteUser, setPersistence, browserSessionPersistence }
         from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, writeBatch, serverTimestamp }
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp }
         from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const app = getApp();
@@ -6931,7 +6950,8 @@
 
     const state = { user: null, profile: null, users: [], unsubProfile: null, unsubUsers: null,
                     wantEnter: false, bootstrapping: false, idle: null, editingUid: null,
-                    legacyDisabled: false, bootstrapped: null, bsTried: false, delArm: null };
+                    legacyDisabled: false, bootstrapped: null, bsTried: false, delArm: null,
+                    unsubAdm: null, admissions: [], admErr: '' };
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -7053,6 +7073,18 @@
         return r;
     };
 
+    /* Block the old ID/PIN login (and its recovery) once the super admin switches it off */
+    ['verifyAdminLogin', '__appVerifyAdminLogin', 'handleAdminPasswordRecovery'].forEach(n => {
+        const o = window[n]; if (typeof o !== 'function') return;
+        window[n] = function(e) {
+            if (state.legacyDisabled) {
+                if (e && typeof e.preventDefault === 'function') e.preventDefault();
+                toast('পুরনো আইডি-লগইন বন্ধ করা হয়েছে। ইমেইল দিয়ে লগইন করুন।', 'error'); return;
+            }
+            return o.apply(this, arguments);
+        };
+    });
+
     /* ---------- session ---------- */
     async function loadProfile(uid) { const s = await getDoc(doc(fs, COL, uid)); return s.exists() ? s.data() : null; }
     function activate(user, profile) {
@@ -7063,7 +7095,7 @@
         if (d && d.adminConfig) { d.adminConfig.isLocked = false; d.adminConfig.isAuthenticated = true; }
         applyAccessUI(); resetIdle(); watchOwnProfile(user.uid);
         if (isSuper()) watchUsers();
-        renderUsersCard();
+        watchAdmissions(); renderUsersCard();
     }
     function enterAdmin() {
         const d = window.__getCurrentDb && window.__getCurrentDb();
@@ -7075,9 +7107,9 @@
     }
     async function clearSession() {
         clearTimeout(state.idle);
-        if (state.unsubProfile) state.unsubProfile(); if (state.unsubUsers) state.unsubUsers();
-        state.unsubProfile = state.unsubUsers = null;
-        state.user = null; state.profile = null; state.users = [];
+        if (state.unsubProfile) state.unsubProfile(); if (state.unsubUsers) state.unsubUsers(); if (state.unsubAdm) state.unsubAdm();
+        state.unsubProfile = state.unsubUsers = state.unsubAdm = null;
+        state.user = null; state.profile = null; state.users = []; state.admissions = []; state.admErr = '';
         window.__fbProfile = null; window.__currentActorLabel = null;
         applyAccessUI(); renderUsersCard();
         try { await signOut(auth); } catch (e) {}
@@ -7097,7 +7129,7 @@
             state.profile = snap.data(); window.__fbProfile = state.profile; window.__currentActorLabel = actorLabel(state.profile);
             applyAccessUI(); ensureCurrentModuleAllowed();
             if (isSuper() && !state.unsubUsers) watchUsers();
-            renderUsersCard();
+            watchAdmissions(); renderUsersCard();
         }, () => {});
     }
     function watchUsers() {
@@ -7344,8 +7376,119 @@
         btn.disabled = false;
     };
 
+    /* ---------- online admissions (stored in their own collection) ---------- */
+    const ADM = 'school_admissions';
+    const bn = (v) => String(v).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+    const ADM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    function newAppId() {
+        const a = new Uint32Array(8); crypto.getRandomValues(a);
+        return 'ADM' + String(new Date().getFullYear() % 100).padStart(2, '0') + '-' + Array.from(a, n => ADM_CHARS[n % 32]).join('');
+    }
+    window.__submitAdmissionToCloud = async function(a) {
+        const lim = (v, n) => String(v == null ? '' : v).slice(0, n);
+        const photo = lim(a.photo, 400000);
+        if (photo.length > 190000) throw { code: 'photo-too-large' };
+        const appId = newAppId();
+        const data = {
+            appId, nameBn: lim(a.nameBn, 120), nameEn: lim(a.nameEn, 120), className: lim(a.className, 20), group: lim(a.group, 40),
+            father: lim(a.father, 120), mother: lim(a.mother, 120), birthReg: lim(a.birthReg, 40), dob: lim(a.dob, 20),
+            phone: lim(a.phone, 30), address: lim(a.address, 400), photo, status: 'pending',
+            submittedDate: new Date().toISOString().split('T')[0], createdAt: serverTimestamp()
+        };
+        await Promise.race([
+            setDoc(doc(fs, ADM, appId), data),
+            new Promise((_, rej) => setTimeout(() => rej({ code: 'timeout' }), 20000))
+        ]);
+        const { createdAt, ...saved } = data; return saved;
+    };
+    window.__fetchAdmission = async function(id) {
+        if (!/^ADM\d{2}-[A-Z2-9]{8}$/.test(id)) return null;
+        const snap = await getDoc(doc(fs, ADM, id));
+        return snap.exists() ? snap.data() : null;
+    };
+    function watchAdmissions() {
+        if (!state.profile || !can('students', 'view')) { if (state.unsubAdm) { state.unsubAdm(); state.unsubAdm = null; } state.admissions = []; renderAdmissions(); return; }
+        if (state.unsubAdm) return;
+        state.unsubAdm = onSnapshot(query(collection(fs, ADM), where('status', '==', 'pending')), (snap) => {
+            state.admissions = snap.docs.map(d => d.data()).sort((a, b) => String(b.submittedDate || '').localeCompare(String(a.submittedDate || '')));
+            state.admErr = ''; renderAdmissions();
+        }, (err) => { state.admErr = errMsg(err); renderAdmissions(); });
+    }
+    function admView(a) { return Object.assign({ code: a.studentCode || 'অনুমোদন সাপেক্ষে', section: 'ক', roll: '—', admissionDate: a.submittedDate }, a); }
+    function renderAdmissions() {
+        const list = $('fb-adm-list'); if (!list) return;
+        const note = $('fb-adm-note'), cnt = $('fb-adm-count');
+        let msg = '';
+        if (!state.profile) msg = 'আবেদনের তালিকা দেখতে ইমেইল দিয়ে (ইউজার লগইন ট্যাব) লগইন করুন।';
+        else if (!can('students', 'view')) msg = 'এই তালিকা দেখার অনুমতি আপনার নেই।';
+        else if (state.admErr) msg = state.admErr;
+        note.textContent = msg; note.classList.toggle('hidden', !msg);
+        cnt.textContent = bn(state.admissions.length);
+        if (msg) { list.innerHTML = ''; return; }
+        if (!state.admissions.length) { list.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">যাচাই বাকি কোনো অনলাইন আবেদন নেই।</p>'; return; }
+        const ed = can('students', 'edit');
+        list.innerHTML = state.admissions.map(a => `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="font-bold text-sm text-slate-900">${esc(a.nameBn)} <span class="text-xs font-semibold text-emerald-800">(${esc(a.className)} শ্রেণি${a.group ? ' • ' + esc(a.group) : ''})</span></div>
+                    <div class="text-xs text-slate-600">পিতা: ${esc(a.father)} • মোবাইল: ${esc(a.phone)}</div>
+                    <div class="text-[11px] text-slate-400 font-mono">${esc(a.appId)} • ${esc(a.submittedDate || '')}</div>
+                </div>
+                <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+                    <button type="button" onclick="fbUI.printAdmission('${esc(a.appId)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100"><i class="fas fa-print"></i> কপি</button>
+                    ${ed ? `<button type="button" onclick="fbUI.approveAdmission('${esc(a.appId)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white"><i class="fas fa-check"></i> অনুমোদন</button>
+                    <button type="button" id="fb-rej-${esc(a.appId)}" onclick="fbUI.rejectAdmission('${esc(a.appId)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white"><i class="fas fa-times"></i> বাতিল</button>` : ''}
+                </div>
+            </div>`).join('');
+    }
+    fbUI.printAdmission = function(id) { const a = state.admissions.find(x => x.appId === id); if (a) window.printAdmissionApplicationCopy(admView(a)); };
+    fbUI.approveAdmission = async function(id) {
+        if (!state.profile || !can('students', 'edit')) { toast('এই কাজটি করার অনুমতি আপনার নেই।', 'error'); return; }
+        const a = state.admissions.find(x => x.appId === id); if (!a) return;
+        const ref = doc(fs, ADM, id);
+        try {
+            const cur = await getDoc(ref);
+            if (!cur.exists() || cur.data().status !== 'pending') { toast('এই আবেদনটি ইতোমধ্যে প্রক্রিয়া করা হয়েছে।', 'info'); return; }
+            const res = window.__addStudentFromApplication(cur.data());
+            try {
+                await updateDoc(ref, { status: 'approved', studentCode: res.code, reviewedBy: state.user.uid, reviewedByName: state.profile.name, reviewedAt: serverTimestamp() });
+            } catch (e) { toast('শিক্ষার্থী তালিকায় যুক্ত হয়েছে, কিন্তু আবেদনের স্ট্যাটাস হালনাগাদ হয়নি। আবার অনুমোদন করবেন না। (' + errMsg(e) + ')', 'error'); return; }
+            toast(`${a.nameBn}-কে শিক্ষার্থী তালিকায় যুক্ত করা হয়েছে (আইডি: ${res.code})।`);
+        } catch (e) { toast(errMsg(e), 'error'); }
+    };
+    fbUI.rejectAdmission = async function(id) {
+        if (!state.profile || !can('students', 'edit')) { toast('এই কাজটি করার অনুমতি আপনার নেই।', 'error'); return; }
+        const a = state.admissions.find(x => x.appId === id); if (!a) return;
+        const btn = $('fb-rej-' + id), key = 'rej-' + id;
+        if (state.delArm !== key) {
+            state.delArm = key; if (btn) btn.innerHTML = 'নিশ্চিত?';
+            setTimeout(() => { if (state.delArm === key) { state.delArm = null; if (btn) btn.innerHTML = '<i class="fas fa-times"></i> বাতিল'; } }, 4000); return;
+        }
+        state.delArm = null;
+        try {
+            await updateDoc(doc(fs, ADM, id), { status: 'rejected', reviewedBy: state.user.uid, reviewedByName: state.profile.name, reviewedAt: serverTimestamp() });
+            audit(`অনলাইন ভর্তি আবেদন বাতিল করা হয়েছে: ${a.nameBn} (${a.appId})`);
+            toast('আবেদনটি বাতিল করা হয়েছে।', 'info');
+        } catch (e) { toast(errMsg(e), 'error'); }
+    };
+
+    /* cloud save failures should never be silent for logged-in staff */
+    let lastPushWarn = 0;
+    window.addEventListener('cloud-push-failed', (ev) => {
+        if (!window.__isAdminLoggedIn || Date.now() - lastPushWarn < 30000) return;
+        lastPushWarn = Date.now();
+        const c = ev.detail;
+        toast(c === 'permission-denied'
+            ? 'ক্লাউডে সংরক্ষণ হয়নি: ইমেইল দিয়ে লগইন না থাকলে বা অনুমতি না থাকলে পরিবর্তন শুধু এই ডিভাইসে থাকে। “ইউজার লগইন” ট্যাব থেকে লগইন করুন।'
+            : (c === 'invalid-argument' || c === 'resource-exhausted')
+                ? 'ক্লাউডে সংরক্ষণ হয়নি: ডাটা Firestore-এর ১ মেগাবাইট ডকুমেন্ট সীমা ছাড়িয়েছে (ছবির আকার কমাতে হবে)।'
+                : 'ক্লাউডে সংরক্ষণ হয়নি (' + c + ')। ইন্টারনেট দেখুন।', 'error');
+    });
+
     buildMatrix();
     checkBootstrap();
+    refreshLegacyTab();
+    renderAdmissions();
     </script>
 
 </body>
