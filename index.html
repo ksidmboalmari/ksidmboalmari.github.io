@@ -1627,24 +1627,6 @@
                                 </form>
                             </div>
 
-                            <div data-super-only="1" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-                                <h4 class="font-bold text-slate-800 border-b border-slate-100 pb-2.5 flex items-center gap-2">
-                                    <i class="fas fa-user-check text-emerald-700"></i> মডিউল অনুমতি নিয়ন্ত্রণ
-                                </h4>
-                                <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-xs sm:text-sm font-semibold">
-                                    <span>আইডি কার্ড, প্রবেশপত্র ও প্রশংসাপত্র প্রিন্ট অনুমতি</span>
-                                    <input type="checkbox" id="perm-id-print" onchange="updateAdminPermissions()" class="w-4 h-4 accent-emerald-700">
-                                </label>
-                                <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-xs sm:text-sm font-semibold">
-                                    <span>পরীক্ষার ফলাফল ও মার্কশিট প্রকাশ অনুমতি</span>
-                                    <input type="checkbox" id="perm-result-pub" onchange="updateAdminPermissions()" class="w-4 h-4 accent-emerald-700">
-                                </label>
-                                <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-xs sm:text-sm font-semibold">
-                                    <span>ফি কালেকশন ও রশিদ ইস্যু অনুমতি</span>
-                                    <input type="checkbox" id="perm-fee-collect" onchange="updateAdminPermissions()" class="w-4 h-4 accent-emerald-700">
-                                </label>
-                            </div>
-
                             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                                 <h4 class="font-bold text-slate-800 border-b border-slate-100 pb-2.5 flex items-center gap-2">
                                     <i class="fas fa-pen-fancy text-emerald-700"></i> সুপারিন্টেন্ডেন্টের বাণী ও প্রতিষ্ঠান পরিচিতি
@@ -1752,6 +1734,12 @@
                 <!-- MODULE 9: SETTINGS & BACKUP (সেটিংস ও ব্যাকআপ)         -->
                 <!-- ==================================================== -->
                 <section id="module-settings" class="app-module hidden space-y-6">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                        <h4 class="font-bold text-slate-800 flex items-center gap-2"><i class="fas fa-compress-arrows-alt text-emerald-700"></i> ছবি ছোট করুন (ডাটার আকার কমান)</h4>
+                        <p class="text-xs text-slate-600">শিক্ষার্থী, শিক্ষক, সভাপতি ও গ্যালারির আপলোড করা ছবিগুলো ছোট আকারের কোডে পরিবর্তন করা হবে। নতুন আপলোড করা ছবি এখন থেকে স্বয়ংক্রিয়ভাবেই ছোট হয়ে সংরক্ষিত হয়।</p>
+                        <button type="button" onclick="shrinkAllEmbeddedImages()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm shadow-xs transition"><i class="fas fa-compress mr-1"></i> সব ছবি ছোট করুন</button>
+                        <p id="img-opt-info" class="text-xs font-semibold text-emerald-900"></p>
+                    </div>
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                         <!-- School Info Form -->
                         <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
@@ -1894,7 +1882,7 @@
                                     <span id="cloud-sync-pill" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">অপেক্ষমাণ</span>
                                 </div>
                                 <p class="text-xs text-slate-500">
-                                    Firebase ছাড়াও অতিরিক্ত ব্যাকআপ হিসেবে ক্লাউড সিঙ্ক আইডি ব্যবহার করতে পারেন। (Firebase Realtime Database ও Firestore নিচে স্বয়ংক্রিয়ভাবে সংযুক্ত রয়েছে।)
+                                    Firebase ছাড়াও অতিরিক্ত ব্যাকআপ হিসেবে ক্লাউড সিঙ্ক আইডি ব্যবহার করতে পারেন। (Firebase Firestore নিচে স্বয়ংক্রিয়ভাবে সংযুক্ত রয়েছে।)
                                 </p>
                                 <input type="text" id="cloud-bin-id" placeholder="ক্লাউড সিঙ্ক আইডি (ঐচ্ছিক)" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono">
                                 <div class="flex flex-wrap gap-2">
@@ -2693,11 +2681,6 @@
                     isAuthenticated: false,
                     isLocked: true,
                     lastLogin: 'আজ',
-                    permissions: {
-                        idPrint: true,
-                        resultPublish: true,
-                        feeCollect: true
-                    },
                     auditLogs: [
                         { id: 'log_1', actor: 'সুপার এডমিন', action: 'সিস্টেম ইনিশিয়ালাইজড হয়েছে', time: 'আজ' },
                         { id: 'log_2', actor: 'সুপার এডমিন', action: 'বার্ষিক পরীক্ষা ২০২৬-এর টেবুলেশন শিট প্রস্তুত করা হয়েছে', time: 'আজ' }
@@ -2837,10 +2820,6 @@
                         ...(parsed.adminConfig || {}),
                         isAuthenticated: window.__isAdminLoggedIn === true,
                         isLocked: window.__isAdminLoggedIn !== true,
-                        permissions: {
-                            ...defaultDatabase.adminConfig.permissions,
-                            ...((parsed.adminConfig && parsed.adminConfig.permissions) || {})
-                        },
                         auditLogs: (parsed.adminConfig && parsed.adminConfig.auditLogs) || defaultDatabase.adminConfig.auditLogs
                     },
                     cloudSync: {
@@ -4918,10 +4897,6 @@
                 }
             }
 
-            function toggleFeeOtherInput() {
-                recalculateMultiFeeTotal();
-            }
-
             function filterFeeListByCategory(cat) {
                 const filterSel = document.getElementById('fee-list-filter');
                 if (filterSel) {
@@ -5864,18 +5839,6 @@
                 showToast('এডমিন আইডি ও পাসওয়ার্ড সফলভাবে সংরক্ষিত হয়েছে!');
             }
 
-            function updateAdminPermissions() {
-                const adm = db.adminConfig || defaultDatabase.adminConfig;
-                adm.permissions = {
-                    idPrint: document.getElementById('perm-id-print').checked,
-                    resultPublish: document.getElementById('perm-result-pub').checked,
-                    feeCollect: document.getElementById('perm-fee-collect').checked
-                };
-                recordAuditLog('সিস্টেম মডিউল অনুমতি হালনাগাদ করা হয়েছে');
-                saveDatabase();
-                showToast('মডিউল অনুমতি সংরক্ষিত হয়েছে।');
-            }
-
             function clearAuditLogs() {
                 openConfirm('অডিট লগ পরিষ্কার', 'আপনি কি সকল অডিট লগ মুছে ফেলতে চান?', () => {
                     db.adminConfig.auditLogs = [{
@@ -5936,11 +5899,6 @@
                 document.getElementById('adm-total-records').textContent = toBn(totalRecs);
                 document.getElementById('adm-total-logs').textContent = toBn((adm.auditLogs || []).length);
                 document.getElementById('adm-storage-mode').textContent = isCloudReady ? 'ক্লাউড + লোকাল' : 'লোকাল + মেমরি';
-
-                const perms = adm.permissions || { idPrint: true, resultPublish: true, feeCollect: true };
-                document.getElementById('perm-id-print').checked = Boolean(perms.idPrint);
-                document.getElementById('perm-result-pub').checked = Boolean(perms.resultPublish);
-                document.getElementById('perm-fee-collect').checked = Boolean(perms.feeCollect);
 
                 const logContainer = document.getElementById('admin-audit-list');
                 const logs = adm.auditLogs || [];
@@ -6047,6 +6005,43 @@
                 }
             }
 
+            /* ---- compact image encoding (small base64 text) ---- */
+            const IMG_BUDGET_PORTRAIT = 14000;   // characters, about 10 KB
+            const IMG_BUDGET_GALLERY = 70000;    // characters, about 50 KB
+            let __webpOk = null;
+            function supportsWebp() {
+                if (__webpOk === null) {
+                    try { __webpOk = document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp'); }
+                    catch (e) { __webpOk = false; }
+                }
+                return __webpOk;
+            }
+            function encodeImageToBudget(img, maxDim, maxChars) {
+                const mime = supportsWebp() ? 'image/webp' : 'image/jpeg';
+                let dim = maxDim;
+                let best = null;
+                while (dim >= 100) {
+                    let w = img.width, h = img.height;
+                    const scale = Math.min(1, dim / Math.max(w, h));
+                    w = Math.max(1, Math.round(w * scale));
+                    h = Math.max(1, Math.round(h * scale));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w; canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    for (const q of [0.82, 0.72, 0.62, 0.52, 0.42]) {
+                        const out = canvas.toDataURL(mime, q);
+                        if (!best || out.length < best.length) best = out;
+                        if (out.length <= maxChars) return out;
+                    }
+                    dim = Math.round(dim * 0.85);
+                }
+                return best;
+            }
+            function imageBudgetFor(maxDim) { return maxDim > 320 ? IMG_BUDGET_GALLERY : IMG_BUDGET_PORTRAIT; }
+
             function handleBrowseImageUpload(event, targetInputId, previewImgId, maxDim = 400) {
                 const file = event && event.target && event.target.files ? event.target.files[0] : null;
                 if (!file) return;
@@ -6058,27 +6053,12 @@
                 reader.onload = function(ev) {
                     const img = new Image();
                     img.onload = function() {
-                        const canvas = document.createElement('canvas');
-                        let w = img.width;
-                        let h = img.height;
-                        if (w > maxDim || h > maxDim) {
-                            if (w > h) {
-                                h = Math.round((h * maxDim) / w);
-                                w = maxDim;
-                            } else {
-                                w = Math.round((w * maxDim) / h);
-                                h = maxDim;
-                            }
-                        }
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
-                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                        const startDim = maxDim > 320 ? maxDim : Math.min(maxDim, 280);
+                        const compressedDataUrl = encodeImageToBudget(img, startDim, imageBudgetFor(maxDim));
                         const targetInput = document.getElementById(targetInputId);
                         if (targetInput) targetInput.value = compressedDataUrl;
                         syncImagePreviewInput(targetInputId, previewImgId);
-                        showToast('ছবি সফলভাবে নির্বাচন ও প্রস্তুত করা হয়েছে!');
+                        showToast(`ছবি প্রস্তুত করা হয়েছে (আকার প্রায় ${Math.max(1, Math.round(compressedDataUrl.length / 1024))} KB)।`);
                     };
                     img.onerror = function() {
                         showToast('ছবিটি লোড করা সম্ভব হয়নি। অন্য ছবি চেষ্টা করুন।', 'error');
@@ -6087,6 +6067,45 @@
                 };
                 reader.readAsDataURL(file);
                 event.target.value = '';
+            }
+
+            /* shrink photos that are already stored in the data */
+            function loadImageFromSrc(src) {
+                return new Promise((resolve, reject) => {
+                    const im = new Image();
+                    im.onload = () => resolve(im);
+                    im.onerror = reject;
+                    im.src = src;
+                });
+            }
+            async function shrinkAllEmbeddedImages() {
+                const targets = [];
+                (db.students || []).forEach(o => targets.push({ o, k: 'photo', max: 280, budget: IMG_BUDGET_PORTRAIT }));
+                (db.teachers || []).forEach(o => targets.push({ o, k: 'photo', max: 280, budget: IMG_BUDGET_PORTRAIT }));
+                if (db.schoolInfo) targets.push({ o: db.schoolInfo, k: 'presidentPhoto', max: 280, budget: IMG_BUDGET_PORTRAIT });
+                (db.galleryPhotos || []).forEach(o => targets.push({ o, k: 'url', max: 600, budget: IMG_BUDGET_GALLERY }));
+                const infoEl = document.getElementById('img-opt-info');
+                const sizeKB = () => Math.round(JSON.stringify(db).length / 1024);
+                const before = sizeKB();
+                let changed = 0, failed = 0;
+                for (const t of targets) {
+                    const v = t.o[t.k];
+                    if (typeof v !== 'string' || !v.startsWith('data:image/') || v.length <= t.budget) continue;
+                    try {
+                        const im = await loadImageFromSrc(v);
+                        const out = encodeImageToBudget(im, t.max, t.budget);
+                        if (out && out.length < v.length) { t.o[t.k] = out; changed++; }
+                    } catch (e) { failed++; }
+                }
+                const after = sizeKB();
+                if (changed > 0) {
+                    recordAuditLog(`ছবির আকার ছোট করা হয়েছে (${changed}টি ছবি, ডাটা ${before} KB থেকে ${after} KB)`);
+                    saveDatabase();
+                    refreshCurrentActiveView();
+                }
+                const msg = `মোট ডাটার আকার: ${before} KB → ${after} KB। ছোট করা ছবি: ${changed}টি${failed ? `, ব্যর্থ: ${failed}টি` : ''}। (Firestore ডকুমেন্টের সীমা ১০২৪ KB)`;
+                if (infoEl) infoEl.textContent = msg;
+                showToast(changed > 0 ? 'ছবিগুলো সফলভাবে ছোট করা হয়েছে।' : 'ছোট করার মতো বড় ছবি পাওয়া যায়নি।', changed > 0 ? 'success' : 'info');
             }
 
             function saveAdminGalleryPhoto(e) {
@@ -6299,7 +6318,6 @@
             window.markAllAttendance = markAllAttendance;
             window.updateAttendanceNote = updateAttendanceNote;
             window.saveAttendanceSheet = saveAttendanceSheet;
-            window.toggleFeeOtherInput = toggleFeeOtherInput;
             window.recalculateMultiFeeTotal = recalculateMultiFeeTotal;
             window.filterFeeListByCategory = filterFeeListByCategory;
             window.switchFeeLedgerView = switchFeeLedgerView;
@@ -6339,7 +6357,6 @@
             window.handleBrowseImageUpload = handleBrowseImageUpload;
             window.syncImagePreviewInput = syncImagePreviewInput;
             window.saveAdminCredentials = saveAdminCredentials;
-            window.updateAdminPermissions = updateAdminPermissions;
             window.clearAuditLogs = clearAuditLogs;
             window.openAdminAuthModal = openAdminAuthModal;
             window.verifyAdminLogin = verifyAdminLogin;
@@ -6366,6 +6383,7 @@
             window.__appSubmitPublicAdmission = submitPublicAdmission;
             window.__appLogoutAdminSession = logoutAdminSession;
             window.__recordAudit = function(t) { recordAuditLog(t); saveDatabase(); };
+            window.shrinkAllEmbeddedImages = shrinkAllEmbeddedImages;
             window.__addStudentFromApplication = function(a) {
                 const cls = a.className;
                 const classCount = db.students.filter(s => s.className === cls).length;
@@ -6470,7 +6488,7 @@
     </script>
 
     <!-- ==================================================== -->
-    <!-- FIREBASE REALTIME DATABASE & FIRESTORE CLOUD SYNC     -->
+    <!-- FIREBASE FIRESTORE CLOUD SYNC     -->
     <!-- ==================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -6480,7 +6498,6 @@
         const firebaseConfig = {
           apiKey: "AIzaSyCIo9fpP2wSjRgmX3GknSx33oZWtwan9Cc",
           authDomain: "udcc-8a36c.firebaseapp.com",
-          databaseURL: "https://udcc-8a36c-default-rtdb.firebaseio.com",
           projectId: "udcc-8a36c",
           storageBucket: "udcc-8a36c.firebasestorage.app",
           messagingSenderId: "971272247818",
@@ -7048,7 +7065,7 @@
         attendance: ['setStudentAttendance', 'markAllAttendance', 'updateAttendanceNote', 'saveAttendanceSheet'],
         results: ['saveStudentMarks', 'addExamSubject', 'removeExamSubject', 'setMarksEntryMode', 'updateExamName', 'syncExamTitleFromControls'],
         routine: ['updateRoutineCell', 'publishNotice', 'deleteNotice'],
-        settings: ['saveSchoolInfo', 'setupOrPushCloudSync', 'pullFromCloudSync'],
+        settings: ['saveSchoolInfo', 'setupOrPushCloudSync', 'pullFromCloudSync', 'shrinkAllEmbeddedImages'],
         website: ['saveAdminQuickContent', 'saveAdminGalleryPhoto', 'saveGalleryPhoto', 'deleteGalleryPhoto']
     };
     Object.entries(EDIT).forEach(([key, names]) => names.forEach(n => guard(n, key, 'edit')));
@@ -7057,7 +7074,7 @@
      'printSelectedStudentsAdmitCards', 'printStudentAdmitCard', 'printBulkClassAdmitCards', 'generateCustomSingleAdmitCard', 'generateCustomBulkAdmitCards',
      'printStudentTestimonial', 'generateCustomTestimonial'].forEach(n => guard(n, 'students', 'view', 'idPrint'));
     guard('printMarksheet', 'results', 'view', 'resultPublish');
-    ['importFullJSON', 'exportFullJSON', 'confirmResetDemoData', 'clearAuditLogs', 'updateAdminPermissions', 'saveAdminCredentials', 'saveAdminRecoverySettings']
+    ['importFullJSON', 'exportFullJSON', 'confirmResetDemoData', 'clearAuditLogs', 'saveAdminCredentials', 'saveAdminRecoverySettings']
         .forEach(n => guard(n, null, null, null, true));
 
     const origOpen = window.openAdminAuthModal;
