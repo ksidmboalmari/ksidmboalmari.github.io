@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>কাজী সিরাজুল ইসলাম দাখিল মাদ্রাসা</title>
+    <title>পূর্ণাঙ্গ স্কুল ম্যানেজমেন্ট সিস্টেম - বাংলাদেশ মাধ্যমিক বিদ্যালয়</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali -->
@@ -230,7 +230,7 @@
                                 <span class="inline-block text-[11px] font-bold bg-amber-100 text-amber-950 px-2.5 py-0.5 rounded-full">
                                     সভাপতির প্রোফাইল
                                 </span>
-                                <h3 id="web-president-name" class="text-base sm:text-lg font-bold text-slate-900 truncate">আলহাজ্ব কাজী সিরাজুল ইসলাম</h3>
+                                <h3 id="web-president-name" class="text-base sm:text-lg font-bold text-slate-900 truncate">মোঃ আব্দুর রউফ খান</h3>
                                 <p class="text-xs font-semibold text-amber-800">
                                     <span id="web-president-designation">সভাপতি, ম্যানেজিং কমিটি</span> • <span id="web-pres-school">কাজী সিরাজুল ইসলাম দাখিল মাদ্রাসা</span>
                                 </p>
@@ -468,6 +468,16 @@
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">মাতার নাম *</label>
                                 <input type="text" id="pub-adm-mother" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-emerald-50/70 p-3 rounded-2xl border border-emerald-200">
+                            <div>
+                                <label for="pub-adm-birth-reg" class="block text-xs font-bold text-emerald-950 mb-1">জন্ম নিবন্ধন নম্বর (১৭ ডিজিট) *</label>
+                                <input type="text" id="pub-adm-birth-reg" required maxlength="17" placeholder="যেমন: 20122912345678901" class="w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl text-sm font-mono font-semibold">
+                            </div>
+                            <div>
+                                <label for="pub-adm-dob" class="block text-xs font-bold text-emerald-950 mb-1">জন্ম তারিখ *</label>
+                                <input type="date" id="pub-adm-dob" required class="w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl text-sm font-semibold">
                             </div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1537,10 +1547,36 @@
                         </div>
                     </div>
 
+                    <!-- Firebase Users & Access Management -->
+                    <div id="fb-users-card" data-super-only="1" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                            <h4 class="font-bold text-slate-800 flex items-center gap-2"><i class="fas fa-users-cog text-emerald-700"></i> ইউজার ও এক্সেস ম্যানেজমেন্ট</h4>
+                            <button type="button" id="fb-new-user-btn" onclick="fbUI.openUserModal()" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm shadow transition"><i class="fas fa-user-plus mr-1"></i> নতুন ইউজার তৈরি করুন</button>
+                        </div>
+                        <div id="fb-users-notice" class="hidden text-xs font-semibold p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900"></div>
+
+                        <form id="fb-bootstrap-box" onsubmit="fbUI.bootstrap(event)" class="hidden space-y-3 bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                            <div class="text-xs text-slate-700"><strong>প্রথম ধাপ:</strong> ইউজার তৈরি ও এক্সেস নিয়ন্ত্রণ চালু করতে আগে আপনার নিজের একটি <strong>সুপার এডমিন (ইমেইল)</strong> অ্যাকাউন্ট তৈরি করুন। এটি শুধু একবারই করা যায়।</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <input type="text" id="fb-bs-name" required placeholder="আপনার নাম" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold">
+                                <input type="email" id="fb-bs-email" required placeholder="আপনার ইমেইল" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold">
+                                <input type="password" id="fb-bs-pass" required minlength="6" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold">
+                            </div>
+                            <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition"><i class="fas fa-crown mr-1"></i> সুপার এডমিন অ্যাকাউন্ট তৈরি করুন</button>
+                        </form>
+
+                        <div id="fb-users-list" class="space-y-2"></div>
+
+                        <div id="fb-legacy-box" class="hidden flex items-center justify-between gap-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs">
+                            <span class="font-semibold text-rose-900">পুরনো আইডি-পাসওয়ার্ড (admin / PIN) লগইন ট্যাব: <span id="fb-legacy-state">চালু</span></span>
+                            <button type="button" id="fb-legacy-btn" onclick="fbUI.toggleLegacy()" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-bold">বন্ধ করুন</button>
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                         <!-- Left: Credentials, Permissions & Quick Website Content -->
                         <div class="lg:col-span-6 space-y-6">
-                            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                            <div data-super-only="1" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
                                 <h4 class="font-bold text-slate-800 border-b border-slate-100 pb-2.5 flex items-center gap-2">
                                     <i class="fas fa-key text-amber-500"></i> এডমিন আইডি ও পাসওয়ার্ড পরিবর্তন
                                 </h4>
@@ -1561,7 +1597,32 @@
                                 </form>
                             </div>
 
-                            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                            <div data-super-only="1" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                                <h4 class="font-bold text-slate-800 border-b border-slate-100 pb-2.5 flex items-center gap-2">
+                                    <i class="fas fa-life-ring text-sky-600"></i> পাসওয়ার্ড রিকভারি ও সিকিউরিটি সেটিংস
+                                </h4>
+                                <form onsubmit="event.preventDefault(); saveAdminRecoverySettings(event);" class="space-y-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">সিকিউরিটি প্রশ্ন (পাসওয়ার্ড ভুলে গেলে জিজ্ঞাসা করা হবে)</label>
+                                        <input type="text" id="adm-sec-question" required placeholder="যেমন: প্রতিষ্ঠানটি কত সালে স্থাপিত হয়েছিল?" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">সিকিউরিটি প্রশ্নের গোপন উত্তর *</label>
+                                            <input type="text" id="adm-sec-answer" required placeholder="যেমন: 1995" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">মাস্টার রিকভারি কোড (Master Key) *</label>
+                                            <input type="text" id="adm-master-key" required placeholder="যেমন: KSIDM-1995" class="w-full px-3 py-2 bg-amber-50 border border-amber-300 rounded-xl text-sm font-mono font-bold uppercase">
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="bg-sky-700 hover:bg-sky-800 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
+                                        <i class="fas fa-shield-alt mr-1"></i> রিকভারি তথ্য সংরক্ষণ করুন
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div data-super-only="1" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
                                 <h4 class="font-bold text-slate-800 border-b border-slate-100 pb-2.5 flex items-center gap-2">
                                     <i class="fas fa-user-check text-emerald-700"></i> মডিউল অনুমতি নিয়ন্ত্রণ
                                 </h4>
@@ -1636,7 +1697,7 @@
 
                         <!-- Right: Audit Logs & Admin Gallery Manager -->
                         <div class="lg:col-span-6 space-y-6">
-                            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                            <div data-super-only="1" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
                                 <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
                                     <h4 class="font-bold text-slate-800 flex items-center gap-2">
                                         <i class="fas fa-history text-sky-700"></i> সাম্প্রতিক কার্যকলাপের অডিট লগ
@@ -1936,6 +1997,17 @@
                     </div>
                 </div>
 
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="st-birth-reg" class="block text-xs font-bold text-slate-700 mb-1">জন্ম নিবন্ধন নম্বর (Birth Reg. No)</label>
+                        <input type="text" id="st-birth-reg" maxlength="17" placeholder="১৭ ডিজিটের জন্ম নিবন্ধন নম্বর" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-mono">
+                    </div>
+                    <div>
+                        <label for="st-dob" class="block text-xs font-bold text-slate-700 mb-1">জন্ম তারিখ (Date of Birth)</label>
+                        <input type="date" id="st-dob" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+                    </div>
+                </div>
+
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">বর্তমান ঠিকানা</label>
                     <input type="text" id="st-address" placeholder="গ্রাম/মহল্লা, ডাকঘর, উপজেলা, জেলা" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
@@ -2207,22 +2279,74 @@
         </div>
     </div>
 
-    <!-- Admin Login / Switch Modal -->
-    <div id="admin-auth-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <!-- Admin Login & Password Recovery Modal -->
+    <div id="admin-auth-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
             <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
-                <h3 class="font-bold text-base flex items-center gap-2">
-                    <i class="fas fa-shield-alt text-amber-400"></i> এডমিন লগইন ও ভেরিফিকেশন
+                <h3 class="font-bold text-base flex items-center gap-2" id="auth-modal-heading">
+                    <i class="fas fa-shield-alt text-amber-400"></i> নিরাপদ এডমিন লগইন ও ভেরিফিকেশন
                 </h3>
                 <button type="button" onclick="closeModal('admin-auth-modal')" class="text-slate-300 hover:text-white"><i class="fas fa-times"></i></button>
             </div>
-            <form onsubmit="event.preventDefault(); verifyAdminLogin(event);" class="p-5 space-y-4">
+
+            <!-- Auth mode tabs -->
+            <div id="auth-tabs" class="flex border-b border-slate-200 text-xs font-bold">
+                <button type="button" id="auth-tab-user" onclick="fbUI.setAuthTab('user')" class="flex-1 py-2.5 border-b-2 border-emerald-700 text-emerald-800 bg-emerald-50/50"><i class="fas fa-envelope mr-1"></i> ইউজার লগইন (ইমেইল)</button>
+                <button type="button" id="auth-tab-legacy" onclick="fbUI.setAuthTab('legacy')" class="flex-1 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800"><i class="fas fa-user-shield mr-1"></i> মূল এডমিন (আইডি)</button>
+            </div>
+
+            <!-- Firebase user login -->
+            <form id="fb-login-form" onsubmit="fbUI.login(event)" class="p-5 space-y-4">
+                <p class="text-xs text-slate-600 bg-emerald-50 border border-emerald-200 p-3 rounded-xl">এডমিন কর্তৃক তৈরি করা ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন। আপনার এক্সেস অনুমতি অনুযায়ী মডিউল দেখানো হবে।</p>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ইমেইল</label>
+                    <input type="email" id="fb-login-email" required autocomplete="username" placeholder="name@example.com" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-bold text-slate-700">পাসওয়ার্ড</label>
+                        <button type="button" onclick="fbUI.showReset(true)" class="text-xs font-bold text-emerald-700 hover:text-emerald-900 hover:underline">পাসওয়ার্ড ভুলে গেছেন?</button>
+                    </div>
+                    <div class="relative">
+                        <input type="password" id="fb-login-pass" required autocomplete="current-password" placeholder="পাসওয়ার্ড লিখুন..." class="w-full px-3.5 py-2.5 pr-10 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                        <button type="button" onclick="togglePasswordVisibility('fb-login-pass', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('admin-auth-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">বাতিল</button>
+                    <button type="submit" id="fb-login-btn" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow">লগইন করুন</button>
+                </div>
+            </form>
+
+            <!-- Firebase password reset by email -->
+            <form id="fb-reset-form" onsubmit="fbUI.sendReset(event)" class="hidden p-5 space-y-4">
+                <div class="bg-sky-50 border border-sky-200 text-sky-950 p-3 rounded-xl text-xs space-y-1">
+                    <div class="font-bold flex items-center gap-1.5"><i class="fas fa-life-ring text-sky-700"></i> ইমেইলের মাধ্যমে পাসওয়ার্ড রিকভারি</div>
+                    <p>আপনার ইমেইল দিন। সেই ঠিকানায় একটি লিংক যাবে, লিংকে ক্লিক করে নতুন পাসওয়ার্ড সেট করুন। (Spam/Junk ফোল্ডারও দেখুন)</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ইমেইল</label>
+                    <input type="email" id="fb-reset-email" required placeholder="name@example.com" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                </div>
+                <div class="flex items-center justify-between pt-2">
+                    <button type="button" onclick="fbUI.showReset(false)" class="text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1"><i class="fas fa-arrow-left"></i> লগইনে ফিরে যান</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow">রিসেট লিংক পাঠান</button>
+                </div>
+            </form>
+
+            <!-- View 1: Secure Login (legacy ID) -->
+            <form id="admin-login-form" onsubmit="event.preventDefault(); verifyAdminLogin(event);" class="hidden p-5 space-y-4">
+                <div id="auth-lockout-banner" class="hidden bg-rose-50 border border-rose-300 text-rose-800 text-xs font-bold p-3 rounded-xl flex items-center gap-2">
+                    <i class="fas fa-ban text-base shrink-0"></i>
+                    <span id="auth-lockout-text">অতিরিক্ত ভুল পাসওয়ার্ডের কারণে লগইন সাময়িক বন্ধ আছে।</span>
+                </div>
+
                 <p class="text-xs text-slate-600 bg-amber-50 border border-amber-200 p-3 rounded-xl">
                     এডমিন প্যানেল আনলক বা সেশন যাচাই করতে আপনার এডমিন আইডি এবং পাসওয়ার্ড দিন। (ডিফল্ট আইডি: <strong>admin</strong>, পাসওয়ার্ড: <strong>1234</strong> / <strong>১২৩৪</strong>)
                 </p>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">এডমিন আইডি (Admin ID)</label>
-                    <input type="text" id="auth-id-input" required placeholder="admin" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                    <input type="text" id="auth-id-input" required autocomplete="username" placeholder="admin" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">ভূমিকা (Role)</label>
@@ -2233,12 +2357,118 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">পাসওয়ার্ড (Password)</label>
-                    <input type="password" id="auth-pin-input" required placeholder="পাসওয়ার্ড লিখুন..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-bold text-slate-700">পাসওয়ার্ড (Password)</label>
+                        <button type="button" onclick="toggleAuthRecoveryView(true)" class="text-xs font-bold text-emerald-700 hover:text-emerald-900 hover:underline">
+                            পাসওয়ার্ড ভুলে গেছেন? রিকভার করুন
+                        </button>
+                    </div>
+                    <div class="relative">
+                        <input type="password" id="auth-pin-input" required autocomplete="current-password" placeholder="পাসওয়ার্ড লিখুন..." class="w-full px-3.5 py-2.5 pr-10 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                        <button type="button" onclick="togglePasswordVisibility('auth-pin-input', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('admin-auth-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">বাতিল</button>
                     <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow">লগইন নিশ্চিত করুন</button>
+                </div>
+            </form>
+
+            <!-- View 2: Password Recovery -->
+            <form id="admin-recovery-form" onsubmit="event.preventDefault(); handleAdminPasswordRecovery(event);" class="hidden p-5 space-y-3.5">
+                <div class="bg-sky-50 border border-sky-200 text-sky-950 p-3 rounded-xl text-xs space-y-1">
+                    <div class="font-bold flex items-center gap-1.5"><i class="fas fa-life-ring text-sky-700"></i> এডমিন পাসওয়ার্ড রিকভারি</div>
+                    <p>সিকিউরিটি প্রশ্নের উত্তর অথবা মাস্টার রিকভারি কোড (Master Key) ব্যবহার করে নতুন পাসওয়ার্ড সেট করুন।</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">রিকভারি পদ্ধতি</label>
+                    <select id="rec-method-select" onchange="switchRecoveryMethodFields()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-bold">
+                        <option value="question">সিকিউরিটি প্রশ্নের উত্তর দিয়ে</option>
+                        <option value="masterKey">মাস্টার রিকভারি কোড (Master Key) দিয়ে</option>
+                    </select>
+                </div>
+
+                <div id="rec-question-box" class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div class="text-xs font-bold text-emerald-900" id="rec-security-question-display">
+                        প্রশ্ন: প্রতিষ্ঠানটি কত সালে স্থাপিত হয়েছিল?
+                    </div>
+                    <input type="text" id="rec-security-answer-input" placeholder="গোপন উত্তর লিখুন (যেমন: 1995)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-semibold">
+                </div>
+
+                <div id="rec-masterkey-box" class="hidden space-y-2 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+                    <label class="block text-xs font-bold text-amber-950">মাস্টার রিকভারি কোড (Master Key)</label>
+                    <input type="text" id="rec-master-key-input" placeholder="যেমন: KSIDM-1995" class="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-sm font-mono font-bold uppercase">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">নতুন পাসওয়ার্ড *</label>
+                        <input type="password" id="rec-new-pass" required minlength="4" placeholder="নতুন পাসওয়ার্ড" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">পাসওয়ার্ড নিশ্চিত করুন *</label>
+                        <input type="password" id="rec-confirm-pass" required minlength="4" placeholder="পুনরায় লিখুন" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-2">
+                    <button type="button" onclick="toggleAuthRecoveryView(false)" class="text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1">
+                        <i class="fas fa-arrow-left"></i> লগইনে ফিরে যান
+                    </button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow">
+                        পাসওয়ার্ড রিসেট করুন
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase User Create/Edit Modal -->
+    <div id="fb-user-modal" class="fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between sticky top-0 z-10">
+                <h3 class="font-bold text-base flex items-center gap-2"><i class="fas fa-user-cog text-amber-400"></i> <span id="fb-user-modal-title">নতুন ইউজার</span></h3>
+                <button type="button" onclick="fbUI.closeUserModal()" class="text-slate-300 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="fbUI.saveUser(event)" class="p-5 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">নাম *</label>
+                        <input type="text" id="fb-u-name" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">ইমেইল *</label>
+                        <input type="email" id="fb-u-email" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                    </div>
+                    <div id="fb-u-pass-wrap">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">প্রাথমিক পাসওয়ার্ড (খালি রাখলে ইমেইলে লিংক যাবে)</label>
+                        <input type="text" id="fb-u-pass" minlength="6" placeholder="কমপক্ষে ৬ অক্ষর" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">ভূমিকা (Role)</label>
+                        <select id="fb-u-role" onchange="fbUI.applyPreset(this.value)" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></select>
+                    </div>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-slate-700 mb-2">মডিউল এক্সেস</div>
+                    <div id="fb-perm-matrix" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-slate-700 mb-2">বিশেষ অনুমতি</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-semibold">
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200"><input type="checkbox" id="fb-act-idPrint" class="w-4 h-4 accent-emerald-700"> আইডি/প্রবেশপত্র/সনদ প্রিন্ট</label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200"><input type="checkbox" id="fb-act-resultPublish" class="w-4 h-4 accent-emerald-700"> মার্কশিট প্রিন্ট/প্রকাশ</label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200"><input type="checkbox" id="fb-act-feeCollect" class="w-4 h-4 accent-emerald-700"> ফি আদায় ও খরচ এন্ট্রি</label>
+                    </div>
+                </div>
+                <label class="flex items-center gap-2 text-sm font-bold text-slate-800"><input type="checkbox" id="fb-u-active" checked class="w-4 h-4 accent-emerald-700"> অ্যাকাউন্ট সক্রিয়</label>
+                <p class="text-[11px] text-slate-500">সুপার এডমিন সব মডিউল ও ইউজার ম্যানেজমেন্টে পূর্ণ এক্সেস পান। “শুধু দেখা” মডিউলে তথ্য সংরক্ষণ/মুছে ফেলার কাজ বন্ধ থাকবে।</p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="fbUI.closeUserModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">বাতিল</button>
+                    <button type="submit" id="fb-u-save" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow">সংরক্ষণ করুন</button>
                 </div>
             </form>
         </div>
@@ -2759,7 +2989,7 @@
                 const timeStr = `${toBn(now.toLocaleDateString('bn-BD'))} ${toBn(now.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }))}`;
                 db.adminConfig.auditLogs.unshift({
                     id: 'log_' + Date.now() + '_' + Math.floor(Math.random() * 100),
-                    actor: db.adminConfig.role || 'সুপার এডমিন',
+                    actor: window.__currentActorLabel || db.adminConfig.role || 'সুপার এডমিন',
                     action: actionText,
                     time: timeStr
                 });
@@ -3272,7 +3502,8 @@
                 const badgeLabel = document.getElementById('header-admin-label');
                 if (badgeLabel) {
                     const authed = isAdminAuthenticated();
-                    badgeLabel.textContent = !authed ? `${adm.role} (লগইন প্রয়োজন)` : `${adm.role} (Active)`;
+                    const who = window.__currentActorLabel || adm.role;
+                    badgeLabel.textContent = !authed ? `${who} (লগইন প্রয়োজন)` : `${who} (Active)`;
                 }
             }
 
@@ -3522,6 +3753,8 @@
                     group: document.getElementById('pub-adm-group').value,
                     father: document.getElementById('pub-adm-father').value.trim(),
                     mother: document.getElementById('pub-adm-mother').value.trim(),
+                    birthReg: document.getElementById('pub-adm-birth-reg')?.value.trim() || '',
+                    dob: document.getElementById('pub-adm-dob')?.value || '',
                     phone: document.getElementById('pub-adm-phone').value.trim(),
                     address: document.getElementById('pub-adm-address').value.trim(),
                     photo: photoVal
@@ -3636,6 +3869,14 @@
                                 <tr>
                                     <th class="border border-slate-400 bg-slate-100 py-2 px-3 text-left">মাতার নাম</th>
                                     <td class="border border-slate-400 py-2 px-3 font-semibold">${st.mother}</td>
+                                </tr>
+                                <tr>
+                                    <th class="border border-slate-400 bg-slate-100 py-2 px-3 text-left">জন্ম নিবন্ধন নম্বর</th>
+                                    <td class="border border-slate-400 py-2 px-3 font-mono font-semibold">${toBn(st.birthReg) || '-'}</td>
+                                </tr>
+                                <tr>
+                                    <th class="border border-slate-400 bg-slate-100 py-2 px-3 text-left">জন্ম তারিখ</th>
+                                    <td class="border border-slate-400 py-2 px-3 font-semibold">${toBn(st.dob) || '-'}</td>
                                 </tr>
                                 <tr>
                                     <th class="border border-slate-400 bg-slate-100 py-2 px-3 text-left">অভিভাবকের মোবাইল নম্বর</th>
@@ -3950,6 +4191,8 @@
                     document.getElementById('st-group').value = s.group;
                     document.getElementById('st-father').value = s.father;
                     document.getElementById('st-mother').value = s.mother;
+                    document.getElementById('st-birth-reg').value = s.birthReg || '';
+                    document.getElementById('st-dob').value = s.dob || '';
                     document.getElementById('st-phone').value = s.phone;
                     document.getElementById('st-address').value = s.address || '';
                     document.getElementById('st-photo').value = s.photo || '';
@@ -3964,6 +4207,8 @@
                     document.getElementById('st-name-en').value = '';
                     document.getElementById('st-father').value = '';
                     document.getElementById('st-mother').value = '';
+                    document.getElementById('st-birth-reg').value = '';
+                    document.getElementById('st-dob').value = '';
                     document.getElementById('st-phone').value = '';
                     document.getElementById('st-address').value = '';
                     document.getElementById('st-photo').value = '';
@@ -3986,6 +4231,8 @@
                     group: document.getElementById('st-group').value,
                     father: document.getElementById('st-father').value.trim(),
                     mother: document.getElementById('st-mother').value.trim(),
+                    birthReg: document.getElementById('st-birth-reg')?.value.trim() || '',
+                    dob: document.getElementById('st-dob')?.value || '',
                     phone: document.getElementById('st-phone').value.trim(),
                     address: document.getElementById('st-address').value.trim(),
                     photo: document.getElementById('st-photo').value.trim()
@@ -4347,61 +4594,61 @@
                 openPrintModal(`শিক্ষার্থীর প্রশংসাপত্র - ${s.nameBn}`, html);
             }
 
-            function buildSingleAdmitCardHTML(s, opts = {}) {
-                const info = db.schoolInfo;
-                const examType = opts.examType || document.getElementById('res-exam-type')?.value || info.examType || 'বার্ষিক পরীক্ষা';
-                const examYear = opts.examYear || document.getElementById('res-exam-year')?.value || info.examYear || info.year || '২০২৬';
-                const examTitle = `${examType} ${examYear}`.trim();
-                const startDate = opts.startDate || '০২ ডিসেম্বর ২০২৬';
-                const roomInfo = opts.roomInfo || `${info.name} একাডেমিক ভবন`;
+           function buildSingleAdmitCardHTML(s, opts = {}) {
+    const info = db.schoolInfo;
+    const examType = opts.examType || document.getElementById('res-exam-type')?.value || info.examType || 'বার্ষিক পরীক্ষা';
+    const examYear = opts.examYear || document.getElementById('res-exam-year')?.value || info.examYear || info.year || '২০২৬';
+    const examTitle = `${examType} ${examYear}`.trim();
+    const startDate = opts.startDate || '০২ ডিসেম্বর ২০২৬';
+    const roomInfo = opts.roomInfo || `${info.name} একাডেমিক ভবন`;
 
-                return `
-                    <div class="border-2 border-emerald-950 rounded-xl p-3 bg-white break-inside-avoid">
-                        <!-- Header -->
-                        <div class="flex items-center justify-between gap-2 border-b border-emerald-900 pb-1.5 mb-2">
-                            <div class="text-left min-w-0">
-                                <h2 class="text-sm sm:text-base font-bold text-emerald-950 leading-tight truncate">${info.name}</h2>
-                                <p class="text-[10px] text-slate-600">${info.address} | স্থাপিত: ১৯৯৫ খ্রিঃ | EIIN: ${info.eiin}</p>
-                                <div class="mt-1 inline-flex items-center gap-1.5">
-                                    <span class="bg-emerald-900 text-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full">পরীক্ষার প্রবেশপত্র</span>
-                                    <span class="text-[11px] font-bold text-slate-800">${examTitle}</span>
-                                </div>
-                            </div>
-                            <div class="shrink-0">
-                                ${s.photo
-                                    ? `<img src="${s.photo}" onerror="this.outerHTML='<div class=\\'w-12 h-12 rounded-lg bg-slate-100 border border-emerald-800 flex items-center justify-center text-lg text-emerald-800\\'><i class=\\'fas fa-user-graduate\\'></i></div>'" alt="${s.nameBn}" class="w-12 h-12 rounded-lg object-cover border border-emerald-800">`
-                                    : `<div class="w-12 h-12 rounded-lg bg-slate-100 border border-emerald-800 flex items-center justify-center text-lg text-emerald-800"><i class="fas fa-user-graduate"></i></div>`
-                                }
-                            </div>
-                        </div>
-
-                        <!-- Student Details Grid -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[11px] bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 mb-1.5">
-                            <div class="flex justify-between"><span class="text-slate-600">পরীক্ষার্থীর নাম:</span><strong class="text-slate-950">${s.nameBn}</strong></div>
-                            <div class="flex justify-between"><span class="text-slate-600">রোল নম্বর:</span><strong class="text-emerald-900">${toBn(s.roll)}</strong></div>
-                            <div class="flex justify-between"><span class="text-slate-600">পিতার নাম:</span><strong>${s.father}</strong></div>
-                            <div class="flex justify-between"><span class="text-slate-600">আইডি / শ্রেণি:</span><strong class="font-mono">${s.code} • ${s.className} (${s.section})</strong></div>
-                            <div class="flex justify-between"><span class="text-slate-600">মাতার নাম:</span><strong>${s.mother}</strong></div>
-                            <div class="flex justify-between"><span class="text-slate-600">কেন্দ্র ও শুরু:</span><strong>${roomInfo} | ${startDate}</strong></div>
-                        </div>
-
-                        <!-- Instructions -->
-                        <div class="text-[10px] text-slate-700 bg-amber-50/70 border border-amber-200 rounded px-2 py-1 mb-2">
-                            <strong>নির্দেশাবলী:</strong> পরীক্ষা শুরুর ১৫ মিনিট পূর্বে আসন গ্রহণ করতে হবে; প্রবেশপত্র ছাড়া প্রবেশ নিষিদ্ধ ও মোবাইল ফোন সম্পূর্ণ নিষিদ্ধ।
-                        </div>
-
-                        <!-- Signatures -->
-                        <div class="flex justify-between items-end pt-2 text-[10px] font-bold text-slate-800">
-                            <div class="text-center">
-                                <div class="border-t border-slate-700 px-3 pt-0.5">শ্রেণি শিক্ষকের স্বাক্ষর</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="border-t border-slate-800 px-4 pt-0.5 text-emerald-950">${info.headmaster} (সুপারিন্টেন্ডেন্ট)</div>
-                            </div>
-                        </div>
+    return `
+        <div class="border-2 border-emerald-950 rounded-xl p-3 bg-white break-inside-avoid">
+            <!-- Header with Student Photo -->
+            <div class="flex items-center justify-between gap-3 border-b border-emerald-900 pb-2 mb-2">
+                <div class="text-left min-w-0 flex-1">
+                    <h2 class="text-sm sm:text-base font-bold text-emerald-950 leading-tight truncate">${info.name}</h2>
+                    <p class="text-[10px] text-slate-600">${info.address} | স্থাপিত: ১৯৯৫ খ্রিঃ | EIIN: ${info.eiin}</p>
+                    <div class="mt-1 inline-flex items-center gap-1.5">
+                        <span class="bg-emerald-900 text-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full">পরীক্ষার প্রবেশপত্র</span>
+                        <span class="text-[11px] font-bold text-slate-800">${examTitle}</span>
                     </div>
-                `;
-            }
+                </div>
+                <div class="shrink-0 text-center">
+                    ${s.photo
+                        ? `<img src="${s.photo}" onerror="this.outerHTML='<div class=\\'w-16 h-20 rounded-lg bg-slate-100 border-2 border-emerald-800 flex flex-col items-center justify-center text-emerald-800 p-1\\'><i class=\\'fas fa-user-graduate text-xl\\'></i><span class=\\'text-[8px] font-bold mt-0.5\\'>ছবি</span></div>'" alt="${s.nameBn}" class="w-16 h-20 rounded-lg object-cover border-2 border-emerald-800 shadow-2xs">`
+                        : `<div class="w-16 h-20 rounded-lg bg-slate-100 border-2 border-dashed border-emerald-800 flex flex-col items-center justify-center text-emerald-800 p-1"><i class="fas fa-user-graduate text-xl"></i><span class="text-[8px] font-bold mt-0.5 text-slate-600">শিক্ষার্থীর ছবি</span></div>`
+                    }
+                </div>
+            </div>
+
+            <!-- Student Details Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[11px] bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 mb-1.5">
+                <div class="flex justify-between"><span class="text-slate-600">পরীক্ষার্থীর নাম:</span><strong class="text-slate-950">${s.nameBn}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-600">রোল নম্বর:</span><strong class="text-emerald-900">${toBn(s.roll)}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-600">পিতার নাম:</span><strong>${s.father}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-600">আইডি / শ্রেণি:</span><strong class="font-mono">${s.code} • ${s.className} (${s.section})</strong></div>
+                <div class="flex justify-between"><span class="text-slate-600">মাতার নাম:</span><strong>${s.mother}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-600">কেন্দ্র ও শুরু:</span><strong>${roomInfo} | ${startDate}</strong></div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="text-[10px] text-slate-700 bg-amber-50/70 border border-amber-200 rounded px-2 py-1 mb-2">
+                <strong>নির্দেশাবলী:</strong> পরীক্ষা শুরুর ১৫ মিনিট পূর্বে আসন গ্রহণ করতে হবে; প্রবেশপত্র ছাড়া প্রবেশ নিষিদ্ধ ও মোবাইল ফোন সম্পূর্ণ নিষিদ্ধ।
+            </div>
+
+            <!-- Signatures -->
+            <div class="flex justify-between items-end pt-2 text-[10px] font-bold text-slate-800">
+                <div class="text-center">
+                    <div class="border-t border-slate-700 px-3 pt-0.5">শ্রেণি শিক্ষকের স্বাক্ষর</div>
+                </div>
+                <div class="text-center">
+                    <div class="border-t border-slate-800 px-4 pt-0.5 text-emerald-950">${info.headmaster} (সুপারিন্টেন্ডেন্ট)</div>
+                </div>
+            </div>
+        </div>
+    `;
+}
 
             function printStudentAdmitCard(studentId, customOpts = {}) {
                 const s = db.students.find(x => x.id === studentId);
@@ -5367,96 +5614,107 @@
                 downloadFile(csv, `Result_${cls}.csv`, 'text/csv;charset=utf-8;');
             }
 
-            function printMarksheet(studentId) {
-                const st = db.students.find(s => s.id === studentId);
-                if (!st) return;
-                const ranked = getClassRankedResults(st.className);
-                const res = ranked.find(r => r.student.id === studentId);
-                const info = db.schoolInfo;
+           function printMarksheet(studentId) {
+    const st = db.students.find(s => s.id === studentId);
+    if (!st) return;
+    const ranked = getClassRankedResults(st.className);
+    const res = ranked.find(r => r.student.id === studentId);
+    const info = db.schoolInfo;
 
-                const highestMap = {};
-                db.subjects.forEach(sub => {
-                    let max = 0;
-                    ranked.forEach(r => { if (r.subjectResults[sub.id].obtained > max) max = r.subjectResults[sub.id].obtained; });
-                    highestMap[sub.id] = max;
-                });
+    const highestMap = {};
+    db.subjects.forEach(sub => {
+        let max = 0;
+        ranked.forEach(r => { if (r.subjectResults[sub.id].obtained > max) max = r.subjectResults[sub.id].obtained; });
+        highestMap[sub.id] = max;
+    });
 
-                const totalFull = db.subjects.reduce((acc, s) => acc + s.fullMarks, 0);
+    const totalFull = db.subjects.reduce((acc, s) => acc + s.fullMarks, 0);
 
-                const html = `
-                    <div class="border-4 border-double border-emerald-950 p-5 sm:p-7">
-                        <div class="text-center border-b-2 border-emerald-900 pb-3 mb-4">
-                            <h1 class="text-2xl font-bold text-emerald-950">${info.name}</h1>
-                            <p class="text-xs text-slate-700">${info.address} | EIIN: ${info.eiin}</p>
-                            <div class="inline-block bg-emerald-900 text-white text-xs font-bold px-4 py-1 rounded-full mt-2">
-                                একাডেমিক ট্রান্সক্রিপ্ট / নম্বরপত্র (ACADEMIC TRANSCRIPT)
-                            </div>
-                            <p class="text-sm font-bold text-slate-800 mt-1">${info.examName}</p>
-                        </div>
-                        <div class="grid grid-cols-12 gap-4 mb-5 text-xs">
-                            <div class="col-span-7 bg-slate-50 border border-slate-300 rounded-lg p-3 space-y-1.5">
-                                <div class="flex justify-between"><span>শিক্ষার্থীর নাম:</span><strong class="text-sm">${st.nameBn}</strong></div>
-                                <div class="flex justify-between"><span>আইডি নং:</span><strong>${st.code}</strong></div>
-                                <div class="flex justify-between"><span>শ্রেণি ও শাখা:</span><strong>${st.className} (${st.section})</strong></div>
-                                <div class="flex justify-between"><span>রোল নং:</span><strong>${toBn(st.roll)}</strong></div>
-                                <div class="flex justify-between"><span>মেধাক্রম:</span><strong class="text-emerald-800">${res.merit ? toBn(res.merit) + 'ম স্থান' : 'প্রযোজ্য নয়'}</strong></div>
-                            </div>
-                            <div class="col-span-5">
-                                <table class="w-full text-[10px] border-collapse border border-slate-400 text-center">
-                                    <tr class="bg-slate-200 font-bold"><th class="border border-slate-400">নম্বর</th><th class="border border-slate-400">গ্রেড</th><th class="border border-slate-400">পয়েন্ট</th></tr>
-                                    <tr><td class="border border-slate-400">৮০-১০০</td><td class="border border-slate-400 font-bold">A+</td><td class="border border-slate-400">৫.০০</td></tr>
-                                    <tr><td class="border border-slate-400">৭০-৭৯</td><td class="border border-slate-400 font-bold">A</td><td class="border border-slate-400">৪.০০</td></tr>
-                                    <tr><td class="border border-slate-400">৬০-৬৯</td><td class="border border-slate-400 font-bold">A-</td><td class="border border-slate-400">৩.৫০</td></tr>
-                                    <tr><td class="border border-slate-400">৫০-৫৯</td><td class="border border-slate-400 font-bold">B</td><td class="border border-slate-400">৩.০০</td></tr>
-                                    <tr><td class="border border-slate-400">৪০-৪৯</td><td class="border border-slate-400 font-bold">C</td><td class="border border-slate-400">২.০০</td></tr>
-                                    <tr><td class="border border-slate-400">৩৩-৩৯</td><td class="border border-slate-400 font-bold">D</td><td class="border border-slate-400">১.০০</td></tr>
-                                    <tr><td class="border border-slate-400">০০-৩২</td><td class="border border-slate-400 font-bold text-rose-600">F</td><td class="border border-slate-400">০.০০</td></tr>
-                                </table>
-                            </div>
-                        </div>
-                        <table class="w-full border-collapse border border-slate-400 text-xs mb-5">
-                            <thead>
-                                <tr class="bg-emerald-900 text-white">
-                                    <th class="border border-slate-400 py-1.5 px-2 text-center">ক্রম</th>
-                                    <th class="border border-slate-400 py-1.5 px-3 text-left">বিষয়ের নাম</th>
-                                    <th class="border border-slate-400 py-1.5 px-2 text-center">পূর্ণমান</th>
-                                    <th class="border border-slate-400 py-1.5 px-2 text-center">সর্বোচ্চ</th>
-                                    <th class="border border-slate-400 py-1.5 px-2 text-center">প্রাপ্ত নম্বর</th>
-                                    <th class="border border-slate-400 py-1.5 px-2 text-center">লেটার গ্রেড</th>
-                                    <th class="border border-slate-400 py-1.5 px-2 text-center">গ্রেড পয়েন্ট</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${db.subjects.map((sub, i) => {
-                                    const sr = res.subjectResults[sub.id];
-                                    return `
-                                        <tr>
-                                            <td class="border border-slate-400 py-1.5 px-2 text-center">${toBn(i + 1)}</td>
-                                            <td class="border border-slate-400 py-1.5 px-3 font-medium">${sub.name}</td>
-                                            <td class="border border-slate-400 py-1.5 px-2 text-center">${toBn(sub.fullMarks)}</td>
-                                            <td class="border border-slate-400 py-1.5 px-2 text-center">${toBn(highestMap[sub.id])}</td>
-                                            <td class="border border-slate-400 py-1.5 px-2 text-center font-bold ${!sr.passed ? 'text-rose-600' : ''}">${toBn(sr.obtained)}</td>
-                                            <td class="border border-slate-400 py-1.5 px-2 text-center font-bold ${!sr.passed ? 'text-rose-600' : ''}">${sr.grade}</td>
-                                            <td class="border border-slate-400 py-1.5 px-2 text-center font-semibold">${toBn(sr.gp.toFixed(2))}</td>
-                                        </tr>
-                                    `;
-                                }).join('')}
-                            </tbody>
-                        </table>
-                        <div class="grid grid-cols-3 gap-3 bg-slate-100 border border-slate-400 rounded-lg p-3 mb-12 text-center text-sm">
-                            <div class="border-r border-slate-300"><span class="text-xs block text-slate-600">সর্বমোট নম্বর</span><strong>${toBn(res.totalMarks)} / ${toBn(totalFull)}</strong></div>
-                            <div class="border-r border-slate-300"><span class="text-xs block text-slate-600">জিপিএ (GPA)</span><strong class="text-emerald-900">${toBn(res.gpa.toFixed(2))}</strong></div>
-                            <div><span class="text-xs block text-slate-600">চূড়ান্ত ফলাফল</span><strong class="${res.status === 'পাশ' ? 'text-emerald-700' : 'text-rose-600'}">${res.status === 'পাশ' ? 'উত্তীর্ণ (Passed)' : 'অনুত্তীর্ণ (Failed)'}</strong></div>
-                        </div>
-                        <div class="grid grid-cols-3 gap-6 pt-6 text-center text-xs font-bold text-slate-800">
-                            <div><div class="border-t border-slate-600 pt-1">অভিভাবকের স্বাক্ষর</div></div>
-                            <div><div class="border-t border-slate-600 pt-1">শ্রেণি শিক্ষকের স্বাক্ষর</div></div>
-                            <div><div class="border-t border-slate-600 pt-1">সুপারিন্টেন্ডেন্টের স্বাক্ষর</div></div>
-                        </div>
+    const html = `
+        <div class="border-4 border-double border-emerald-950 p-5 sm:p-7">
+            <div class="flex items-start justify-between gap-4 border-b-2 border-emerald-900 pb-3 mb-4">
+                <div class="w-24 shrink-0 hidden sm:block"></div>
+                <div class="flex-1 text-center">
+                    <h1 class="text-2xl font-bold text-emerald-950">${info.name}</h1>
+                    <p class="text-xs text-slate-700">${info.address} | স্থাপিত: ১৯৯৫ খ্রিঃ | EIIN: ${info.eiin}</p>
+                    <div class="inline-block bg-emerald-900 text-white text-xs font-bold px-4 py-1 rounded-full mt-2">
+                        একাডেমিক ট্রান্সক্রিপ্ট / নম্বরপত্র (ACADEMIC TRANSCRIPT)
                     </div>
-                `;
-                openPrintModal(`একাডেমিক ট্রান্সক্রিপ্ট - ${st.nameBn}`, html);
-            }
+                    <p class="text-sm font-bold text-slate-800 mt-1">${info.examName}</p>
+                </div>
+                <div class="w-24 shrink-0 flex justify-end">
+                    ${st.photo
+                        ? `<img src="${st.photo}" onerror="this.outerHTML='<div class=\\'w-20 h-24 rounded-lg bg-slate-100 border-2 border-emerald-800 flex flex-col items-center justify-center text-emerald-800 p-1\\'><i class=\\'fas fa-user-graduate text-2xl\\'></i><span class=\\'text-[9px] font-bold mt-1\\'>ছবি</span></div>'" alt="${st.nameBn}" class="w-20 h-24 rounded-lg object-cover border-2 border-emerald-800 shadow-xs">`
+                        : `<div class="w-20 h-24 rounded-lg bg-slate-100 border-2 border-dashed border-emerald-800 flex flex-col items-center justify-center text-emerald-800 p-1"><i class="fas fa-user-graduate text-2xl"></i><span class="text-[9px] font-bold mt-1 text-slate-600">শিক্ষার্থীর ছবি</span></div>`
+                    }
+                </div>
+            </div>
+            <div class="grid grid-cols-12 gap-4 mb-5 text-xs">
+                <div class="col-span-7 bg-slate-50 border border-slate-300 rounded-lg p-3 space-y-1.5">
+                    <div class="flex justify-between"><span>শিক্ষার্থীর নাম:</span><strong class="text-sm">${st.nameBn}</strong></div>
+                    <div class="flex justify-between"><span>পিতার নাম:</span><strong>${st.father || '-'}</strong></div>
+                    <div class="flex justify-between"><span>মাতার নাম:</span><strong>${st.mother || '-'}</strong></div>
+                    <div class="flex justify-between"><span>আইডি নং:</span><strong>${st.code}</strong></div>
+                    <div class="flex justify-between"><span>শ্রেণি ও শাখা:</span><strong>${st.className} (${st.section})</strong></div>
+                    <div class="flex justify-between"><span>রোল নং:</span><strong>${toBn(st.roll)}</strong></div>
+                    <div class="flex justify-between"><span>মেধাক্রম:</span><strong class="text-emerald-800">${res.merit ? toBn(res.merit) + 'ম স্থান' : 'প্রযোজ্য নয়'}</strong></div>
+                </div>
+                <div class="col-span-5">
+                    <table class="w-full text-[10px] border-collapse border border-slate-400 text-center">
+                        <tr class="bg-slate-200 font-bold"><th class="border border-slate-400">নম্বর</th><th class="border border-slate-400">গ্রেড</th><th class="border border-slate-400">পয়েন্ট</th></tr>
+                        <tr><td class="border border-slate-400">৮০-১০০</td><td class="border border-slate-400 font-bold">A+</td><td class="border border-slate-400">৫.০০</td></tr>
+                        <tr><td class="border border-slate-400">৭০-৭৯</td><td class="border border-slate-400 font-bold">A</td><td class="border border-slate-400">৪.০০</td></tr>
+                        <tr><td class="border border-slate-400">৬০-৬৯</td><td class="border border-slate-400 font-bold">A-</td><td class="border border-slate-400">৩.৫০</td></tr>
+                        <tr><td class="border border-slate-400">৫০-৫৯</td><td class="border border-slate-400 font-bold">B</td><td class="border border-slate-400">৩.০০</td></tr>
+                        <tr><td class="border border-slate-400">৪০-৪৯</td><td class="border border-slate-400 font-bold">C</td><td class="border border-slate-400">২.০০</td></tr>
+                        <tr><td class="border border-slate-400">৩৩-৩৯</td><td class="border border-slate-400 font-bold">D</td><td class="border border-slate-400">১.০০</td></tr>
+                        <tr><td class="border border-slate-400">০০-৩২</td><td class="border border-slate-400 font-bold text-rose-600">F</td><td class="border border-slate-400">০.০০</td></tr>
+                    </table>
+                </div>
+            </div>
+            <table class="w-full border-collapse border border-slate-400 text-xs mb-5">
+                <thead>
+                    <tr class="bg-emerald-900 text-white">
+                        <th class="border border-slate-400 py-1.5 px-2 text-center">ক্রম</th>
+                        <th class="border border-slate-400 py-1.5 px-3 text-left">বিষয়ের নাম</th>
+                        <th class="border border-slate-400 py-1.5 px-2 text-center">পূর্ণমান</th>
+                        <th class="border border-slate-400 py-1.5 px-2 text-center">সর্বোচ্চ</th>
+                        <th class="border border-slate-400 py-1.5 px-2 text-center">প্রাপ্ত নম্বর</th>
+                        <th class="border border-slate-400 py-1.5 px-2 text-center">লেটার গ্রেড</th>
+                        <th class="border border-slate-400 py-1.5 px-2 text-center">গ্রেড পয়েন্ট</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${db.subjects.map((sub, i) => {
+                        const sr = res.subjectResults[sub.id];
+                        return `
+                            <tr>
+                                <td class="border border-slate-400 py-1.5 px-2 text-center">${toBn(i + 1)}</td>
+                                <td class="border border-slate-400 py-1.5 px-3 font-medium">${sub.name}</td>
+                                <td class="border border-slate-400 py-1.5 px-2 text-center">${toBn(sub.fullMarks)}</td>
+                                <td class="border border-slate-400 py-1.5 px-2 text-center">${toBn(highestMap[sub.id])}</td>
+                                <td class="border border-slate-400 py-1.5 px-2 text-center font-bold ${!sr.passed ? 'text-rose-600' : ''}">${toBn(sr.obtained)}</td>
+                                <td class="border border-slate-400 py-1.5 px-2 text-center font-bold ${!sr.passed ? 'text-rose-600' : ''}">${sr.grade}</td>
+                                <td class="border border-slate-400 py-1.5 px-2 text-center font-semibold">${toBn(sr.gp.toFixed(2))}</td>
+                            </tr>
+                        `;
+                    }).join('')}
+                </tbody>
+            </table>
+            <div class="grid grid-cols-3 gap-3 bg-slate-100 border border-slate-400 rounded-lg p-3 mb-12 text-center text-sm">
+                <div class="border-r border-slate-300"><span class="text-xs block text-slate-600">সর্বমোট নম্বর</span><strong>${toBn(res.totalMarks)} / ${toBn(totalFull)}</strong></div>
+                <div class="border-r border-slate-300"><span class="text-xs block text-slate-600">জিপিএ (GPA)</span><strong class="text-emerald-900">${toBn(res.gpa.toFixed(2))}</strong></div>
+                <div><span class="text-xs block text-slate-600">চূড়ান্ত ফলাফল</span><strong class="${res.status === 'পাশ' ? 'text-emerald-700' : 'text-rose-600'}">${res.status === 'পাশ' ? 'উত্তীর্ণ (Passed)' : 'অনুত্তীর্ণ (Failed)'}</strong></div>
+            </div>
+            <div class="grid grid-cols-3 gap-6 pt-6 text-center text-xs font-bold text-slate-800">
+                <div><div class="border-t border-slate-600 pt-1">অভিভাবকের স্বাক্ষর</div></div>
+                <div><div class="border-t border-slate-600 pt-1">শ্রেণি শিক্ষকের স্বাক্ষর</div></div>
+                <div><div class="border-t border-slate-600 pt-1">সুপারিন্টেন্ডেন্টের স্বাক্ষর</div></div>
+            </div>
+        </div>
+    `;
+    openPrintModal(`একাডেমিক ট্রান্সক্রিপ্ট - ${st.nameBn}`, html);
+}
 
             const weekDays = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার'];
 
@@ -6098,6 +6356,7 @@
             window.__appSearchPublicResult = searchPublicResult;
             window.__appSubmitPublicAdmission = submitPublicAdmission;
             window.__appLogoutAdminSession = logoutAdminSession;
+            window.__recordAudit = function(t) { recordAuditLog(t); saveDatabase(); };
 
             window.__bindCloudSync = function(writerFn, onCloudLoadedFn) {
                 cloudWriter = writerFn;
@@ -6279,6 +6538,814 @@
             window.addEventListener("DOMContentLoaded", attachFirebaseSync);
             window.addEventListener("load", attachFirebaseSync);
         }
+    </script>
+
+
+    <!-- Admin Role Security & Password Recovery Engine -->
+    <script>
+    (function() {
+        const STORAGE_KEY = 'bd_full_school_mgmt_2026_v1';
+
+        async function computeSha256(plainText) {
+            const clean = String(plainText || '').trim();
+            try {
+                if (window.crypto && window.crypto.subtle) {
+                    const buf = await window.crypto.subtle.digest(
+                        'SHA-256',
+                        new TextEncoder().encode('KSIDM_SEC_SALT_' + clean)
+                    );
+                    return 'sha256:' + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+                }
+            } catch (e) {}
+            return 'plain:' + clean;
+        }
+
+        function normalizeDigits(raw) {
+            const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            return String(raw || '').trim().replace(/[০-৯]/g, d => String(bn.indexOf(d)));
+        }
+
+        function readDb() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return null;
+        }
+
+        function writeDb(updatedDb) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedDb));
+            } catch (e) {}
+            try {
+                const tagged = 'KSIDM_DB:' + JSON.stringify(updatedDb);
+                if (tagged.length < 1800000) {
+                    window.name = tagged;
+                    if (window.top && window.top !== window) window.top.name = tagged;
+                }
+            } catch (e) {}
+            if (typeof window.__bindCloudSync === 'function') {
+                try { window.__bindCloudSync(updatedDb); } catch (e) {}
+            }
+        }
+
+        function ensureSecurityDefaults(adm) {
+            if (!adm.securityQuestion) adm.securityQuestion = 'প্রতিষ্ঠানটি কত সালে স্থাপিত হয়েছিল?';
+            if (!adm.securityAnswer) adm.securityAnswer = '1995';
+            if (!adm.masterRecoveryKey) adm.masterRecoveryKey = 'KSIDM-1995';
+            if (typeof adm.failedAttempts !== 'number') adm.failedAttempts = 0;
+            if (typeof adm.lockoutUntil !== 'number') adm.lockoutUntil = 0;
+            return adm;
+        }
+
+        function notifyUser(msg, type) {
+            const box = document.getElementById('toast-box');
+            if (box) {
+                const el = document.createElement('div');
+                const bg = type === 'error' ? 'bg-rose-700' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-800';
+                const icon = type === 'error' ? 'fa-exclamation-circle' : type === 'info' ? 'fa-info-circle' : 'fa-check-circle';
+                el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transition-all duration-300`;
+                el.innerHTML = `<i class="fas ${icon}"></i> <span>${msg}</span>`;
+                box.appendChild(el);
+                setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3500);
+            } else {
+                alert(msg);
+            }
+        }
+
+        window.togglePasswordVisibility = function(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            if (btn) btn.innerHTML = show ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+        };
+
+        window.toggleAuthRecoveryView = function(showRecovery) {
+            const loginForm = document.getElementById('admin-login-form');
+            const recForm = document.getElementById('admin-recovery-form');
+            const heading = document.getElementById('auth-modal-heading');
+            if (!loginForm || !recForm) return;
+
+            if (showRecovery) {
+                loginForm.classList.add('hidden');
+                recForm.classList.remove('hidden');
+                if (heading) heading.innerHTML = '<i class="fas fa-key text-amber-400"></i> পাসওয়ার্ড রিকভারি ও রিসেট';
+                const data = readDb();
+                const adm = ensureSecurityDefaults((data && data.adminConfig) || {});
+                const qDisplay = document.getElementById('rec-security-question-display');
+                if (qDisplay) qDisplay.textContent = 'প্রশ্ন: ' + adm.securityQuestion;
+            } else {
+                recForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                if (heading) heading.innerHTML = '<i class="fas fa-shield-alt text-amber-400"></i> নিরাপদ এডমিন লগইন ও ভেরিফিকেশন';
+            }
+        };
+
+        window.switchRecoveryMethodFields = function() {
+            const method = document.getElementById('rec-method-select')?.value || 'question';
+            document.getElementById('rec-question-box')?.classList.toggle('hidden', method !== 'question');
+            document.getElementById('rec-masterkey-box')?.classList.toggle('hidden', method !== 'masterKey');
+        };
+
+        window.saveAdminRecoverySettings = function(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const data = readDb();
+            if (!data) return;
+            const adm = ensureSecurityDefaults(data.adminConfig || {});
+            const q = document.getElementById('adm-sec-question').value.trim();
+            const ans = normalizeDigits(document.getElementById('adm-sec-answer').value);
+            const mKey = document.getElementById('adm-master-key').value.trim().toUpperCase();
+
+            if (!q || !ans || mKey.length < 4) {
+                notifyUser('সঠিক সিকিউরিটি প্রশ্ন, উত্তর এবং কমপক্ষে ৪ অক্ষরের মাস্টার কোড দিন।', 'error');
+                return;
+            }
+            adm.securityQuestion = q;
+            adm.securityAnswer = ans;
+            adm.masterRecoveryKey = mKey;
+            adm.auditLogs = adm.auditLogs || [];
+            adm.auditLogs.unshift({
+                id: 'log_' + Date.now(),
+                actor: adm.role || 'সুপার এডমিন',
+                action: 'পাসওয়ার্ড রিকভারি প্রশ্ন ও মাস্টার কোড হালনাগাদ করা হয়েছে',
+                time: new Date().toLocaleString('bn-BD')
+            });
+            data.adminConfig = adm;
+            writeDb(data);
+            notifyUser('পাসওয়ার্ড রিকভারি ও সিকিউরিটি সেটিংস সফলভাবে সংরক্ষিত হয়েছে!', 'success');
+        };
+
+        window.handleAdminPasswordRecovery = async function(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const data = readDb();
+            if (!data || !data.adminConfig) return;
+            const adm = ensureSecurityDefaults(data.adminConfig);
+
+            const method = document.getElementById('rec-method-select').value;
+            const newPass = normalizeDigits(document.getElementById('rec-new-pass').value);
+            const confirmPass = normalizeDigits(document.getElementById('rec-confirm-pass').value);
+
+            if (newPass.length < 4) {
+                notifyUser('নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে!', 'error');
+                return;
+            }
+            if (newPass !== confirmPass) {
+                notifyUser('নতুন পাসওয়ার্ড এবং নিশ্চিতকরণ পাসওয়ার্ড মেলেনি!', 'error');
+                return;
+            }
+
+            let isVerified = false;
+            if (method === 'question') {
+                const ans = normalizeDigits(document.getElementById('rec-security-answer-input').value).toLowerCase();
+                isVerified = ans !== '' && ans === normalizeDigits(adm.securityAnswer).toLowerCase();
+            } else {
+                const key = (document.getElementById('rec-master-key-input').value || '').trim().toUpperCase();
+                isVerified = key !== '' && key === String(adm.masterRecoveryKey).trim().toUpperCase();
+            }
+
+            if (!isVerified) {
+                notifyUser('সিকিউরিটি উত্তর অথবা মাস্টার রিকভারি কোড সঠিক নয়!', 'error');
+                return;
+            }
+
+            adm.pinHash = await computeSha256(newPass);
+            adm.pin = '****';
+            adm.failedAttempts = 0;
+            adm.lockoutUntil = 0;
+            adm.auditLogs = adm.auditLogs || [];
+            adm.auditLogs.unshift({
+                id: 'log_' + Date.now(),
+                actor: 'পাসওয়ার্ড রিকভারি',
+                action: 'রিকভারি সিস্টেমের মাধ্যমে এডমিন পাসওয়ার্ড রিসেট করা হয়েছে',
+                time: new Date().toLocaleString('bn-BD')
+            });
+
+            data.adminConfig = adm;
+            writeDb(data);
+            notifyUser('পাসওয়ার্ড সফলভাবে রিসেট হয়েছে! এখন নতুন পাসওয়ার্ড দিয়ে লগইন করুন।', 'success');
+            document.getElementById('rec-new-pass').value = '';
+            document.getElementById('rec-confirm-pass').value = '';
+            document.getElementById('rec-security-answer-input').value = '';
+            document.getElementById('rec-master-key-input').value = '';
+            toggleAuthRecoveryView(false);
+        };
+
+        window.__appVerifyAdminLogin = async function(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const data = readDb();
+            const adm = ensureSecurityDefaults((data && data.adminConfig) || { username: 'admin', pin: '1234' });
+
+            const now = Date.now();
+            const banner = document.getElementById('auth-lockout-banner');
+            const lockText = document.getElementById('auth-lockout-text');
+            if (adm.lockoutUntil && now < adm.lockoutUntil) {
+                const mins = Math.ceil((adm.lockoutUntil - now) / 60000);
+                if (banner && lockText) {
+                    banner.classList.remove('hidden');
+                    lockText.textContent = `অতিরিক্ত ভুল চেষ্টার কারণে লগইন বন্ধ আছে। ${mins} মিনিট পর চেষ্টা করুন অথবা "পাসওয়ার্ড ভুলে গেছেন?" ব্যবহার করুন।`;
+                }
+                return;
+            } else if (banner) {
+                banner.classList.add('hidden');
+            }
+
+            const enteredId = (document.getElementById('auth-id-input').value || '').trim().toLowerCase();
+            const expectedId = (adm.username || 'admin').trim().toLowerCase();
+            const enteredPin = normalizeDigits(document.getElementById('auth-pin-input').value);
+            const enteredHash = await computeSha256(enteredPin);
+
+            const validId = enteredId === expectedId;
+            const validPass = adm.pinHash
+                ? (enteredHash === adm.pinHash)
+                : (enteredPin === normalizeDigits(adm.pin || '1234'));
+
+            if (!validId || !validPass) {
+                adm.failedAttempts = (adm.failedAttempts || 0) + 1;
+                if (adm.failedAttempts >= 5) {
+                    adm.lockoutUntil = Date.now() + 5 * 60 * 1000;
+                    adm.failedAttempts = 0;
+                }
+                if (data) {
+                    data.adminConfig = adm;
+                    writeDb(data);
+                }
+                const left = 5 - (adm.failedAttempts || 0);
+                notifyUser(adm.lockoutUntil > Date.now()
+                    ? 'পরপর ৫ বার ভুল পাসওয়ার্ড দেওয়ায় লগইন ৫ মিনিটের জন্য লক করা হয়েছে!'
+                    : `ভুল এডমিন আইডি বা পাসওয়ার্ড! আর ${left} বার ভুল করলে অ্যাকাউন্ট সাময়িক লক হবে।`, 'error');
+                return;
+            }
+
+            if (!adm.pinHash) {
+                adm.pinHash = enteredHash;
+                adm.pin = '****';
+            }
+            adm.failedAttempts = 0;
+            adm.lockoutUntil = 0;
+            adm.isAuthenticated = true;
+            adm.isLocked = false;
+            adm.role = document.getElementById('auth-role-select')?.value || 'সুপার এডমিন';
+            adm.lastLogin = new Date().toLocaleString('bn-BD');
+            window.__isAdminLoggedIn = true;
+
+            if (data) {
+                data.adminConfig = adm;
+                writeDb(data);
+            }
+
+            closeModal('admin-auth-modal');
+            switchAppMode('admin');
+            resetInactivityTimer();
+            notifyUser(`${adm.role} হিসেবে সফলভাবে লগইন করেছেন!`, 'success');
+        };
+
+        window.saveAdminCredentials = async function(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const data = readDb();
+            if (!data) return;
+            const adm = ensureSecurityDefaults(data.adminConfig || {});
+            const newId = document.getElementById('adm-username-input').value.trim();
+            const newPin = normalizeDigits(document.getElementById('adm-pin-input').value);
+            if (!newId || newPin.length < 4) {
+                notifyUser('সঠিক এডমিন আইডি এবং কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।', 'error');
+                return;
+            }
+            adm.username = newId;
+            adm.pinHash = await computeSha256(newPin);
+            adm.pin = '****';
+            adm.auditLogs = adm.auditLogs || [];
+            adm.auditLogs.unshift({
+                id: 'log_' + Date.now(),
+                actor: adm.role || 'সুপার এডমিন',
+                action: `এডমিন আইডি (${newId}) ও এনক্রিপ্টেড পাসওয়ার্ড হালনাগাদ করা হয়েছে`,
+                time: new Date().toLocaleString('bn-BD')
+            });
+            data.adminConfig = adm;
+            writeDb(data);
+            document.getElementById('adm-pin-input').value = '';
+            notifyUser('নতুন এডমিন আইডি ও এনক্রিপ্টেড পাসওয়ার্ড সংরক্ষিত হয়েছে!', 'success');
+        };
+
+        const navAdminBtn = document.getElementById('nav-admin');
+        if (navAdminBtn) {
+            navAdminBtn.addEventListener('click', () => {
+                setTimeout(() => {
+                    const data = readDb();
+                    const adm = ensureSecurityDefaults((data && data.adminConfig) || {});
+                    const qEl = document.getElementById('adm-sec-question');
+                    const aEl = document.getElementById('adm-sec-answer');
+                    const mEl = document.getElementById('adm-master-key');
+                    const pEl = document.getElementById('adm-pin-input');
+                    if (qEl) qEl.value = adm.securityQuestion;
+                    if (aEl) aEl.value = adm.securityAnswer;
+                    if (mEl) mEl.value = adm.masterRecoveryKey;
+                    if (pEl) { pEl.value = ''; pEl.placeholder = 'নতুন পাসওয়ার্ড লিখুন...'; }
+                }, 50);
+            });
+        }
+
+        let idleTimer = null;
+        function resetInactivityTimer() {
+            if (idleTimer) clearTimeout(idleTimer);
+            idleTimer = setTimeout(() => {
+                if (window.__isAdminLoggedIn === true) {
+                    window.__isAdminLoggedIn = false;
+                    switchAppMode('website');
+                    notifyUser('নিরাপত্তার স্বার্থে ১৫ মিনিট নিষ্ক্রিয় থাকার কারণে এডমিন সেশন স্বয়ংক্রিয়ভাবে লক করা হয়েছে।', 'info');
+                }
+            }, 15 * 60 * 1000);
+        }
+
+        ['click', 'keydown', 'mousemove', 'touchstart'].forEach(evt => {
+            document.addEventListener(evt, () => {
+                if (window.__isAdminLoggedIn === true) resetInactivityTimer();
+            }, { passive: true });
+        });
+    })();
+    </script>
+
+    <script>
+    /* Auth tab helpers (plain script so the legacy tab keeps working even if Firebase fails to load) */
+    window.fbUI = window.fbUI || {};
+    (function() {
+        const show = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !on); };
+        const HEAD = '<i class="fas fa-shield-alt text-amber-400"></i> নিরাপদ এডমিন লগইন ও ভেরিফিকেশন';
+        fbUI.setAuthTab = function(tab) {
+            const isUser = tab !== 'legacy';
+            show('fb-login-form', isUser); show('fb-reset-form', false);
+            show('admin-login-form', !isUser); show('admin-recovery-form', false);
+            const on = 'flex-1 py-2.5 border-b-2 border-emerald-700 text-emerald-800 bg-emerald-50/50';
+            const off = 'flex-1 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+            const tu = document.getElementById('auth-tab-user'), tl = document.getElementById('auth-tab-legacy');
+            if (tu) tu.className = isUser ? on : off;
+            if (tl) tl.className = isUser ? off : on;
+            const h = document.getElementById('auth-modal-heading');
+            if (h) h.innerHTML = HEAD;
+        };
+        fbUI.showReset = function(on) {
+            show('fb-login-form', !on); show('fb-reset-form', on);
+            if (on) {
+                const e = document.getElementById('fb-login-email'), r = document.getElementById('fb-reset-email');
+                if (e && r && e.value && !r.value) r.value = e.value;
+            }
+        };
+    })();
+    </script>
+
+    <!-- ==================================================== -->
+    <!-- FIREBASE AUTH: USERS, ROLES, ACCESS & PASSWORD RESET  -->
+    <!-- ==================================================== -->
+    <script type="module">
+    import { getApp, getApps, initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
+             createUserWithEmailAndPassword, deleteUser, setPersistence, browserSessionPersistence }
+        from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, writeBatch, serverTimestamp }
+        from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const app = getApp();
+    const auth = getAuth(app);
+    auth.languageCode = 'bn';
+    const fs = getFirestore(app);
+    const COL = 'school_users', META = 'school_meta';
+
+    const MODULES = [
+        ['dashboard', 'ড্যাশবোর্ড'], ['students', 'শিক্ষার্থী'], ['teachers', 'শিক্ষক ও স্টাফ'],
+        ['attendance', 'হাজিরা'], ['fees', 'বেতন, ফি ও হিসাব'], ['results', 'পরীক্ষা ও রেজাল্ট'],
+        ['routine', 'রুটিন ও নোটিশ'], ['website', 'ওয়েবসাইট কনটেন্ট (এডমিন পেজ)'], ['settings', 'সেটিংস ও ব্যাকআপ']
+    ];
+    const NAV = [['dashboard','dashboard'],['students','students'],['teachers','teachers'],['attendance','attendance'],
+                 ['fees','fees'],['results','results'],['routine','routine'],['admin','website'],['settings','settings']];
+    const LEVELS = { none: 'এক্সেস নেই', view: 'শুধু দেখা', edit: 'দেখা ও পরিবর্তন' };
+    const lv = (o) => { const m = {}; MODULES.forEach(([k]) => m[k] = 'none'); return Object.assign(m, o || {}); };
+    const act = (o) => Object.assign({ idPrint: false, resultPublish: false, feeCollect: false }, o || {});
+    const PRESETS = {
+        super:    { label: 'সুপার এডমিন', modules: lv(Object.fromEntries(MODULES.map(([k]) => [k, 'edit']))), actions: act({ idPrint: true, resultPublish: true, feeCollect: true }) },
+        accounts: { label: 'একাউন্টস এডমিন', modules: lv({ dashboard: 'view', students: 'view', fees: 'edit' }), actions: act({ feeCollect: true }) },
+        exam:     { label: 'এক্সাম কন্ট্রোলার', modules: lv({ dashboard: 'view', students: 'view', results: 'edit', routine: 'view' }), actions: act({ idPrint: true, resultPublish: true }) },
+        teacher:  { label: 'শিক্ষক', modules: lv({ dashboard: 'view', students: 'view', attendance: 'edit', results: 'edit', routine: 'view' }), actions: act() },
+        office:   { label: 'অফিস সহকারী', modules: lv({ dashboard: 'view', students: 'edit', teachers: 'view', routine: 'edit' }), actions: act({ idPrint: true }) },
+        custom:   { label: 'কাস্টম', modules: lv({ dashboard: 'view' }), actions: act() }
+    };
+
+    const state = { user: null, profile: null, users: [], unsubProfile: null, unsubUsers: null,
+                    wantEnter: false, bootstrapping: false, idle: null, editingUid: null,
+                    legacyDisabled: false, bootstrapped: null, bsTried: false, delArm: null };
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function toast(msg, type = 'success') {
+        const box = $('toast-box'); if (!box) return;
+        const el = document.createElement('div');
+        const bg = type === 'error' ? 'bg-rose-700' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-800';
+        const icon = type === 'error' ? 'fa-exclamation-circle' : type === 'info' ? 'fa-info-circle' : 'fa-check-circle';
+        el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transition-all duration-300`;
+        el.innerHTML = `<i class="fas ${icon}"></i> <span>${esc(msg)}</span>`;
+        box.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 4200);
+    }
+    function errMsg(e) {
+        const code = (e && e.code) || '';
+        const map = {
+            'auth/invalid-credential': 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।',
+            'auth/wrong-password': 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।',
+            'auth/user-not-found': 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।',
+            'auth/invalid-email': 'ইমেইল ঠিকানাটি সঠিক নয়।',
+            'auth/user-disabled': 'এই অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে।',
+            'auth/too-many-requests': 'অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
+            'auth/email-already-in-use': 'এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা আছে। (আগে মুছে ফেলা ইউজার হলে Firebase Console → Authentication থেকে ইমেইলটি মুছুন)',
+            'auth/weak-password': 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।',
+            'auth/network-request-failed': 'ইন্টারনেট সংযোগ পাওয়া যায়নি।',
+            'auth/operation-not-allowed': 'Firebase Console → Authentication → Sign-in method থেকে Email/Password চালু করা হয়নি।',
+            'permission-denied': 'Firestore Rules এই কাজের অনুমতি দিচ্ছে না।'
+        };
+        return map[code] || ('ত্রুটি: ' + ((e && (e.code || e.message)) || 'অজানা'));
+    }
+    const audit = (t) => { try { window.__recordAudit && window.__recordAudit(t); } catch (e) {} };
+
+    /* ---------- permission helpers ---------- */
+    const isSuper = () => !state.profile || state.profile.role === 'super';
+    function can(key, level = 'view', flag) {
+        const p = state.profile; if (!p || p.role === 'super') return true;
+        const l = ((p.permissions || {}).modules || {})[key] || 'none';
+        if (!(level === 'edit' ? l === 'edit' : (l === 'view' || l === 'edit'))) return false;
+        if (flag && !((p.permissions || {}).actions || {})[flag]) return false;
+        return true;
+    }
+    const navAllowed = (mod, key) => mod === 'admin' ? (isSuper() || can('website')) : can(key);
+    function firstAllowed() { const n = NAV.find(([m, k]) => navAllowed(m, k)); return n ? n[0] : null; }
+    const actorLabel = (p) => p ? `${p.name} (${p.roleLabel || 'ইউজার'})` : null;
+
+    function applyAccessUI() {
+        const p = state.profile;
+        NAV.forEach(([mod, key]) => { const b = $('nav-' + mod); if (b) b.style.display = (!p || navAllowed(mod, key)) ? '' : 'none'; });
+        document.querySelectorAll('[data-super-only]').forEach(el => { el.style.display = (!p || p.role === 'super') ? '' : 'none'; });
+        const lbl = $('header-admin-label'); if (lbl && p) lbl.textContent = `${actorLabel(p)} (Active)`;
+    }
+    function ensureCurrentModuleAllowed() {
+        if (!state.profile) return;
+        const cur = document.querySelector('.app-module:not(.hidden)'); if (!cur) return;
+        const mod = cur.id.replace('module-', '');
+        const n = NAV.find(([m]) => m === mod);
+        if (n && !navAllowed(n[0], n[1])) window.navigate(firstAllowed() || 'dashboard');
+    }
+
+    /* ---------- wrappers around the existing app functions ---------- */
+    const origNav = window.navigate;
+    window.navigate = function(mod) {
+        if (state.profile && window.__isAdminLoggedIn) {
+            const n = NAV.find(([m]) => m === mod);
+            if (!n || !navAllowed(n[0], n[1])) {
+                const f = firstAllowed();
+                if (!f) { hardLogout('আপনাকে কোনো মডিউলের অনুমতি দেওয়া হয়নি। সুপার এডমিনের সাথে যোগাযোগ করুন।'); return; }
+                if (n) toast('এই মডিউলে প্রবেশের অনুমতি আপনার নেই।', 'error');
+                mod = f;
+            }
+        }
+        const r = origNav.call(this, mod);
+        if (state.profile && !isSuper()) {
+            const key = mod === 'admin' ? 'website' : mod;
+            const sub = $('page-subtitle');
+            if (sub && !can(key, 'edit')) sub.textContent += ' • শুধু দেখার অনুমতি';
+        }
+        return r;
+    };
+    function guard(name, key, level, flag, superOnly) {
+        const orig = window[name]; if (typeof orig !== 'function') return;
+        window[name] = function(...args) {
+            const ok = !state.profile || (superOnly ? isSuper() : can(key, level, flag));
+            if (!ok) {
+                const ev = args[0]; if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+                toast('এই কাজটি করার অনুমতি আপনার নেই।', 'error'); return;
+            }
+            return orig.apply(this, args);
+        };
+    }
+    const EDIT = {
+        students: ['saveStudent', 'deleteStudent'],
+        teachers: ['saveTeacher', 'deleteTeacher'],
+        attendance: ['setStudentAttendance', 'markAllAttendance', 'updateAttendanceNote', 'saveAttendanceSheet'],
+        results: ['saveStudentMarks', 'addExamSubject', 'removeExamSubject', 'setMarksEntryMode', 'updateExamName', 'syncExamTitleFromControls'],
+        routine: ['updateRoutineCell', 'publishNotice', 'deleteNotice'],
+        settings: ['saveSchoolInfo', 'setupOrPushCloudSync', 'pullFromCloudSync'],
+        website: ['saveAdminQuickContent', 'saveAdminGalleryPhoto', 'saveGalleryPhoto', 'deleteGalleryPhoto']
+    };
+    Object.entries(EDIT).forEach(([key, names]) => names.forEach(n => guard(n, key, 'edit')));
+    ['collectFee', 'addExpense'].forEach(n => guard(n, 'fees', 'edit', 'feeCollect'));
+    ['printSelectedStudentsIDCards', 'printStudentIDCard', 'printBulkClassIDCards', 'generateCustomSingleIDCard', 'generateCustomBulkIDCards',
+     'printSelectedStudentsAdmitCards', 'printStudentAdmitCard', 'printBulkClassAdmitCards', 'generateCustomSingleAdmitCard', 'generateCustomBulkAdmitCards',
+     'printStudentTestimonial', 'generateCustomTestimonial'].forEach(n => guard(n, 'students', 'view', 'idPrint'));
+    guard('printMarksheet', 'results', 'view', 'resultPublish');
+    ['importFullJSON', 'exportFullJSON', 'confirmResetDemoData', 'clearAuditLogs', 'updateAdminPermissions', 'saveAdminCredentials', 'saveAdminRecoverySettings']
+        .forEach(n => guard(n, null, null, null, true));
+
+    const origOpen = window.openAdminAuthModal;
+    window.openAdminAuthModal = function() {
+        if (state.profile && window.__isAdminLoggedIn === true) { enterAdmin(); return; }
+        origOpen.apply(this, arguments);
+        fbUI.setAuthTab('user'); refreshLegacyTab();
+    };
+    const origLogout = window.logoutAdminSession;
+    window.logoutAdminSession = async function() {
+        let r; try { r = origLogout && origLogout.apply(this, arguments); } catch (e) {}
+        await clearSession();
+        return r;
+    };
+
+    /* ---------- session ---------- */
+    async function loadProfile(uid) { const s = await getDoc(doc(fs, COL, uid)); return s.exists() ? s.data() : null; }
+    function activate(user, profile) {
+        state.user = user; state.profile = profile;
+        window.__fbProfile = profile; window.__currentActorLabel = actorLabel(profile);
+        window.__isAdminLoggedIn = true;
+        const d = window.__getCurrentDb && window.__getCurrentDb();
+        if (d && d.adminConfig) { d.adminConfig.isLocked = false; d.adminConfig.isAuthenticated = true; }
+        applyAccessUI(); resetIdle(); watchOwnProfile(user.uid);
+        if (isSuper()) watchUsers();
+        renderUsersCard();
+    }
+    function enterAdmin() {
+        const d = window.__getCurrentDb && window.__getCurrentDb();
+        window.__isAdminLoggedIn = true;
+        if (d && d.adminConfig) { d.adminConfig.isLocked = false; d.adminConfig.isAuthenticated = true; }
+        window.closeModal('admin-auth-modal');
+        window.switchAppMode('admin');
+        const f = firstAllowed(); if (f) window.navigate(f);
+    }
+    async function clearSession() {
+        clearTimeout(state.idle);
+        if (state.unsubProfile) state.unsubProfile(); if (state.unsubUsers) state.unsubUsers();
+        state.unsubProfile = state.unsubUsers = null;
+        state.user = null; state.profile = null; state.users = [];
+        window.__fbProfile = null; window.__currentActorLabel = null;
+        applyAccessUI(); renderUsersCard();
+        try { await signOut(auth); } catch (e) {}
+    }
+    async function hardLogout(msg) { toast(msg, 'error'); await window.logoutAdminSession(); }
+    function resetIdle() {
+        clearTimeout(state.idle); if (!state.profile) return;
+        state.idle = setTimeout(() => { if (state.profile) { toast('১৫ মিনিট নিষ্ক্রিয় থাকায় সেশন বন্ধ করা হয়েছে।', 'info'); window.logoutAdminSession(); } }, 15 * 60 * 1000);
+    }
+    ['click', 'keydown', 'mousemove', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { if (state.profile && window.__isAdminLoggedIn) resetIdle(); }, { passive: true }));
+
+    function watchOwnProfile(uid) {
+        if (state.unsubProfile) state.unsubProfile();
+        state.unsubProfile = onSnapshot(doc(fs, COL, uid), (snap) => {
+            if (!state.user || state.user.uid !== uid) return;
+            if (!snap.exists() || snap.data().active === false) { hardLogout('আপনার এক্সেস বাতিল বা নিষ্ক্রিয় করা হয়েছে।'); return; }
+            state.profile = snap.data(); window.__fbProfile = state.profile; window.__currentActorLabel = actorLabel(state.profile);
+            applyAccessUI(); ensureCurrentModuleAllowed();
+            if (isSuper() && !state.unsubUsers) watchUsers();
+            renderUsersCard();
+        }, () => {});
+    }
+    function watchUsers() {
+        if (state.unsubUsers) state.unsubUsers();
+        state.unsubUsers = onSnapshot(collection(fs, COL), (snap) => {
+            state.users = snap.docs.map(d => ({ uid: d.id, ...d.data() }))
+                .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+            renderUsersCard();
+        }, (err) => { toast(errMsg(err), 'error'); });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+        if (state.bootstrapping) return;
+        if (!user) { if (state.user) window.logoutAdminSession(); return; }
+        if (state.user && state.user.uid === user.uid) return;
+        let prof;
+        try { prof = await loadProfile(user.uid); }
+        catch (err) { toast(errMsg(err), 'error'); state.wantEnter = false; try { await signOut(auth); } catch (e) {} return; }
+        if (!prof || prof.active === false) {
+            toast(!prof ? 'এই অ্যাকাউন্টের কোনো এক্সেস প্রোফাইল নেই। সুপার এডমিনের সাথে যোগাযোগ করুন।' : 'আপনার অ্যাকাউন্ট নিষ্ক্রিয় করা আছে।', 'error');
+            state.wantEnter = false; try { await signOut(auth); } catch (e) {} return;
+        }
+        activate(user, prof);
+        if (state.wantEnter) {
+            state.wantEnter = false;
+            audit(`ইমেইল (${prof.email}) দিয়ে লগইন করা হয়েছে`);
+            enterAdmin(); toast(`${actorLabel(prof)} হিসেবে সফলভাবে লগইন করেছেন!`);
+        }
+    });
+
+    /* ---------- login / reset ---------- */
+    async function refreshLegacyTab() {
+        try {
+            const s = await getDoc(doc(fs, META, 'auth'));
+            state.legacyDisabled = s.exists() && s.data().legacyDisabled === true;
+        } catch (e) {}
+        const t = $('auth-tab-legacy'); if (t) t.classList.toggle('hidden', state.legacyDisabled);
+        renderUsersCard();
+    }
+    fbUI.login = async function(e) {
+        e.preventDefault();
+        const em = $('fb-login-email').value.trim(), pw = $('fb-login-pass').value;
+        if (!em || !pw) return;
+        const btn = $('fb-login-btn'); btn.disabled = true;
+        try {
+            state.wantEnter = true;
+            await setPersistence(auth, browserSessionPersistence);
+            const cred = await signInWithEmailAndPassword(auth, em, pw);
+            if (state.user && state.user.uid === cred.user.uid && state.profile) {
+                state.wantEnter = false; activate(cred.user, state.profile); enterAdmin();
+            }
+            $('fb-login-pass').value = '';
+        } catch (err) { state.wantEnter = false; toast(errMsg(err), 'error'); }
+        btn.disabled = false;
+    };
+    fbUI.sendReset = async function(e) {
+        e.preventDefault();
+        const em = $('fb-reset-email').value.trim(); if (!em) return;
+        try { await sendPasswordResetEmail(auth, em); } catch (err) {
+            if (err && err.code !== 'auth/user-not-found') { toast(errMsg(err), 'error'); return; }
+        }
+        toast('ইমেইলটি নিবন্ধিত থাকলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে। ইনবক্স ও Spam ফোল্ডার দেখুন।', 'success');
+        fbUI.showReset(false);
+    };
+
+    /* ---------- bootstrap first super admin ---------- */
+    async function checkBootstrap() {
+        state.bsTried = true;
+        try { state.bootstrapped = (await getDoc(doc(fs, META, 'bootstrap'))).exists(); } catch (e) { state.bootstrapped = null; }
+        renderUsersCard();
+    }
+    fbUI.bootstrap = async function(e) {
+        e.preventDefault();
+        const name = $('fb-bs-name').value.trim(), em = $('fb-bs-email').value.trim(), pw = $('fb-bs-pass').value;
+        if (!name || !em || pw.length < 6) { toast('নাম, ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।', 'error'); return; }
+        state.bootstrapping = true; let created = null;
+        try {
+            if ((await getDoc(doc(fs, META, 'bootstrap'))).exists()) { state.bootstrapped = true; renderUsersCard(); throw { message: 'সুপার এডমিন আগেই তৈরি হয়েছে। সেই ইমেইল দিয়ে লগইন করুন।' }; }
+            await setPersistence(auth, browserSessionPersistence);
+            const cred = await createUserWithEmailAndPassword(auth, em, pw); created = cred.user;
+            const p = PRESETS.super;
+            const batch = writeBatch(fs);
+            batch.set(doc(fs, COL, cred.user.uid), { name, email: em.toLowerCase(), role: 'super', roleKey: 'super', roleLabel: p.label, active: true,
+                permissions: { modules: p.modules, actions: p.actions }, createdAt: serverTimestamp(), createdBy: cred.user.uid });
+            batch.set(doc(fs, META, 'bootstrap'), { uid: cred.user.uid, at: serverTimestamp() });
+            await batch.commit();
+            state.bootstrapping = false; state.bootstrapped = true;
+            activate(cred.user, (await loadProfile(cred.user.uid)));
+            audit(`প্রথম সুপার এডমিন অ্যাকাউন্ট তৈরি হয়েছে (${em})`);
+            $('fb-bs-pass').value = '';
+            toast('সুপার এডমিন অ্যাকাউন্ট তৈরি হয়েছে। এখন নতুন ইউজার তৈরি করতে পারবেন।');
+        } catch (err) {
+            if (created) { try { await deleteUser(created); } catch (x) {} }
+            toast(err && err.code ? errMsg(err) : (err.message || 'ব্যর্থ হয়েছে'), 'error');
+        } finally { state.bootstrapping = false; }
+    };
+
+    /* ---------- users card ---------- */
+    function summary(u) {
+        if (u.role === 'super') return 'সব মডিউলে পূর্ণ এক্সেস + ইউজার ম্যানেজমেন্ট';
+        const m = (u.permissions || {}).modules || {};
+        const parts = MODULES.filter(([k]) => m[k] && m[k] !== 'none').map(([k, n]) => `${n}${m[k] === 'edit' ? '' : ' (দেখা)'}`);
+        return parts.length ? parts.join(' • ') : 'কোনো মডিউল এক্সেস নেই';
+    }
+    function renderUsersCard() {
+        const card = $('fb-users-card'); if (!card) return;
+        const p = state.profile, sup = !!p && p.role === 'super';
+        const notice = $('fb-users-notice'), boot = $('fb-bootstrap-box'), list = $('fb-users-list'), nb = $('fb-new-user-btn'), lg = $('fb-legacy-box');
+        nb.classList.toggle('hidden', !sup);
+        lg.classList.toggle('hidden', !sup);
+        if (sup) { $('fb-legacy-state').textContent = state.legacyDisabled ? 'বন্ধ' : 'চালু'; $('fb-legacy-btn').textContent = state.legacyDisabled ? 'আবার চালু করুন' : 'বন্ধ করুন'; }
+        let msg = '';
+        if (!p) {
+            if (state.bootstrapped === null) { if (!state.bsTried) checkBootstrap(); msg = state.bsTried ? 'ইউজার সিস্টেমের অবস্থা যাচাই করা যায়নি। ইন্টারনেট/Firestore Rules দেখুন।' : 'ইউজার সিস্টেমের অবস্থা যাচাই করা হচ্ছে...'; }
+            else if (state.bootstrapped) msg = 'ইউজার ম্যানেজ করতে লগআউট করে “ইউজার লগইন (ইমেইল)” ট্যাব থেকে সুপার এডমিন হিসেবে লগইন করুন।';
+        }
+        boot.classList.toggle('hidden', !(!p && state.bootstrapped === false));
+        notice.textContent = msg; notice.classList.toggle('hidden', !msg);
+        if (!sup) { list.innerHTML = ''; return; }
+        if (!state.users.length) { list.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">কোনো ইউজার পাওয়া যায়নি।</p>'; return; }
+        list.innerHTML = state.users.map(u => {
+            const me = state.user && u.uid === state.user.uid;
+            const act = u.active !== false;
+            return `<div class="p-3 rounded-xl border ${act ? 'border-slate-200 bg-slate-50' : 'border-rose-200 bg-rose-50/60'} flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="font-bold text-sm text-slate-900 flex items-center gap-1.5 flex-wrap">${esc(u.name)}
+                        <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-800">${esc(u.roleLabel || '')}</span>
+                        ${act ? '' : '<span class="px-2 py-0.5 rounded-full text-[10px] bg-rose-200 text-rose-900">নিষ্ক্রিয়</span>'}
+                        ${me ? '<span class="px-2 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-900">আপনি</span>' : ''}</div>
+                    <div class="text-xs text-slate-500 break-all">${esc(u.email)}</div>
+                    <div class="text-[11px] text-slate-400">${esc(summary(u))}</div>
+                </div>
+                <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+                    <button type="button" onclick="fbUI.openUserModal('${esc(u.uid)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100"><i class="fas fa-pen"></i> এডিট</button>
+                    <button type="button" onclick="fbUI.resetFor('${esc(u.uid)}')" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white"><i class="fas fa-key"></i> রিসেট ইমেইল</button>
+                    ${me ? '' : `<button type="button" onclick="fbUI.toggleActive('${esc(u.uid)}')" class="px-2.5 py-1.5 rounded-lg ${act ? 'bg-amber-500 hover:bg-amber-600' : 'bg-emerald-600 hover:bg-emerald-700'} text-white">${act ? 'নিষ্ক্রিয় করুন' : 'সক্রিয় করুন'}</button>
+                    <button type="button" id="fb-del-${esc(u.uid)}" onclick="fbUI.removeUser('${esc(u.uid)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white"><i class="fas fa-trash"></i></button>`}
+                </div></div>`;
+        }).join('');
+    }
+    const otherActiveSupers = (uid) => state.users.filter(u => u.uid !== uid && u.role === 'super' && u.active !== false).length;
+
+    fbUI.resetFor = async function(uid) {
+        const u = state.users.find(x => x.uid === uid); if (!u) return;
+        try { await sendPasswordResetEmail(auth, u.email); audit(`${u.name} (${u.email})-এর জন্য পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে`); toast(`${u.email}-এ রিসেট লিংক পাঠানো হয়েছে।`); }
+        catch (e) { toast(errMsg(e), 'error'); }
+    };
+    fbUI.toggleActive = async function(uid) {
+        const u = state.users.find(x => x.uid === uid); if (!u || !isSuper()) return;
+        const next = u.active === false;
+        if (!next && u.role === 'super' && otherActiveSupers(uid) < 1) { toast('শেষ সক্রিয় সুপার এডমিনকে নিষ্ক্রিয় করা যাবে না।', 'error'); return; }
+        try { await updateDoc(doc(fs, COL, uid), { active: next }); audit(`${u.name}-এর অ্যাকাউন্ট ${next ? 'সক্রিয়' : 'নিষ্ক্রিয়'} করা হয়েছে`); toast(next ? 'ইউজার সক্রিয় করা হয়েছে।' : 'ইউজার নিষ্ক্রিয় করা হয়েছে।', 'info'); }
+        catch (e) { toast(errMsg(e), 'error'); }
+    };
+    fbUI.removeUser = async function(uid) {
+        const u = state.users.find(x => x.uid === uid); if (!u || !isSuper()) return;
+        const btn = $('fb-del-' + uid);
+        if (state.delArm !== uid) {
+            state.delArm = uid; if (btn) btn.innerHTML = 'নিশ্চিত?';
+            setTimeout(() => { if (state.delArm === uid) { state.delArm = null; if (btn) btn.innerHTML = '<i class="fas fa-trash"></i>'; } }, 4000); return;
+        }
+        state.delArm = null;
+        if (u.role === 'super' && otherActiveSupers(uid) < 1) { toast('শেষ সুপার এডমিনকে মুছে ফেলা যাবে না।', 'error'); return; }
+        try { await deleteDoc(doc(fs, COL, uid)); audit(`${u.name} (${u.email})-এর এক্সেস প্রোফাইল মুছে ফেলা হয়েছে`); toast('এক্সেস মুছে ফেলা হয়েছে। (Firebase লগইন রেকর্ড Console-এ থাকলেও আর প্রবেশ করতে পারবে না)', 'info'); }
+        catch (e) { toast(errMsg(e), 'error'); }
+    };
+    fbUI.toggleLegacy = async function() {
+        if (!isSuper() || !state.profile) return;
+        const next = !state.legacyDisabled;
+        try { await setDoc(doc(fs, META, 'auth'), { legacyDisabled: next }, { merge: true }); state.legacyDisabled = next; audit(`পুরনো আইডি-লগইন ট্যাব ${next ? 'বন্ধ' : 'চালু'} করা হয়েছে`); renderUsersCard(); toast(next ? 'পুরনো আইডি-লগইন ট্যাব বন্ধ করা হয়েছে।' : 'পুরনো আইডি-লগইন ট্যাব চালু করা হয়েছে।', 'info'); }
+        catch (e) { toast(errMsg(e), 'error'); }
+    };
+
+    /* ---------- create / edit modal ---------- */
+    function buildMatrix() {
+        $('fb-perm-matrix').innerHTML = MODULES.map(([k, n]) => `
+            <label class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold">
+                <span>${esc(n)}</span>
+                <select id="fb-perm-${k}" class="px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs font-bold">
+                    ${Object.entries(LEVELS).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}
+                </select></label>`).join('');
+        $('fb-u-role').innerHTML = Object.entries(PRESETS).map(([k, p]) => `<option value="${k}">${p.label}</option>`).join('');
+    }
+    fbUI.applyPreset = function(key) {
+        const p = PRESETS[key]; if (!p) return;
+        MODULES.forEach(([k]) => { const s = $('fb-perm-' + k); if (s) s.value = p.modules[k] || 'none'; });
+        Object.keys(p.actions).forEach(a => { const c = $('fb-act-' + a); if (c) c.checked = !!p.actions[a]; });
+    };
+    fbUI.openUserModal = function(uid) {
+        if (!isSuper() || !state.profile) return;
+        buildMatrix(); state.editingUid = uid || null;
+        const u = uid ? state.users.find(x => x.uid === uid) : null;
+        $('fb-user-modal-title').textContent = u ? 'ইউজার এডিট' : 'নতুন ইউজার তৈরি';
+        $('fb-u-name').value = u ? u.name : ''; $('fb-u-email').value = u ? u.email : '';
+        $('fb-u-email').readOnly = !!u; $('fb-u-pass').value = ''; $('fb-u-pass-wrap').classList.toggle('hidden', !!u);
+        $('fb-u-active').checked = u ? u.active !== false : true;
+        $('fb-u-role').value = u ? (u.roleKey || 'custom') : 'teacher';
+        fbUI.applyPreset($('fb-u-role').value);
+        if (u) {
+            const m = (u.permissions || {}).modules || {}, a = (u.permissions || {}).actions || {};
+            MODULES.forEach(([k]) => { $('fb-perm-' + k).value = m[k] || 'none'; });
+            ['idPrint', 'resultPublish', 'feeCollect'].forEach(k => { $('fb-act-' + k).checked = !!a[k]; });
+        }
+        const md = $('fb-user-modal'); md.classList.remove('hidden'); md.classList.add('flex');
+    };
+    fbUI.closeUserModal = function() { const md = $('fb-user-modal'); md.classList.add('hidden'); md.classList.remove('flex'); };
+
+    const randomPassword = () => { const a = new Uint32Array(16); crypto.getRandomValues(a); return Array.from(a, n => 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 55]).join(''); };
+
+    fbUI.saveUser = async function(e) {
+        e.preventDefault(); if (!isSuper() || !state.profile) return;
+        const name = $('fb-u-name').value.trim(), email = $('fb-u-email').value.trim().toLowerCase();
+        const roleKey = $('fb-u-role').value, active = $('fb-u-active').checked;
+        const modules = {}; MODULES.forEach(([k]) => modules[k] = $('fb-perm-' + k).value);
+        const actions = { idPrint: $('fb-act-idPrint').checked, resultPublish: $('fb-act-resultPublish').checked, feeCollect: $('fb-act-feeCollect').checked };
+        const base = { name, roleKey, roleLabel: PRESETS[roleKey].label, role: roleKey === 'super' ? 'super' : 'staff', active, permissions: { modules, actions } };
+        if (!name || !email) return;
+        const btn = $('fb-u-save'); btn.disabled = true;
+        try {
+            if (state.editingUid) {
+                const uid = state.editingUid, old = state.users.find(x => x.uid === uid);
+                const losesSuper = old && old.role === 'super' && old.active !== false && (base.role !== 'super' || !active);
+                if (losesSuper && otherActiveSupers(uid) < 1) throw { message: 'শেষ সক্রিয় সুপার এডমিনের ভূমিকা বা স্ট্যাটাস বদলানো যাবে না।' };
+                if (state.user && uid === state.user.uid && (base.role !== 'super' || !active)) throw { message: 'নিজের সুপার এডমিন এক্সেস নিজে সরানো যাবে না।' };
+                await updateDoc(doc(fs, COL, uid), base);
+                audit(`${name}-এর ভূমিকা/এক্সেস হালনাগাদ করা হয়েছে (${base.roleLabel})`);
+                toast('ইউজারের এক্সেস হালনাগাদ হয়েছে।');
+            } else {
+                const typed = $('fb-u-pass').value;
+                if (typed && typed.length < 6) throw { code: 'auth/weak-password' };
+                const secApp = getApps().find(a => a.name === 'user-creator') || initializeApp(getApp().options, 'user-creator');
+                const secAuth = getAuth(secApp); secAuth.languageCode = 'bn';
+                const cred = await createUserWithEmailAndPassword(secAuth, email, typed || randomPassword());
+                try {
+                    await setDoc(doc(fs, COL, cred.user.uid), { ...base, email, createdAt: serverTimestamp(), createdBy: state.user.uid });
+                } catch (err) { try { await deleteUser(cred.user); } catch (x) {} throw err; }
+                if (!typed) { try { await sendPasswordResetEmail(secAuth, email); } catch (x) {} }
+                await signOut(secAuth);
+                audit(`নতুন ইউজার তৈরি করা হয়েছে: ${name} (${email}) — ${base.roleLabel}`);
+                toast(typed ? 'নতুন ইউজার তৈরি হয়েছে। পাসওয়ার্ডটি তাকে জানিয়ে দিন।' : `নতুন ইউজার তৈরি হয়েছে। ${email}-এ পাসওয়ার্ড সেট করার লিংক পাঠানো হয়েছে।`);
+            }
+            fbUI.closeUserModal();
+        } catch (err) { toast(err && err.code ? errMsg(err) : (err.message || 'ব্যর্থ হয়েছে'), 'error'); }
+        btn.disabled = false;
+    };
+
+    buildMatrix();
+    checkBootstrap();
     </script>
 
 </body>
