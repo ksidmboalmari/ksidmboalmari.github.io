@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>কাজী সিরাজুল ইসলাম দাখিল মাদ্রাসা </title>
+    <title>পূর্ণাঙ্গ স্কুল ম্যানেজমেন্ট সিস্টেম - বাংলাদেশ মাধ্যমিক বিদ্যালয়</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali -->
@@ -332,7 +332,7 @@
                 </div>
 
                 <form onsubmit="event.preventDefault(); searchPublicResult(event);" class="bg-white text-slate-800 p-4 sm:p-6 rounded-3xl shadow-2xl grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                    <div class="sm:col-span-4">
+                    <div class="sm:col-span-3">
                         <label class="block text-xs font-bold text-slate-700 mb-1">শ্রেণি নির্বাচন করুন</label>
                         <select id="web-res-class" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
                             <option value="১ম">১ম শ্রেণি</option>
@@ -347,7 +347,11 @@
                             <option value="১০ম">১০ম শ্রেণি</option>
                         </select>
                     </div>
-                    <div class="sm:col-span-5">
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">সাল / পরীক্ষা</label>
+                        <select id="web-res-exam" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold"><option value="current">চলতি পরীক্ষা</option></select>
+                    </div>
+                    <div class="sm:col-span-3">
                         <label class="block text-xs font-bold text-slate-700 mb-1">রোল নম্বর বা শিক্ষার্থী আইডি</label>
                         <input type="text" id="web-res-query" required placeholder="যেমন: 1 অথবা STD-2601" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
                     </div>
@@ -1001,7 +1005,7 @@
                                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                                     <div class="sm:col-span-5">
                                         <label class="block text-xs font-bold text-slate-700 mb-1">শ্রেণি নির্বাচন</label>
-                                        <select id="fee-form-class-filter" onchange="filterFeeStudentDropdown()" class="w-full px-3 py-2 bg-emerald-50 border border-emerald-300 text-emerald-950 rounded-xl text-sm font-bold">
+                                        <select id="fee-form-class-filter" onchange="filterFeeStudentDropdown(); applyClassFeeAmounts();" class="w-full px-3 py-2 bg-emerald-50 border border-emerald-300 text-emerald-950 rounded-xl text-sm font-bold">
                                             <option value="all">সকল শ্রেণি</option>
                                             <option value="১ম">১ম শ্রেণি</option>
                                             <option value="২য়">২য় শ্রেণি</option>
@@ -1020,7 +1024,7 @@
                                             <label class="block text-xs font-bold text-slate-700">শিক্ষার্থী নির্বাচন করুন</label>
                                             <span id="fee-form-student-count" class="text-[11px] font-bold text-emerald-700"></span>
                                         </div>
-                                        <select id="fee-student-select" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium">
+                                        <select id="fee-student-select" required onchange="applyClassFeeAmounts()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium">
                                             <!-- Populated dynamically -->
                                         </select>
                                     </div>
@@ -1056,71 +1060,19 @@
                                         <span class="text-xs font-bold text-slate-800">ফি-এর ধরনসমূহ (একাধিক টিক দিন):</span>
                                         <span class="text-[11px] font-bold text-emerald-700" id="fee-selected-count">১টি নির্বাচিত</span>
                                     </div>
-                                    <div id="multi-fee-items-container" class="space-y-2">
-                                        <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-xl border border-slate-200">
-                                            <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer flex-1 min-w-0">
-                                                <input type="checkbox" class="fee-cat-check w-4 h-4 text-emerald-700 rounded shrink-0" data-cat="মাসিক বেতন" checked onchange="recalculateMultiFeeTotal()">
-                                                <span class="truncate">মাসিক বেতন</span>
-                                            </label>
-                                            <div class="flex items-center gap-1 shrink-0">
-                                                <span class="text-xs font-bold text-slate-500">৳</span>
-                                                <input type="number" min="0" value="500" data-cat-amt="মাসিক বেতন" oninput="recalculateMultiFeeTotal()" class="fee-cat-amount w-20 px-2 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-right">
-                                            </div>
-                                        </div>
-                                        <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-xl border border-slate-200">
-                                            <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer flex-1 min-w-0">
-                                                <input type="checkbox" class="fee-cat-check w-4 h-4 text-emerald-700 rounded shrink-0" data-cat="অর্ধ বার্ষিক পরীক্ষার ফি" onchange="recalculateMultiFeeTotal()">
-                                                <span class="truncate">অর্ধ বার্ষিক পরীক্ষার ফি</span>
-                                            </label>
-                                            <div class="flex items-center gap-1 shrink-0">
-                                                <span class="text-xs font-bold text-slate-500">৳</span>
-                                                <input type="number" min="0" value="700" data-cat-amt="অর্ধ বার্ষিক পরীক্ষার ফি" disabled oninput="recalculateMultiFeeTotal()" class="fee-cat-amount w-20 px-2 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-right">
-                                            </div>
-                                        </div>
-                                        <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-xl border border-slate-200">
-                                            <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer flex-1 min-w-0">
-                                                <input type="checkbox" class="fee-cat-check w-4 h-4 text-emerald-700 rounded shrink-0" data-cat="বার্ষিক পরীক্ষা ফি" onchange="recalculateMultiFeeTotal()">
-                                                <span class="truncate">বার্ষিক পরীক্ষা ফি</span>
-                                            </label>
-                                            <div class="flex items-center gap-1 shrink-0">
-                                                <span class="text-xs font-bold text-slate-500">৳</span>
-                                                <input type="number" min="0" value="800" data-cat-amt="বার্ষিক পরীক্ষা ফি" disabled oninput="recalculateMultiFeeTotal()" class="fee-cat-amount w-20 px-2 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-right">
-                                            </div>
-                                        </div>
-                                        <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-xl border border-slate-200">
-                                            <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer flex-1 min-w-0">
-                                                <input type="checkbox" class="fee-cat-check w-4 h-4 text-emerald-700 rounded shrink-0" data-cat="বিদ্যুৎ বিল" onchange="recalculateMultiFeeTotal()">
-                                                <span class="truncate">বিদ্যুৎ বিল</span>
-                                            </label>
-                                            <div class="flex items-center gap-1 shrink-0">
-                                                <span class="text-xs font-bold text-slate-500">৳</span>
-                                                <input type="number" min="0" value="200" data-cat-amt="বিদ্যুৎ বিল" disabled oninput="recalculateMultiFeeTotal()" class="fee-cat-amount w-20 px-2 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-right">
-                                            </div>
-                                        </div>
-                                        <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-xl border border-slate-200">
-                                            <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer flex-1 min-w-0">
-                                                <input type="checkbox" class="fee-cat-check w-4 h-4 text-emerald-700 rounded shrink-0" data-cat="রেজিস্ট্রেশন ফি" onchange="recalculateMultiFeeTotal()">
-                                                <span class="truncate">রেজিস্ট্রেশন ফি</span>
-                                            </label>
-                                            <div class="flex items-center gap-1 shrink-0">
-                                                <span class="text-xs font-bold text-slate-500">৳</span>
-                                                <input type="number" min="0" value="650" data-cat-amt="রেজিস্ট্রেশন ফি" disabled oninput="recalculateMultiFeeTotal()" class="fee-cat-amount w-20 px-2 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-right">
-                                            </div>
-                                        </div>
-                                        <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-xl border border-slate-200">
-                                            <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer flex-1 min-w-0">
-                                                <input type="checkbox" class="fee-cat-check w-4 h-4 text-emerald-700 rounded shrink-0" data-cat="অন্যান্য" onchange="recalculateMultiFeeTotal()">
-                                                <span class="truncate">অন্যান্য</span>
-                                            </label>
-                                            <div class="flex items-center gap-1 shrink-0">
-                                                <span class="text-xs font-bold text-slate-500">৳</span>
-                                                <input type="number" min="0" value="300" data-cat-amt="অন্যান্য" disabled oninput="recalculateMultiFeeTotal()" class="fee-cat-amount w-20 px-2 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-right">
-                                            </div>
-                                        </div>
-                                    </div>
+                                    <div id="multi-fee-items-container" class="space-y-2"></div>
                                     <div id="fee-other-label-wrap" class="hidden pt-1">
                                         <label class="block text-xs font-bold text-slate-700 mb-1">অন্যান্য ফি-এর বিবরণ *</label>
                                         <input type="text" id="fee-other-label" placeholder="যেমন: আইসিটি ল্যাব ফি / সনদ ফি / খেলাধুলা ফি" class="w-full px-3 py-1.5 bg-amber-50 border border-amber-300 rounded-xl text-xs">
+                                    </div>
+                                    <div class="pt-2 mt-1 border-t border-dashed border-slate-300 space-y-1.5">
+                                        <div class="text-[11px] font-bold text-slate-700">নতুন ফি-এর ধরন যোগ করুন (✎ চিহ্নে চাপলে পরিমাণ/শ্রেণিভিত্তিক হার বদলানো যাবে):</div>
+                                        <div class="grid grid-cols-12 gap-1.5">
+                                            <input type="text" id="new-fee-type-name" maxlength="60" placeholder="ফি-এর নাম (যেমন: ভর্তি ফি)" class="col-span-7 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold">
+                                            <input type="number" id="new-fee-type-amount" min="0" placeholder="৳ পরিমাণ" class="col-span-3 px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold">
+                                            <button type="button" onclick="addFeeTypeQuick()" class="col-span-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg">যোগ</button>
+                                        </div>
+                                        <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700"><input type="checkbox" id="new-fee-type-monthly" class="w-3.5 h-3.5 accent-emerald-700"> প্রতি মাসে প্রযোজ্য (মাসিক ফি)</label>
                                     </div>
                                 </div>
 
@@ -1190,11 +1142,13 @@
                                     <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
                                         <i class="fas fa-layer-group text-emerald-700"></i> শ্রেণি অনুযায়ী বকেয়া ও পরিশোধিত লিস্ট
                                     </h4>
-                                    <p class="text-[11px] text-slate-500">মাসিক নির্ধারিত ফি (৳ ৫০০) অনুযায়ী বকেয়া ও পরিশোধিত শিক্ষার্থী আলাদাভাবে দেখুন</p>
+                                    <p class="text-[11px] text-slate-500">শ্রেণি, ফি-এর ধরন ও মাস অনুযায়ী বকেয়া দেখুন এবং প্রিন্ট করুন (হার: ফি-এর ধরনের ✎ থেকে ঠিক করা)</p>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span id="fee-due-class-total" class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">বকেয়া: ৳ ০</span>
                                     <span id="fee-paid-class-total" class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">পরিশোধিত: ৳ ০</span>
+                                    <select id="fee-due-type-filter" onchange="renderFeesModule()" class="px-2.5 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-slate-800 max-w-[11rem]"><option value="all">সকল ধরন</option></select>
+                                    <select id="fee-due-month-filter" onchange="renderFeesModule()" class="px-2.5 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-slate-800"></select>
                                     <select id="fee-due-class-filter" onchange="renderFeesModule()" class="px-2.5 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-slate-800">
                                         <option value="all">সকল শ্রেণি</option>
                                         <option value="১ম">১ম শ্রেণি</option>
@@ -1208,6 +1162,7 @@
                                         <option value="৯ম">৯ম শ্রেণি</option>
                                         <option value="১০ম">১০ম শ্রেণি</option>
                                     </select>
+                                    <button type="button" onclick="printDueFeeList()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-1 rounded-lg"><i class="fas fa-print mr-1"></i> বকেয়া তালিকা প্রিন্ট</button>
                                 </div>
                             </div>
 
@@ -1228,8 +1183,8 @@
                                         <tr class="bg-rose-900 text-white text-xs">
                                             <th class="py-2 px-3">শিক্ষার্থী ও রোল</th>
                                             <th class="py-2 px-3">শ্রেণি</th>
-                                            <th class="py-2 px-3 text-right">পরিশোধিত</th>
-                                            <th class="py-2 px-3 text-right">বকেয়া</th>
+                                            <th class="py-2 px-3">বকেয়ার বিবরণ</th>
+                                            <th class="py-2 px-3 text-right">মোট বকেয়া</th>
                                             <th class="py-2 px-3 text-right">অ্যাকশন</th>
                                         </tr>
                                     </thead>
@@ -1262,14 +1217,9 @@
                         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                             <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                                 <h4 class="font-bold text-sm text-slate-800">ফি আদায়ের তালিকা ও রশিদসমূহ</h4>
+                                <button type="button" onclick="openClearFeeHistoryModal()" class="text-xs font-bold text-rose-700 hover:underline"><i class="fas fa-trash-alt mr-1"></i> সব ফি ইতিহাস মুছুন</button>
                                 <select id="fee-list-filter" onchange="renderFeesModule()" class="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-700">
                                     <option value="all">সকল ধরন</option>
-                                    <option value="মাসিক বেতন">মাসিক বেতন</option>
-                                    <option value="অর্ধ বার্ষিক পরীক্ষার ফি">অর্ধ বার্ষিক পরীক্ষার ফি</option>
-                                    <option value="বার্ষিক পরীক্ষা ফি">বার্ষিক পরীক্ষা ফি</option>
-                                    <option value="বিদ্যুৎ বিল">বিদ্যুৎ বিল</option>
-                                    <option value="রেজিস্ট্রেশন ফি">রেজিস্ট্রেশন ফি</option>
-                                    <option value="অন্যান্য">অন্যান্য</option>
                                 </select>
                             </div>
                             <div class="overflow-x-auto">
@@ -1342,6 +1292,9 @@
                             <button onclick="switchResultSubTab('subjects')" id="res-tab-subjects" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 transition">
                                 <i class="fas fa-book mr-1"></i> বিষয় সেটিংস
                             </button>
+                            <button onclick="switchResultSubTab('archive')" id="res-tab-archive" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 transition">
+                                <i class="fas fa-archive mr-1"></i> পুরনো ফলাফল
+                            </button>
                         </div>
                     </div>
 
@@ -1396,6 +1349,32 @@
                                 </button>
                             </div>
                         </form>
+                    </div>
+
+                    <!-- Sub-tab 4: Archived (old year) results -->
+                    <div id="res-view-archive" class="hidden bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+                        <div class="flex flex-wrap items-end gap-2.5">
+                            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">সাল</label>
+                                <select id="arc-year" onchange="renderArchiveView()" class="px-3 py-2 bg-amber-50 border border-amber-300 rounded-xl text-xs font-bold"></select></div>
+                            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">পরীক্ষা</label>
+                                <select id="arc-exam" onchange="renderArchiveView()" class="px-3 py-2 bg-amber-50 border border-amber-300 rounded-xl text-xs font-bold max-w-[14rem]"></select></div>
+                            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">শ্রেণি</label>
+                                <select id="arc-class" onchange="renderArchiveView()" class="px-3 py-2 bg-emerald-50 border border-emerald-300 rounded-xl text-xs font-bold"></select></div>
+                            <div class="flex-1 min-w-[10rem]"><label class="block text-[11px] font-bold text-slate-700 mb-1">খুঁজুন (নাম / রোল / আইডি)</label>
+                                <input type="text" id="arc-search" oninput="renderArchiveView()" placeholder="যেমন: তানভীর বা 1 বা STD-2601" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold"></div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="printArchiveList()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-xl"><i class="fas fa-print mr-1"></i> তালিকা প্রিন্ট</button>
+                            <button type="button" onclick="archiveCurrentResults()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-xl"><i class="fas fa-archive mr-1"></i> বর্তমান পরীক্ষার ফলাফল আর্কাইভে সংরক্ষণ</button>
+                            <button type="button" id="arc-del-btn" onclick="deleteArchiveEntry()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-xl"><i class="fas fa-trash mr-1"></i> এই আর্কাইভ মুছুন</button>
+                        </div>
+                        <p id="arc-info" class="text-xs font-semibold text-slate-600"></p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                <thead><tr id="arc-thead" class="bg-slate-800 text-white text-xs"></tr></thead>
+                                <tbody id="arc-tbody" class="divide-y divide-slate-200"></tbody>
+                            </table>
+                        </div>
                     </div>
 
                     <!-- Sub-tab 3: Exam Subjects Settings -->
@@ -2467,6 +2446,63 @@
         </div>
     </div>
 
+    <!-- Fee Type Edit Modal -->
+    <div id="fee-type-modal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+            <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between sticky top-0">
+                <h3 class="font-bold text-sm flex items-center gap-2"><i class="fas fa-tags text-amber-400"></i> ফি-এর ধরন সম্পাদনা</h3>
+                <button type="button" onclick="closeFeeTypeModal()" class="text-slate-300 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="saveFeeType(event)" class="p-5 space-y-3.5">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">ফি-এর নাম</label>
+                        <input type="text" id="ft-name" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-300 rounded-xl text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">সাধারণ পরিমাণ (৳)</label>
+                        <input type="number" id="ft-amount" min="0" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                    </div>
+                </div>
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-800"><input type="checkbox" id="ft-monthly" class="w-4 h-4 accent-emerald-700"> প্রতি মাসে প্রযোজ্য (মাস অনুযায়ী বকেয়া হিসাব হবে)</label>
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-800"><input type="checkbox" id="ft-indue" class="w-4 h-4 accent-emerald-700"> “সকল ধরন” বকেয়া তালিকায় এই ফি ধরা হবে</label>
+                <div>
+                    <div class="text-xs font-bold text-slate-700 mb-1.5">শ্রেণি অনুযায়ী ভিন্ন পরিমাণ (ফাঁকা থাকলে সাধারণ পরিমাণ)</div>
+                    <div id="ft-class-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2">
+                    <button type="button" id="ft-delete-btn" onclick="deleteFeeType()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"><i class="fas fa-trash mr-1"></i> মুছুন</button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="closeFeeTypeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">বাতিল</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm">সংরক্ষণ</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Clear Fee History Modal -->
+    <div id="fee-clear-modal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border-2 border-rose-300">
+            <div class="bg-rose-700 text-white px-5 py-3.5 flex items-center justify-between rounded-t-xl">
+                <h3 class="font-bold text-sm flex items-center gap-2"><i class="fas fa-exclamation-triangle"></i> সব ফি ইতিহাস মুছে ফেলুন</h3>
+                <button type="button" onclick="closeClearFeeHistoryModal()" class="text-rose-100 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="confirmClearFeeHistory(event)" class="p-5 space-y-3.5">
+                <p class="text-xs text-slate-700">সব ফি আদায়ের রশিদ ও ইতিহাস স্থায়ীভাবে মুছে যাবে এবং আর ফিরিয়ে আনা যাবে না। মোছার আগে একটি ব্যাকআপ ফাইল স্বয়ংক্রিয়ভাবে নামানোর চেষ্টা করা হবে।</p>
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-800"><input type="checkbox" id="fee-clear-expenses" class="w-4 h-4 accent-rose-700"> ব্যয়ের হিসাবও মুছুন</label>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">নিশ্চিত করতে ইংরেজিতে <span class="font-mono text-rose-700">DELETE</span> লিখুন</label>
+                    <input type="text" id="fee-clear-confirm" autocomplete="off" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeClearFeeHistoryModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">বাতিল</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-sm">মুছে ফেলুন</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Toast Notification Container -->
     <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
 
@@ -2633,6 +2669,8 @@
                         s4: { status: 'present', note: '' }
                     }
                 },
+                feeTypes: [],
+                resultArchive: [],
                 feeReceipts: [
                     { id: 'REC-1001', studentId: 's1', type: 'মাসিক বেতন', otherLabel: '', month: 'নভেম্বর', amount: 500, date: '2026-11-10' },
                     { id: 'REC-1002', studentId: 's2', type: 'অর্ধ বার্ষিক পরীক্ষার ফি', otherLabel: '', month: 'নভেম্বর', amount: 700, date: '2026-11-12' },
@@ -3493,6 +3531,7 @@
 
             function renderPublicWebsite() {
                 const info = db.schoolInfo;
+                populatePublicExamSelect();
                 const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
                 setTxt('web-top-eiin', info.eiin);
                 setTxt('web-top-address', info.address);
@@ -3663,6 +3702,11 @@
                 const cls = document.getElementById('web-res-class').value;
                 const qRaw = document.getElementById('web-res-query').value.trim();
                 const qEng = normalizePinInput(qRaw).toLowerCase();
+                const examVal = (document.getElementById('web-res-exam') || {}).value || 'current';
+                if (examVal.startsWith('arc:')) {
+                    searchPublicArchivedResult(examVal.slice(4), cls, qRaw, qEng);
+                    return;
+                }
 
                 const ranked = getClassRankedResults(cls);
                 const found = ranked.find(r =>
@@ -4838,27 +4882,6 @@
                 { name: 'অন্যান্য', defaultAmount: 300 }
             ];
 
-            function renderMultiFeeSelector() {
-                const container = document.getElementById('multi-fee-items-container');
-                if (!container) return;
-                container.innerHTML = FEE_CATEGORIES.map((cat, idx) => {
-                    const checked = idx === 0 ? 'checked' : '';
-                    return `
-                        <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-xl border border-slate-200">
-                            <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer flex-1 min-w-0">
-                                <input type="checkbox" class="fee-cat-check w-4 h-4 text-emerald-700 rounded shrink-0" data-cat="${cat.name}" ${checked} onchange="recalculateMultiFeeTotal()">
-                                <span class="truncate">${cat.name}</span>
-                            </label>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <span class="text-xs font-bold text-slate-500">৳</span>
-                                <input type="number" min="0" value="${cat.defaultAmount}" data-cat-amt="${cat.name}" oninput="recalculateMultiFeeTotal()" class="fee-cat-amount w-20 px-2 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-right">
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-                recalculateMultiFeeTotal();
-            }
-
             function recalculateMultiFeeTotal() {
                 const checks = Array.from(document.querySelectorAll('.fee-cat-check'));
                 let total = 0;
@@ -4937,26 +4960,6 @@
                 }
             }
 
-            function selectStudentForFeeCollection(studentId, dueAmount = 500) {
-                const targetSt = db.students.find(s => s.id === studentId);
-                const clsSel = document.getElementById('fee-form-class-filter');
-                if (clsSel && targetSt) {
-                    clsSel.value = targetSt.className;
-                }
-                filterFeeStudentDropdown(studentId);
-                const sel = document.getElementById('fee-student-select');
-                if (sel) {
-                    sel.value = studentId;
-                    const monthlyAmtInput = document.querySelector('.fee-cat-amount[data-cat-amt="মাসিক বেতন"]');
-                    const monthlyChk = document.querySelector('.fee-cat-check[data-cat="মাসিক বেতন"]');
-                    if (monthlyChk && !monthlyChk.checked) monthlyChk.checked = true;
-                    if (monthlyAmtInput && dueAmount > 0) monthlyAmtInput.value = dueAmount;
-                    recalculateMultiFeeTotal();
-                    sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    showToast('বকেয়া আদায়ের জন্য শিক্ষার্থী নির্বাচন করা হয়েছে।');
-                }
-            }
-
             let currentFeeLedgerTab = 'due';
 
             function switchFeeLedgerView(mode) {
@@ -4984,11 +4987,7 @@
                 if (!document.getElementById('fee-date').value) {
                     document.getElementById('fee-date').value = new Date().toISOString().split('T')[0];
                 }
-                if (!document.getElementById('multi-fee-items-container').innerHTML.trim()) {
-                    renderMultiFeeSelector();
-                } else {
-                    recalculateMultiFeeTotal();
-                }
+                renderMultiFeeSelector();
 
                 const totalIncome = db.feeReceipts.reduce((sum, r) => sum + Number(r.amount || 0), 0);
                 const totalExp = db.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
@@ -4996,11 +4995,11 @@
                 document.getElementById('acc-total-expense').textContent = `৳ ${toBn(totalExp)}`;
                 document.getElementById('acc-net-balance').textContent = `৳ ${toBn(totalIncome - totalExp)}`;
 
+                populateFeeFilters();
                 const activeFilter = document.getElementById('fee-list-filter')?.value || 'all';
                 const summaryBox = document.getElementById('fee-category-summary-list');
                 if (summaryBox) {
-                    summaryBox.innerHTML = FEE_CATEGORIES.map(catObj => {
-                        const cat = catObj.name;
+                    summaryBox.innerHTML = allFeeTypeNames().map(cat => {
                         const items = db.feeReceipts.filter(r => {
                             if ((r.type || 'মাসিক বেতন') === cat) return true;
                             return Array.isArray(r.items) && r.items.some(it => it.type === cat);
@@ -5025,94 +5024,7 @@
                     }).join('');
                 }
 
-                // Class-wise Due & Paid Lists Rendering (বকেয়া ও পরিশোধিত লিস্ট আলাদা)
-                const dueClassFilter = document.getElementById('fee-due-class-filter')?.value || 'all';
-                const dueTbody = document.getElementById('fee-class-due-tbody');
-                const paidTbody = document.getElementById('fee-class-paid-tbody');
-                const dueClassTotalEl = document.getElementById('fee-due-class-total');
-                const paidClassTotalEl = document.getElementById('fee-paid-class-total');
-                const dueBadgeEl = document.getElementById('fee-due-count-badge');
-                const paidBadgeEl = document.getElementById('fee-paid-count-badge');
-
-                if (dueTbody || paidTbody) {
-                    const standardMonthlyFee = 500;
-                    const filteredStudents = (dueClassFilter === 'all'
-                        ? db.students
-                        : db.students.filter(s => s.className === dueClassFilter))
-                        .slice()
-                        .sort((a, b) => a.roll - b.roll);
-
-                    const dueRows = [];
-                    const paidRows = [];
-                    let totalFilteredDue = 0;
-                    let totalFilteredPaid = 0;
-
-                    filteredStudents.forEach(st => {
-                        const studentReceipts = db.feeReceipts.filter(r => r.studentId === st.id);
-                        const paidAmt = studentReceipts.reduce((acc, r) => acc + Number(r.amount || 0), 0);
-                        const dueAmt = Math.max(0, standardMonthlyFee - paidAmt);
-                        totalFilteredPaid += paidAmt;
-
-                        if (dueAmt > 0) {
-                            totalFilteredDue += dueAmt;
-                            dueRows.push(`
-                                <tr class="hover:bg-rose-50/40">
-                                    <td class="py-2 px-3">
-                                        <div class="font-bold text-slate-900">${st.nameBn}</div>
-                                        <div class="text-[11px] text-slate-500">রোল: ${toBn(st.roll)} | আইডি: ${st.code}</div>
-                                    </td>
-                                    <td class="py-2 px-3 font-semibold text-slate-700">${st.className} (${st.section})</td>
-                                    <td class="py-2 px-3 text-right font-semibold text-emerald-700">৳ ${toBn(paidAmt)}</td>
-                                    <td class="py-2 px-3 text-right font-bold text-rose-600">৳ ${toBn(dueAmt)}</td>
-                                    <td class="py-2 px-3 text-right whitespace-nowrap">
-                                        <button type="button" onclick="selectStudentForFeeCollection('${st.id}', ${dueAmt})" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg transition">ফি নিন</button>
-                                    </td>
-                                </tr>
-                            `);
-                        }
-
-                        if (paidAmt > 0) {
-                            const lastReceipt = studentReceipts[studentReceipts.length - 1];
-                            paidRows.push(`
-                                <tr class="hover:bg-emerald-50/40">
-                                    <td class="py-2 px-3">
-                                        <div class="font-bold text-slate-900">${st.nameBn}</div>
-                                        <div class="text-[11px] text-slate-500">রোল: ${toBn(st.roll)} | আইডি: ${st.code}</div>
-                                    </td>
-                                    <td class="py-2 px-3 font-semibold text-slate-700">${st.className} (${st.section})</td>
-                                    <td class="py-2 px-3 text-right font-bold text-emerald-700">৳ ${toBn(paidAmt)}</td>
-                                    <td class="py-2 px-3 text-center">
-                                        <span class="text-xs font-bold ${dueAmt === 0 ? 'text-emerald-800 bg-emerald-100' : 'text-amber-800 bg-amber-100'} px-2 py-0.5 rounded-full">
-                                            ${dueAmt === 0 ? 'সম্পূর্ণ পরিশোধিত' : 'আংশিক পরিশোধিত'}
-                                        </span>
-                                    </td>
-                                    <td class="py-2 px-3 text-right whitespace-nowrap">
-                                        ${lastReceipt
-                                            ? `<button type="button" onclick="printFeeReceipt('${lastReceipt.id}')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg transition"><i class="fas fa-print"></i> রশিদ</button>`
-                                            : '-'
-                                        }
-                                    </td>
-                                </tr>
-                            `);
-                        }
-                    });
-
-                    if (dueTbody) {
-                        dueTbody.innerHTML = dueRows.length > 0
-                            ? dueRows.join('')
-                            : `<tr><td colspan="5" class="py-6 text-center text-emerald-700 font-semibold">এই শ্রেণিতে কোনো বকেয়া নেই!</td></tr>`;
-                    }
-                    if (paidTbody) {
-                        paidTbody.innerHTML = paidRows.length > 0
-                            ? paidRows.join('')
-                            : `<tr><td colspan="5" class="py-6 text-center text-slate-400">এই শ্রেণিতে এখনো কোনো ফি পরিশোধিত হয়নি।</td></tr>`;
-                    }
-                    if (dueClassTotalEl) dueClassTotalEl.textContent = `বকেয়া: ৳ ${toBn(totalFilteredDue)}`;
-                    if (paidClassTotalEl) paidClassTotalEl.textContent = `পরিশোধিত: ৳ ${toBn(totalFilteredPaid)}`;
-                    if (dueBadgeEl) dueBadgeEl.textContent = toBn(dueRows.length);
-                    if (paidBadgeEl) paidBadgeEl.textContent = toBn(paidRows.length);
-                    switchFeeLedgerView(currentFeeLedgerTab);
-                }
+                renderDueAndPaidLists();
 
                 const filteredReceipts = activeFilter === 'all'
                     ? db.feeReceipts
@@ -5308,7 +5220,7 @@
             }
 
             function switchResultSubTab(sub) {
-                ['tabulation', 'entry', 'subjects'].forEach(t => {
+                ['tabulation', 'entry', 'subjects', 'archive'].forEach(t => {
                     document.getElementById(`res-view-${t}`).classList.add('hidden');
                     document.getElementById(`res-tab-${t}`).className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 transition';
                 });
@@ -5318,6 +5230,7 @@
                 if (sub === 'tabulation') renderTabulation();
                 if (sub === 'entry') initMarksEntryForm();
                 if (sub === 'subjects') renderExamSubjectsTable();
+                if (sub === 'archive') renderArchiveView();
             }
 
             function updateExamName(val) {
@@ -5699,6 +5612,665 @@
     `;
     openPrintModal(`একাডেমিক ট্রান্সক্রিপ্ট - ${st.nameBn}`, html);
 }
+
+            /* ================================================== */
+            /* ফি-এর ধরন, বকেয়া তালিকা, ফি ইতিহাস মোছা, ফলাফল আর্কাইভ */
+            /* ================================================== */
+            const FEE_CLASSES = ['১ম', '২য়', '৩য়', '৪র্থ', '৫ম', '৬ষ্ঠ', '৭ম', '৮ম', '৯ম', '১০ম'];
+            const FEE_MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+            const elx = (id) => document.getElementById(id);
+            function escA(v) {
+                return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            }
+            function byClassRoll(a, b) {
+                const d = FEE_CLASSES.indexOf(a.className) - FEE_CLASSES.indexOf(b.className);
+                return d !== 0 ? d : (Number(a.roll) - Number(b.roll));
+            }
+
+            /* ---------- Fee types ---------- */
+            function ensureFeeTypes() {
+                if (!Array.isArray(db.feeTypes) || db.feeTypes.length === 0) {
+                    db.feeTypes = FEE_CATEGORIES.map((c, i) => ({
+                        id: 'ft_' + (i + 1), name: c.name, amount: c.defaultAmount,
+                        monthly: c.name === 'মাসিক বেতন', inDue: c.name === 'মাসিক বেতন', classAmounts: {}
+                    }));
+                }
+                return db.feeTypes;
+            }
+            function feeAmountFor(type, className) {
+                const ca = type.classAmounts || {};
+                const v = ca[className];
+                return (v !== undefined && v !== '' && v !== null && !isNaN(Number(v))) ? Number(v) : (Number(type.amount) || 0);
+            }
+            function allFeeTypeNames() {
+                const names = ensureFeeTypes().map(t => t.name);
+                (db.feeReceipts || []).forEach(r => {
+                    const list = Array.isArray(r.items) && r.items.length ? r.items.map(i => i.type) : [r.type || 'মাসিক বেতন'];
+                    list.forEach(n => { if (n && n !== 'একাধিক ফি' && !names.includes(n)) names.push(n); });
+                });
+                return names;
+            }
+            function currentFeeStudentClass() {
+                const sel = elx('fee-student-select');
+                const st = sel ? db.students.find(s => s.id === sel.value) : null;
+                return st ? st.className : '';
+            }
+            function renderMultiFeeSelector() {
+                const container = elx('multi-fee-items-container');
+                if (!container) return;
+                const prevChecked = {}, prevAmt = {};
+                container.querySelectorAll('.fee-cat-check').forEach(c => { prevChecked[c.getAttribute('data-cat')] = c.checked; });
+                container.querySelectorAll('.fee-cat-amount').forEach(a => { prevAmt[a.getAttribute('data-cat-amt')] = a.value; });
+                const hadAny = Object.keys(prevChecked).length > 0;
+                const cls = currentFeeStudentClass();
+                container.innerHTML = ensureFeeTypes().map((t, idx) => {
+                    const checked = hadAny ? !!prevChecked[t.name] : idx === 0;
+                    const amt = (prevAmt[t.name] !== undefined && prevAmt[t.name] !== '') ? prevAmt[t.name] : feeAmountFor(t, cls);
+                    return `
+                        <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-xl border border-slate-200">
+                            <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer flex-1 min-w-0">
+                                <input type="checkbox" class="fee-cat-check w-4 h-4 text-emerald-700 rounded shrink-0" data-cat="${escA(t.name)}" ${checked ? 'checked' : ''} onchange="recalculateMultiFeeTotal()">
+                                <span class="truncate">${escA(t.name)}${t.monthly ? ' <span class="text-[10px] text-sky-700 font-semibold">(মাসিক)</span>' : ''}</span>
+                            </label>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <span class="text-xs font-bold text-slate-500">৳</span>
+                                <input type="number" min="0" value="${escA(amt)}" data-cat-amt="${escA(t.name)}" oninput="recalculateMultiFeeTotal()" class="fee-cat-amount w-20 px-2 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-right">
+                                <button type="button" onclick="openFeeTypeModal('${escA(t.id)}')" title="সম্পাদনা" class="text-slate-400 hover:text-emerald-700 px-1"><i class="fas fa-pen text-[11px]"></i></button>
+                            </div>
+                        </div>`;
+                }).join('');
+                recalculateMultiFeeTotal();
+            }
+            function applyClassFeeAmounts() {
+                const cls = currentFeeStudentClass();
+                if (!cls) return;
+                ensureFeeTypes().forEach(t => {
+                    document.querySelectorAll('.fee-cat-amount').forEach(a => {
+                        if (a.getAttribute('data-cat-amt') === t.name) a.value = feeAmountFor(t, cls);
+                    });
+                });
+                recalculateMultiFeeTotal();
+            }
+            function addFeeTypeQuick() {
+                const name = (elx('new-fee-type-name').value || '').replace(/["\\<>]/g, '').trim();
+                const amt = Number(elx('new-fee-type-amount').value) || 0;
+                if (!name) { showToast('ফি-এর নাম লিখুন!', 'error'); return; }
+                if (allFeeTypeNames().some(n => n.toLowerCase() === name.toLowerCase())) { showToast('এই নামে ফি-এর ধরন আগেই আছে!', 'error'); return; }
+                ensureFeeTypes().push({ id: 'ft_' + Date.now(), name, amount: amt, monthly: !!elx('new-fee-type-monthly').checked, inDue: false, classAmounts: {} });
+                recordAuditLog(`নতুন ফি-এর ধরন যোগ করা হয়েছে: ${name} (৳${toBn(amt)})`);
+                saveDatabase();
+                elx('new-fee-type-name').value = ''; elx('new-fee-type-amount').value = ''; elx('new-fee-type-monthly').checked = false;
+                renderFeesModule();
+                showToast(`“${name}” ফি-এর ধরন যোগ হয়েছে।`);
+            }
+            let editingFeeTypeId = null;
+            let feeTypeDelArmed = false;
+            function openFeeTypeModal(id) {
+                const t = ensureFeeTypes().find(x => x.id === id);
+                if (!t) return;
+                editingFeeTypeId = id; feeTypeDelArmed = false;
+                elx('ft-name').value = t.name;
+                elx('ft-amount').value = t.amount;
+                elx('ft-monthly').checked = !!t.monthly;
+                elx('ft-indue').checked = !!t.inDue;
+                elx('ft-class-grid').innerHTML = FEE_CLASSES.map((c, i) => `
+                    <label class="text-[11px] font-semibold text-slate-700">${c}
+                        <input type="number" min="0" id="ft-cls-${i}" value="${escA((t.classAmounts || {})[c] ?? '')}" placeholder="${escA(t.amount)}" class="w-full mt-0.5 px-2 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold">
+                    </label>`).join('');
+                const del = elx('ft-delete-btn');
+                del.innerHTML = '<i class="fas fa-trash mr-1"></i> মুছুন';
+                del.classList.toggle('hidden', t.name === 'অন্যান্য');
+                const md = elx('fee-type-modal'); md.classList.remove('hidden'); md.classList.add('flex');
+            }
+            function closeFeeTypeModal() {
+                const md = elx('fee-type-modal'); md.classList.add('hidden'); md.classList.remove('flex');
+                editingFeeTypeId = null;
+            }
+            function saveFeeType(e) {
+                if (e && typeof e.preventDefault === 'function') e.preventDefault();
+                const t = ensureFeeTypes().find(x => x.id === editingFeeTypeId);
+                if (!t) return;
+                t.amount = Number(elx('ft-amount').value) || 0;
+                t.monthly = !!elx('ft-monthly').checked;
+                t.inDue = !!elx('ft-indue').checked;
+                t.classAmounts = {};
+                FEE_CLASSES.forEach((c, i) => {
+                    const v = elx('ft-cls-' + i).value;
+                    if (v !== '' && !isNaN(Number(v))) t.classAmounts[c] = Number(v);
+                });
+                recordAuditLog(`ফি-এর ধরন হালনাগাদ: ${t.name}`);
+                saveDatabase();
+                closeFeeTypeModal();
+                document.querySelectorAll('.fee-cat-amount').forEach(a => { if (a.getAttribute('data-cat-amt') === t.name) a.value = ''; });
+                renderFeesModule();
+                showToast('ফি-এর ধরন সংরক্ষণ করা হয়েছে।');
+            }
+            function deleteFeeType() {
+                const t = ensureFeeTypes().find(x => x.id === editingFeeTypeId);
+                if (!t || t.name === 'অন্যান্য') return;
+                const btn = elx('ft-delete-btn');
+                if (!feeTypeDelArmed) {
+                    feeTypeDelArmed = true; btn.textContent = 'নিশ্চিত? আবার চাপুন';
+                    setTimeout(() => { feeTypeDelArmed = false; btn.innerHTML = '<i class="fas fa-trash mr-1"></i> মুছুন'; }, 4000);
+                    return;
+                }
+                feeTypeDelArmed = false;
+                db.feeTypes = db.feeTypes.filter(x => x.id !== t.id);
+                recordAuditLog(`ফি-এর ধরন মুছে ফেলা হয়েছে: ${t.name} (আগের রশিদ অপরিবর্তিত)`);
+                saveDatabase();
+                closeFeeTypeModal();
+                renderFeesModule();
+                showToast('ফি-এর ধরন মুছে ফেলা হয়েছে। আগের রশিদগুলো অক্ষুণ্ণ আছে।', 'info');
+            }
+
+            /* ---------- Filters ---------- */
+            function populateFeeFilters() {
+                const names = allFeeTypeNames();
+                const fill = (id, firstLabel) => {
+                    const sel = elx(id); if (!sel) return;
+                    const cur = sel.value || 'all';
+                    sel.innerHTML = `<option value="all">${firstLabel}</option>` + names.map(n => `<option value="${escA(n)}">${escA(n)}</option>`).join('');
+                    sel.value = (cur === 'all' || names.includes(cur)) ? cur : 'all';
+                };
+                fill('fee-list-filter', 'সকল ধরন');
+                fill('fee-due-type-filter', 'সকল ধরন (বকেয়া গণনাভুক্ত)');
+                const ms = elx('fee-due-month-filter');
+                if (ms && ms.options.length === 0) {
+                    ms.innerHTML = FEE_MONTHS.map(m => `<option value="${m}">${m}</option>`).join('');
+                    ms.value = FEE_MONTHS[new Date().getMonth()];
+                }
+            }
+
+            /* ---------- Dues ---------- */
+            function computeFeeDues(className, typeName, month) {
+                const types = ensureFeeTypes();
+                const useTypes = typeName === 'all'
+                    ? types.filter(t => t.inDue && t.name !== 'অন্যান্য')
+                    : types.filter(t => t.name === typeName);
+                const students = db.students.filter(s => className === 'all' || s.className === className).slice().sort(byClassRoll);
+                const paid = {};
+                (db.feeReceipts || []).forEach(r => {
+                    const items = Array.isArray(r.items) && r.items.length ? r.items : [{ type: r.type || 'মাসিক বেতন', amount: r.amount }];
+                    items.forEach(it => {
+                        const sp = (paid[r.studentId] = paid[r.studentId] || {});
+                        const tp = (sp[it.type] = sp[it.type] || { all: 0, m: {} });
+                        const a = Number(it.amount) || 0;
+                        tp.all += a;
+                        tp.m[r.month] = (tp.m[r.month] || 0) + a;
+                    });
+                });
+                const rows = [];
+                students.forEach(st => {
+                    const items = [];
+                    let total = 0;
+                    useTypes.forEach(t => {
+                        const base = feeAmountFor(t, st.className);
+                        if (base <= 0) return;
+                        const p = (paid[st.id] && paid[st.id][t.name]) || { all: 0, m: {} };
+                        const paidAmt = t.monthly ? (p.m[month] || 0) : p.all;
+                        const due = Math.max(0, base - paidAmt);
+                        if (due > 0) { items.push({ type: t.name, due, base, paid: paidAmt }); total += due; }
+                    });
+                    if (items.length) rows.push({ st, items, total });
+                });
+                return { rows, useTypes };
+            }
+            let lastDueRows = [];
+            function renderDueAndPaidLists() {
+                const dueTbody = elx('fee-class-due-tbody');
+                const paidTbody = elx('fee-class-paid-tbody');
+                if (!dueTbody && !paidTbody) return;
+                const cls = elx('fee-due-class-filter')?.value || 'all';
+                const typeName = elx('fee-due-type-filter')?.value || 'all';
+                const month = elx('fee-due-month-filter')?.value || FEE_MONTHS[new Date().getMonth()];
+                const typeObj = ensureFeeTypes().find(t => t.name === typeName);
+                const monthSel = elx('fee-due-month-filter');
+                if (monthSel) monthSel.disabled = (typeName !== 'all' && !!typeObj && !typeObj.monthly);
+
+                const { rows } = computeFeeDues(cls, typeName, month);
+                lastDueRows = rows;
+                const totalDue = rows.reduce((a, r) => a + r.total, 0);
+
+                const students = db.students.filter(s => cls === 'all' || s.className === cls).slice().sort(byClassRoll);
+                const dueIds = new Set(rows.map(r => r.st.id));
+                let totalPaid = 0;
+                const paidRows = [];
+                students.forEach(st => {
+                    const recs = (db.feeReceipts || []).filter(r => r.studentId === st.id);
+                    const paidAmt = recs.reduce((a, r) => a + Number(r.amount || 0), 0);
+                    totalPaid += paidAmt;
+                    if (paidAmt > 0) {
+                        const last = recs[recs.length - 1];
+                        const full = !dueIds.has(st.id);
+                        paidRows.push(`
+                            <tr class="hover:bg-emerald-50/40">
+                                <td class="py-2 px-3"><div class="font-bold text-slate-900">${escA(st.nameBn)}</div><div class="text-[11px] text-slate-500">রোল: ${toBn(st.roll)} | আইডি: ${escA(st.code)}</div></td>
+                                <td class="py-2 px-3 font-semibold text-slate-700">${escA(st.className)} (${escA(st.section)})</td>
+                                <td class="py-2 px-3 text-right font-bold text-emerald-700">৳ ${toBn(paidAmt)}</td>
+                                <td class="py-2 px-3 text-center"><span class="text-xs font-bold ${full ? 'text-emerald-800 bg-emerald-100' : 'text-amber-800 bg-amber-100'} px-2 py-0.5 rounded-full">${full ? 'বকেয়া নেই' : 'বকেয়া আছে'}</span></td>
+                                <td class="py-2 px-3 text-right whitespace-nowrap"><button type="button" onclick="printFeeReceipt('${escA(last.id)}')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg transition"><i class="fas fa-print"></i> রশিদ</button></td>
+                            </tr>`);
+                    }
+                });
+
+                if (dueTbody) {
+                    dueTbody.innerHTML = rows.length ? rows.map(r => `
+                        <tr class="hover:bg-rose-50/40">
+                            <td class="py-2 px-3"><div class="font-bold text-slate-900">${escA(r.st.nameBn)}</div><div class="text-[11px] text-slate-500">রোল: ${toBn(r.st.roll)} | আইডি: ${escA(r.st.code)}</div></td>
+                            <td class="py-2 px-3 font-semibold text-slate-700">${escA(r.st.className)} (${escA(r.st.section)})</td>
+                            <td class="py-2 px-3 text-[11px] text-slate-700">${r.items.map(i => `${escA(i.type)}: ৳${toBn(i.due)}`).join('<br>')}</td>
+                            <td class="py-2 px-3 text-right font-bold text-rose-600">৳ ${toBn(r.total)}</td>
+                            <td class="py-2 px-3 text-right whitespace-nowrap"><button type="button" onclick="collectDueForStudent('${escA(r.st.id)}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg transition">ফি নিন</button></td>
+                        </tr>`).join('')
+                        : `<tr><td colspan="5" class="py-6 text-center text-emerald-700 font-semibold">এই ফিল্টারে কোনো বকেয়া নেই!</td></tr>`;
+                }
+                if (paidTbody) {
+                    paidTbody.innerHTML = paidRows.length ? paidRows.join('')
+                        : `<tr><td colspan="5" class="py-6 text-center text-slate-400">এই শ্রেণিতে এখনো কোনো ফি পরিশোধিত হয়নি।</td></tr>`;
+                }
+                if (elx('fee-due-class-total')) elx('fee-due-class-total').textContent = `বকেয়া: ৳ ${toBn(totalDue)}`;
+                if (elx('fee-paid-class-total')) elx('fee-paid-class-total').textContent = `পরিশোধিত: ৳ ${toBn(totalPaid)}`;
+                if (elx('fee-due-count-badge')) elx('fee-due-count-badge').textContent = toBn(rows.length);
+                if (elx('fee-paid-count-badge')) elx('fee-paid-count-badge').textContent = toBn(paidRows.length);
+                switchFeeLedgerView(currentFeeLedgerTab);
+            }
+            function collectDueForStudent(studentId) {
+                const row = lastDueRows.find(r => r.st.id === studentId);
+                if (!row) return;
+                const clsSel = elx('fee-form-class-filter');
+                if (clsSel) clsSel.value = row.st.className;
+                filterFeeStudentDropdown(studentId);
+                const sel = elx('fee-student-select');
+                if (sel) sel.value = studentId;
+                document.querySelectorAll('.fee-cat-check').forEach(chk => {
+                    chk.checked = row.items.some(i => i.type === chk.getAttribute('data-cat'));
+                });
+                document.querySelectorAll('.fee-cat-amount').forEach(a => {
+                    const it = row.items.find(i => i.type === a.getAttribute('data-cat-amt'));
+                    if (it) a.value = it.due;
+                });
+                const m = elx('fee-due-month-filter')?.value;
+                if (m && elx('fee-month')) elx('fee-month').value = m;
+                recalculateMultiFeeTotal();
+                if (sel) sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                showToast('বকেয়া আদায়ের জন্য শিক্ষার্থী ও ফি নির্বাচন করা হয়েছে।');
+            }
+            function printDueFeeList() {
+                const cls = elx('fee-due-class-filter')?.value || 'all';
+                const typeName = elx('fee-due-type-filter')?.value || 'all';
+                const month = elx('fee-due-month-filter')?.value || FEE_MONTHS[new Date().getMonth()];
+                const { rows, useTypes } = computeFeeDues(cls, typeName, month);
+                if (!rows.length) { showToast('এই ফিল্টারে কোনো বকেয়া নেই, তাই প্রিন্ট করার কিছু নেই।', 'info'); return; }
+                const info = db.schoolInfo;
+                const byClass = {};
+                rows.forEach(r => { (byClass[r.st.className] = byClass[r.st.className] || []).push(r); });
+                const order = FEE_CLASSES.filter(c => byClass[c]).concat(Object.keys(byClass).filter(c => !FEE_CLASSES.includes(c)));
+                const hasMonthly = useTypes.some(t => t.monthly);
+                let grand = 0, grandCount = 0;
+                const sections = order.map(c => {
+                    const list = byClass[c];
+                    const cols = useTypes.filter(t => list.some(r => r.items.some(i => i.type === t.name)));
+                    let classTotal = 0;
+                    const body = list.map((r, i) => {
+                        classTotal += r.total;
+                        return `<tr>
+                            <td class="border border-slate-400 py-1 px-2 text-center">${toBn(i + 1)}</td>
+                            <td class="border border-slate-400 py-1 px-2 text-center">${toBn(r.st.roll)}</td>
+                            <td class="border border-slate-400 py-1 px-2 font-semibold">${escA(r.st.nameBn)}</td>
+                            <td class="border border-slate-400 py-1 px-2 text-center">${escA(r.st.code)}</td>
+                            ${cols.map(t => { const it = r.items.find(x => x.type === t.name); return `<td class="border border-slate-400 py-1 px-2 text-right">${it ? toBn(it.due) : '-'}</td>`; }).join('')}
+                            <td class="border border-slate-400 py-1 px-2 text-right font-bold">${toBn(r.total)}</td>
+                        </tr>`;
+                    }).join('');
+                    grand += classTotal; grandCount += list.length;
+                    return `
+                        <div class="mb-6">
+                            <h3 class="text-sm font-bold text-emerald-950 mb-1.5">শ্রেণি: ${escA(c)} <span class="text-xs font-semibold text-slate-600">(বকেয়াদার: ${toBn(list.length)} জন)</span></h3>
+                            <table class="w-full border-collapse border border-slate-400 text-xs">
+                                <thead><tr class="bg-emerald-900 text-white">
+                                    <th class="border border-slate-400 py-1 px-2">ক্রম</th><th class="border border-slate-400 py-1 px-2">রোল</th>
+                                    <th class="border border-slate-400 py-1 px-2 text-left">শিক্ষার্থীর নাম</th><th class="border border-slate-400 py-1 px-2">আইডি</th>
+                                    ${cols.map(t => `<th class="border border-slate-400 py-1 px-2">${escA(t.name)} (৳)</th>`).join('')}
+                                    <th class="border border-slate-400 py-1 px-2">মোট বকেয়া (৳)</th>
+                                </tr></thead>
+                                <tbody>${body}</tbody>
+                                <tfoot><tr class="bg-slate-100 font-bold"><td colspan="${4 + cols.length}" class="border border-slate-400 py-1 px-2 text-right">শ্রেণি মোট বকেয়া</td><td class="border border-slate-400 py-1 px-2 text-right">৳ ${toBn(classTotal)}</td></tr></tfoot>
+                            </table>
+                        </div>`;
+                }).join('');
+                const today = new Date().toISOString().split('T')[0];
+                const html = `
+                    <div class="p-5 sm:p-7">
+                        <div class="text-center border-b-2 border-emerald-900 pb-3 mb-4">
+                            <h1 class="text-xl font-bold text-emerald-950">${escA(info.name)}</h1>
+                            <p class="text-xs text-slate-700">${escA(info.address)}</p>
+                            <div class="inline-block bg-emerald-900 text-white text-xs font-bold px-4 py-1 rounded-full mt-2">বকেয়া ফি-এর তালিকা</div>
+                            <p class="text-xs font-semibold text-slate-800 mt-1.5">
+                                ${cls === 'all' ? 'সকল শ্রেণি' : escA(cls) + ' শ্রেণি'} | ধরন: ${typeName === 'all' ? 'সকল (বকেয়া গণনাভুক্ত)' : escA(typeName)}${hasMonthly ? ' | মাস: ' + escA(month) : ''} | তারিখ: ${toBn(today)}
+                            </p>
+                        </div>
+                        ${sections}
+                        <div class="flex justify-between items-center bg-slate-100 border border-slate-400 rounded-lg p-3 text-sm font-bold">
+                            <span>সর্বমোট বকেয়াদার: ${toBn(grandCount)} জন</span>
+                            <span class="text-rose-700">সর্বমোট বকেয়া: ৳ ${toBn(grand)}</span>
+                        </div>
+                    </div>`;
+                openPrintModal('বকেয়া ফি তালিকা', html);
+            }
+
+            /* ---------- Clear fee history ---------- */
+            function openClearFeeHistoryModal() {
+                elx('fee-clear-confirm').value = ''; elx('fee-clear-expenses').checked = false;
+                const md = elx('fee-clear-modal'); md.classList.remove('hidden'); md.classList.add('flex');
+            }
+            function closeClearFeeHistoryModal() {
+                const md = elx('fee-clear-modal'); md.classList.add('hidden'); md.classList.remove('flex');
+            }
+            function confirmClearFeeHistory(e) {
+                if (e && typeof e.preventDefault === 'function') e.preventDefault();
+                if ((elx('fee-clear-confirm').value || '').trim().toUpperCase() !== 'DELETE') {
+                    showToast('নিশ্চিত করতে ইংরেজিতে DELETE লিখুন।', 'error');
+                    return;
+                }
+                const withExpenses = !!elx('fee-clear-expenses').checked;
+                const count = db.feeReceipts.length;
+                try {
+                    const backup = JSON.stringify({ exportedAt: new Date().toISOString(), feeReceipts: db.feeReceipts, expenses: db.expenses }, null, 2);
+                    const blob = new Blob([backup], { type: 'application/json' });
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = `fee_history_backup_${new Date().toISOString().split('T')[0]}.json`;
+                    document.body.appendChild(a); a.click(); a.remove();
+                } catch (err) { /* backup is best effort */ }
+                db.feeReceipts = [];
+                if (withExpenses) db.expenses = [];
+                recordAuditLog(`সব ফি ইতিহাস মুছে ফেলা হয়েছে (${count}টি রশিদ${withExpenses ? ', ব্যয়ের হিসাবসহ' : ''})`);
+                saveDatabase();
+                closeClearFeeHistoryModal();
+                renderFeesModule();
+                renderDashboard();
+                showToast(`${toBn(count)}টি রশিদের ইতিহাস মুছে ফেলা হয়েছে।`, 'info');
+            }
+
+            /* ---------- Result archive (old years) ---------- */
+            function getArchive() {
+                if (!Array.isArray(db.resultArchive)) db.resultArchive = [];
+                return db.resultArchive;
+            }
+            function arcYear(a) {
+                const y = normalizePinInput(String(a.year || ''));
+                if (/\d{4}/.test(y)) return y.match(/\d{4}/)[0];
+                const m = normalizePinInput(String(a.name || '')).match(/\d{4}/);
+                return m ? m[0] : 'অজানা';
+            }
+            let arcArmedName = null;
+            function archiveCurrentResults() {
+                const info = db.schoolInfo;
+                const name = info.examName || `${info.examType || 'পরীক্ষা'} ${info.examYear || ''}`.trim();
+                const subjects = db.subjects.map(s => ({ id: s.id, name: s.name, fullMarks: s.fullMarks, passMarks: s.passMarks, isOptional: !!s.isOptional }));
+                const rows = [];
+                Array.from(new Set(db.students.map(s => s.className))).forEach(cls => {
+                    getClassRankedResults(cls).forEach(r => {
+                        const m = db.marks[r.student.id];
+                        if (!m || Object.keys(m).length === 0) return;
+                        rows.push({
+                            i: r.student.id, c: r.student.code, n: r.student.nameBn, k: cls, s: r.student.section || '',
+                            r: r.student.roll, g: r.student.group || '', f: r.student.father || '', m: r.student.mother || '',
+                            v: subjects.map(sub => (r.subjectResults[sub.id] ? r.subjectResults[sub.id].obtained : 0)),
+                            t: r.totalMarks, p: r.gpa, u: r.status, e: r.merit || 0
+                        });
+                    });
+                });
+                if (!rows.length) { showToast('সংরক্ষণ করার মতো কোনো নম্বর এন্ট্রি পাওয়া যায়নি!', 'error'); return; }
+                const arc = getArchive();
+                const idx = arc.findIndex(a => a.name === name);
+                if (idx >= 0 && arcArmedName !== name) {
+                    arcArmedName = name;
+                    showToast(`“${name}” আগে থেকেই সংরক্ষিত আছে। বদলাতে চাইলে আবার বাটন চাপুন।`, 'info');
+                    setTimeout(() => { if (arcArmedName === name) arcArmedName = null; }, 6000);
+                    return;
+                }
+                arcArmedName = null;
+                const entry = {
+                    id: idx >= 0 ? arc[idx].id : 'arc_' + Date.now(), name, type: info.examType || '', year: info.examYear || info.year || '',
+                    savedAt: new Date().toISOString().split('T')[0], subjects, rows
+                };
+                if (idx >= 0) arc[idx] = entry; else arc.push(entry);
+                recordAuditLog(`ফলাফল আর্কাইভে সংরক্ষণ: ${name} (${rows.length} জন শিক্ষার্থী)`);
+                saveDatabase();
+                renderArchiveView();
+                populatePublicExamSelect();
+                showToast(`“${name}”-এর ফলাফল আর্কাইভে সংরক্ষণ করা হয়েছে (${toBn(rows.length)} জন)।`);
+            }
+            function archiveFilteredRows() {
+                const arc = getArchive();
+                const entry = arc.find(a => a.id === elx('arc-exam')?.value);
+                if (!entry) return { entry: null, rows: [] };
+                const cls = elx('arc-class')?.value || 'all';
+                const qRaw = (elx('arc-search')?.value || '').trim();
+                const q = normalizePinInput(qRaw).toLowerCase();
+                const rows = (entry.rows || []).filter(r => (cls === 'all' || r.k === cls) &&
+                    (!qRaw || r.n.includes(qRaw) || String(r.r) === q || String(r.c).toLowerCase() === q || String(r.c).toLowerCase().includes(q)))
+                    .slice().sort((a, b) => byClassRoll({ className: a.k, roll: a.r }, { className: b.k, roll: b.r }));
+                return { entry, rows };
+            }
+            function renderArchiveView() {
+                const yearSel = elx('arc-year'), examSel = elx('arc-exam'), clsSel = elx('arc-class');
+                if (!yearSel) return;
+                const arc = getArchive();
+                const years = Array.from(new Set(arc.map(arcYear))).sort().reverse();
+                const curYear = yearSel.value;
+                yearSel.innerHTML = `<option value="all">সব সাল</option>` + years.map(y => `<option value="${y}">${toBn(y)}</option>`).join('');
+                yearSel.value = (curYear === 'all' || years.includes(curYear)) ? curYear : 'all';
+                const exams = arc.filter(a => yearSel.value === 'all' || arcYear(a) === yearSel.value).slice().sort((a, b) => (b.savedAt || '').localeCompare(a.savedAt || ''));
+                const curExam = examSel.value;
+                examSel.innerHTML = exams.length ? exams.map(a => `<option value="${a.id}">${escA(a.name)}</option>`).join('') : '<option value="">আর্কাইভে কোনো পরীক্ষা নেই</option>';
+                if (exams.some(a => a.id === curExam)) examSel.value = curExam;
+                const entry = arc.find(a => a.id === examSel.value);
+                if (entry && !Array.isArray(entry.rows)) {
+                    elx('arc-info').textContent = 'ফলাফল লোড হচ্ছে...';
+                    elx('arc-tbody').innerHTML = ''; elx('arc-thead').innerHTML = '';
+                    if (typeof window.__ensureArchiveRows === 'function') {
+                        window.__ensureArchiveRows(entry.id).then(ok => {
+                            if (ok) renderArchiveView(); else elx('arc-info').textContent = 'ফলাফল লোড করা যায়নি। ইন্টারনেট সংযোগ দেখুন।';
+                        });
+                    } else { elx('arc-info').textContent = 'সার্ভারের সাথে সংযোগ প্রস্তুত নয়।'; }
+                    return;
+                }
+                const classes2 = entry ? FEE_CLASSES.filter(c => entry.rows.some(r => r.k === c)).concat(Array.from(new Set(entry.rows.map(r => r.k))).filter(c => !FEE_CLASSES.includes(c))) : [];
+                const curCls = clsSel.value;
+                clsSel.innerHTML = `<option value="all">সকল শ্রেণি</option>` + classes2.map(c => `<option value="${escA(c)}">${escA(c)} শ্রেণি</option>`).join('');
+                clsSel.value = (curCls === 'all' || classes2.includes(curCls)) ? curCls : 'all';
+
+                const thead = elx('arc-thead'), tbody = elx('arc-tbody'), info = elx('arc-info');
+                if (!entry) {
+                    thead.innerHTML = '';
+                    tbody.innerHTML = '<tr><td class="py-8 text-center text-slate-400">এখনো কোনো পরীক্ষার ফলাফল আর্কাইভে সংরক্ষণ করা হয়নি। পরীক্ষা শেষ হলে “বর্তমান পরীক্ষার ফলাফল আর্কাইভে সংরক্ষণ” বাটন চাপুন।</td></tr>';
+                    info.textContent = '';
+                    return;
+                }
+                const { rows } = archiveFilteredRows();
+                info.textContent = `${entry.name} | সংরক্ষণের তারিখ: ${toBn(entry.savedAt || '')} | দেখানো হচ্ছে: ${toBn(rows.length)} জন (মোট ${toBn(entry.rows.length)} জন)`;
+                thead.innerHTML = `
+                    <th class="py-2.5 px-3 text-center">শ্রেণি</th><th class="py-2.5 px-3 text-center">রোল</th><th class="py-2.5 px-3">শিক্ষার্থীর নাম</th>
+                    ${entry.subjects.map(s => `<th class="py-2.5 px-2 text-center whitespace-nowrap">${escA(s.name)}</th>`).join('')}
+                    <th class="py-2.5 px-3 text-center">মোট</th><th class="py-2.5 px-3 text-center">জিপিএ</th><th class="py-2.5 px-3 text-center">ফলাফল</th><th class="py-2.5 px-3 text-center">মেধাক্রম</th><th class="py-2.5 px-3 text-right">মার্কশিট</th>`;
+                tbody.innerHTML = rows.length ? rows.map(r => `
+                    <tr class="hover:bg-emerald-50/40">
+                        <td class="py-2 px-3 text-center font-semibold">${escA(r.k)}</td>
+                        <td class="py-2 px-3 text-center font-bold">${toBn(r.r)}</td>
+                        <td class="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">${escA(r.n)}<div class="text-[10px] text-slate-400">${escA(r.c)}</div></td>
+                        ${entry.subjects.map((s, i) => {
+                            const g = calcGrade(r.v[i] || 0, s.fullMarks, s.passMarks);
+                            return `<td class="py-2 px-2 text-center ${!g.passed ? 'text-rose-600 font-bold bg-rose-50' : ''}"><div>${toBn(r.v[i] || 0)}</div><div class="text-[10px] text-slate-400">(${g.grade})</div></td>`;
+                        }).join('')}
+                        <td class="py-2 px-3 text-center font-bold">${toBn(r.t)}</td>
+                        <td class="py-2 px-3 text-center font-bold text-emerald-800">${toBn(Number(r.p).toFixed(2))}</td>
+                        <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${r.u === 'পাশ' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${escA(r.u)}</span></td>
+                        <td class="py-2 px-3 text-center font-bold">${r.e ? toBn(r.e) + 'ম' : '-'}</td>
+                        <td class="py-2 px-3 text-right"><button type="button" onclick="printArchiveMarksheet('${escA(entry.id)}', '${escA(r.i)}')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg"><i class="fas fa-file-alt"></i> মার্কশিট</button></td>
+                    </tr>`).join('')
+                    : `<tr><td colspan="${entry.subjects.length + 8}" class="py-8 text-center text-slate-400">কোনো ফলাফল পাওয়া যায়নি।</td></tr>`;
+            }
+            function deleteArchiveEntry() {
+                const arc = getArchive();
+                const entry = arc.find(a => a.id === elx('arc-exam')?.value);
+                if (!entry) return;
+                const btn = elx('arc-del-btn');
+                if (arcArmedName !== 'del:' + entry.id) {
+                    arcArmedName = 'del:' + entry.id;
+                    btn.textContent = 'নিশ্চিত? আবার চাপুন';
+                    setTimeout(() => { if (arcArmedName === 'del:' + entry.id) arcArmedName = null; btn.innerHTML = '<i class="fas fa-trash mr-1"></i> এই আর্কাইভ মুছুন'; }, 4000);
+                    return;
+                }
+                arcArmedName = null;
+                db.resultArchive = arc.filter(a => a.id !== entry.id);
+                if (window.__archiveRemoveRemote) window.__archiveRemoveRemote(entry.id);
+                recordAuditLog(`আর্কাইভ করা ফলাফল মুছে ফেলা হয়েছে: ${entry.name}`);
+                saveDatabase();
+                btn.innerHTML = '<i class="fas fa-trash mr-1"></i> এই আর্কাইভ মুছুন';
+                renderArchiveView();
+                populatePublicExamSelect();
+                showToast('আর্কাইভ করা ফলাফল মুছে ফেলা হয়েছে।', 'info');
+            }
+            function printArchiveList() {
+                const { entry, rows } = archiveFilteredRows();
+                if (!entry || !rows.length) { showToast('প্রিন্ট করার মতো কোনো ফলাফল নেই।', 'info'); return; }
+                const info = db.schoolInfo;
+                const html = `
+                    <div class="p-5">
+                        <div class="text-center border-b-2 border-emerald-900 pb-3 mb-4">
+                            <h1 class="text-xl font-bold text-emerald-950">${escA(info.name)}</h1>
+                            <div class="inline-block bg-emerald-900 text-white text-xs font-bold px-4 py-1 rounded-full mt-2">ফলাফল তালিকা</div>
+                            <p class="text-xs font-semibold text-slate-800 mt-1.5">${escA(entry.name)} | ${elx('arc-class').value === 'all' ? 'সকল শ্রেণি' : escA(elx('arc-class').value) + ' শ্রেণি'}</p>
+                        </div>
+                        <table class="w-full border-collapse border border-slate-400 text-[11px]">
+                            <thead><tr class="bg-emerald-900 text-white">
+                                <th class="border border-slate-400 py-1 px-1.5">শ্রেণি</th><th class="border border-slate-400 py-1 px-1.5">রোল</th><th class="border border-slate-400 py-1 px-1.5 text-left">নাম</th>
+                                ${entry.subjects.map(s => `<th class="border border-slate-400 py-1 px-1">${escA(s.name)}</th>`).join('')}
+                                <th class="border border-slate-400 py-1 px-1.5">মোট</th><th class="border border-slate-400 py-1 px-1.5">জিপিএ</th><th class="border border-slate-400 py-1 px-1.5">ফলাফল</th><th class="border border-slate-400 py-1 px-1.5">মেধা</th>
+                            </tr></thead>
+                            <tbody>${rows.map(r => `<tr>
+                                <td class="border border-slate-400 py-1 px-1.5 text-center">${escA(r.k)}</td><td class="border border-slate-400 py-1 px-1.5 text-center">${toBn(r.r)}</td>
+                                <td class="border border-slate-400 py-1 px-1.5 font-semibold">${escA(r.n)}</td>
+                                ${entry.subjects.map((s, i) => `<td class="border border-slate-400 py-1 px-1 text-center">${toBn(r.v[i] || 0)}</td>`).join('')}
+                                <td class="border border-slate-400 py-1 px-1.5 text-center font-bold">${toBn(r.t)}</td><td class="border border-slate-400 py-1 px-1.5 text-center">${toBn(Number(r.p).toFixed(2))}</td>
+                                <td class="border border-slate-400 py-1 px-1.5 text-center">${escA(r.u)}</td><td class="border border-slate-400 py-1 px-1.5 text-center">${r.e ? toBn(r.e) : '-'}</td>
+                            </tr>`).join('')}</tbody>
+                        </table>
+                    </div>`;
+                openPrintModal(`ফলাফল তালিকা - ${entry.name}`, html);
+            }
+            function printArchiveMarksheet(entryId, studentId) {
+                const entry = getArchive().find(a => a.id === entryId);
+                const r = entry && entry.rows ? entry.rows.find(x => x.i === studentId) : null;
+                if (!entry || !r) return;
+                const info = db.schoolInfo;
+                const classRows = entry.rows.filter(x => x.k === r.k);
+                const highest = entry.subjects.map((s, i) => Math.max(0, ...classRows.map(x => x.v[i] || 0)));
+                const totalFull = entry.subjects.reduce((acc, s) => acc + Number(s.fullMarks || 0), 0);
+                const html = `
+                    <div class="border-4 border-double border-emerald-950 p-5 sm:p-7">
+                        <div class="text-center border-b-2 border-emerald-900 pb-3 mb-4">
+                            <h1 class="text-2xl font-bold text-emerald-950">${escA(info.name)}</h1>
+                            <p class="text-xs text-slate-700">${escA(info.address)} | EIIN: ${escA(info.eiin)}</p>
+                            <div class="inline-block bg-emerald-900 text-white text-xs font-bold px-4 py-1 rounded-full mt-2">একাডেমিক ট্রান্সক্রিপ্ট / নম্বরপত্র (ACADEMIC TRANSCRIPT)</div>
+                            <p class="text-sm font-bold text-slate-800 mt-1">${escA(entry.name)}</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-300 rounded-lg p-3 space-y-1.5 text-xs mb-5">
+                            <div class="flex justify-between"><span>শিক্ষার্থীর নাম:</span><strong class="text-sm">${escA(r.n)}</strong></div>
+                            <div class="flex justify-between"><span>পিতার নাম:</span><strong>${escA(r.f || '-')}</strong></div>
+                            <div class="flex justify-between"><span>মাতার নাম:</span><strong>${escA(r.m || '-')}</strong></div>
+                            <div class="flex justify-between"><span>আইডি নং:</span><strong>${escA(r.c)}</strong></div>
+                            <div class="flex justify-between"><span>শ্রেণি ও শাখা:</span><strong>${escA(r.k)} (${escA(r.s)})</strong></div>
+                            <div class="flex justify-between"><span>রোল নং:</span><strong>${toBn(r.r)}</strong></div>
+                            <div class="flex justify-between"><span>মেধাক্রম:</span><strong class="text-emerald-800">${r.e ? toBn(r.e) + 'ম স্থান' : 'প্রযোজ্য নয়'}</strong></div>
+                        </div>
+                        <table class="w-full border-collapse border border-slate-400 text-xs mb-5">
+                            <thead><tr class="bg-emerald-900 text-white">
+                                <th class="border border-slate-400 py-1.5 px-2">ক্রম</th><th class="border border-slate-400 py-1.5 px-3 text-left">বিষয়ের নাম</th>
+                                <th class="border border-slate-400 py-1.5 px-2">পূর্ণমান</th><th class="border border-slate-400 py-1.5 px-2">সর্বোচ্চ</th>
+                                <th class="border border-slate-400 py-1.5 px-2">প্রাপ্ত নম্বর</th><th class="border border-slate-400 py-1.5 px-2">লেটার গ্রেড</th><th class="border border-slate-400 py-1.5 px-2">গ্রেড পয়েন্ট</th>
+                            </tr></thead>
+                            <tbody>${entry.subjects.map((s, i) => {
+                                const g = calcGrade(r.v[i] || 0, s.fullMarks, s.passMarks);
+                                return `<tr>
+                                    <td class="border border-slate-400 py-1.5 px-2 text-center">${toBn(i + 1)}</td>
+                                    <td class="border border-slate-400 py-1.5 px-3 font-medium">${escA(s.name)}</td>
+                                    <td class="border border-slate-400 py-1.5 px-2 text-center">${toBn(s.fullMarks)}</td>
+                                    <td class="border border-slate-400 py-1.5 px-2 text-center">${toBn(highest[i])}</td>
+                                    <td class="border border-slate-400 py-1.5 px-2 text-center font-bold ${!g.passed ? 'text-rose-600' : ''}">${toBn(r.v[i] || 0)}</td>
+                                    <td class="border border-slate-400 py-1.5 px-2 text-center font-bold ${!g.passed ? 'text-rose-600' : ''}">${g.grade}</td>
+                                    <td class="border border-slate-400 py-1.5 px-2 text-center">${toBn(g.gp.toFixed(2))}</td>
+                                </tr>`;
+                            }).join('')}</tbody>
+                        </table>
+                        <div class="grid grid-cols-3 gap-3 bg-slate-100 border border-slate-400 rounded-lg p-3 mb-12 text-center text-sm">
+                            <div class="border-r border-slate-300"><span class="text-xs block text-slate-600">সর্বমোট নম্বর</span><strong>${toBn(r.t)} / ${toBn(totalFull)}</strong></div>
+                            <div class="border-r border-slate-300"><span class="text-xs block text-slate-600">জিপিএ (GPA)</span><strong class="text-emerald-900">${toBn(Number(r.p).toFixed(2))}</strong></div>
+                            <div><span class="text-xs block text-slate-600">চূড়ান্ত ফলাফল</span><strong class="${r.u === 'পাশ' ? 'text-emerald-700' : 'text-rose-600'}">${r.u === 'পাশ' ? 'উত্তীর্ণ (Passed)' : 'অনুত্তীর্ণ (Failed)'}</strong></div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-6 pt-6 text-center text-xs font-bold text-slate-800">
+                            <div><div class="border-t border-slate-600 pt-1">অভিভাবকের স্বাক্ষর</div></div>
+                            <div><div class="border-t border-slate-600 pt-1">শ্রেণি শিক্ষকের স্বাক্ষর</div></div>
+                            <div><div class="border-t border-slate-600 pt-1">সুপারিন্টেন্ডেন্টের স্বাক্ষর</div></div>
+                        </div>
+                    </div>`;
+                openPrintModal(`একাডেমিক ট্রান্সক্রিপ্ট - ${r.n}`, html);
+            }
+
+            /* ---------- Public site: choose any year/exam ---------- */
+            function populatePublicExamSelect() {
+                const sel = elx('web-res-exam');
+                if (!sel) return;
+                const cur = sel.value || 'current';
+                const arc = getArchive().slice().sort((a, b) => (b.savedAt || '').localeCompare(a.savedAt || ''));
+                sel.innerHTML = `<option value="current">${escA(db.schoolInfo.examName || 'চলতি পরীক্ষা')} (চলতি)</option>` +
+                    arc.map(a => `<option value="arc:${escA(a.id)}">${escA(a.name)}</option>`).join('');
+                sel.value = Array.from(sel.options).some(o => o.value === cur) ? cur : 'current';
+            }
+            async function searchPublicArchivedResult(entryId, cls, qRaw, qEng) {
+                const entry = getArchive().find(a => a.id === entryId);
+                const outBox = document.getElementById('web-result-output');
+                outBox.classList.remove('hidden');
+                if (entry && !Array.isArray(entry.rows)) {
+                    outBox.innerHTML = '<div class="text-center py-6 text-sm font-semibold text-slate-500"><i class="fas fa-spinner fa-spin mr-1"></i> ফলাফল লোড হচ্ছে...</div>';
+                    const loaded = typeof window.__ensureArchiveRows === 'function' ? await window.__ensureArchiveRows(entryId) : false;
+                    if (!loaded) {
+                        outBox.innerHTML = '<div class="text-center py-6 text-sm font-semibold text-rose-600">ফলাফল লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</div>';
+                        return;
+                    }
+                }
+                const r = entry && entry.rows ? entry.rows.find(x => x.k === cls && (String(x.r) === qEng || String(x.c).toLowerCase() === qEng || x.n.includes(qRaw))) : null;
+                if (!r) {
+                    outBox.innerHTML = `
+                        <div class="text-center py-6 space-y-2">
+                            <i class="fas fa-exclamation-triangle text-3xl text-rose-500"></i>
+                            <h4 class="font-bold text-lg text-slate-900">কোনো ফলাফল পাওয়া যায়নি!</h4>
+                            <p class="text-xs sm:text-sm text-slate-500">সঠিক সাল/পরীক্ষা, শ্রেণি এবং রোল নম্বর বা আইডি দিয়ে আবার চেষ্টা করুন।</p>
+                        </div>`;
+                    return;
+                }
+                outBox.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4 mb-4">
+                        <div>
+                            <span class="text-xs font-bold text-emerald-700">${escA(entry.name)}</span>
+                            <h3 class="text-xl font-bold text-slate-900">${escA(r.n)}</h3>
+                            <p class="text-xs text-slate-500">শ্রেণি: ${escA(r.k)} (${escA(r.s)}) | রোল: ${toBn(r.r)} | আইডি: ${escA(r.c)}</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="text-right"><div class="text-xs text-slate-500">জিপিএ (GPA)</div><div class="text-2xl font-bold text-emerald-800">${toBn(Number(r.p).toFixed(2))}</div></div>
+                            <span class="px-3 py-1.5 rounded-xl text-xs font-bold ${r.u === 'পাশ' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${r.u === 'পাশ' ? 'উত্তীর্ণ' : 'অনুত্তীর্ণ'}</span>
+                            <button type="button" onclick="printArchiveMarksheet('${escA(entry.id)}', '${escA(r.i)}')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow transition"><i class="fas fa-print mr-1"></i> মার্কশিট প্রিন্ট</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                        ${entry.subjects.map((s, i) => {
+                            const g = calcGrade(r.v[i] || 0, s.fullMarks, s.passMarks);
+                            return `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center"><span class="font-semibold text-slate-700 truncate pr-2">${escA(s.name)}</span><span class="font-bold ${g.passed ? 'text-emerald-800' : 'text-rose-600'}">${toBn(r.v[i] || 0)} (${g.grade})</span></div>`;
+                        }).join('')}
+                    </div>`;
+            }
 
             const weekDays = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার'];
 
@@ -6085,7 +6657,7 @@
                 if (db.schoolInfo) targets.push({ o: db.schoolInfo, k: 'presidentPhoto', max: 280, budget: IMG_BUDGET_PORTRAIT });
                 (db.galleryPhotos || []).forEach(o => targets.push({ o, k: 'url', max: 600, budget: IMG_BUDGET_GALLERY }));
                 const infoEl = document.getElementById('img-opt-info');
-                const sizeKB = () => Math.round(JSON.stringify(db).length / 1024);
+                const sizeKB = () => Math.round(new TextEncoder().encode(JSON.stringify(db)).length / 1024);
                 const before = sizeKB();
                 let changed = 0, failed = 0;
                 for (const t of targets) {
@@ -6103,7 +6675,12 @@
                     saveDatabase();
                     refreshCurrentActiveView();
                 }
-                const msg = `মোট ডাটার আকার: ${before} KB → ${after} KB। ছোট করা ছবি: ${changed}টি${failed ? `, ব্যর্থ: ${failed}টি` : ''}। (Firestore ডকুমেন্টের সীমা ১০২৪ KB)`;
+                const cloudKB = Math.round(new TextEncoder().encode(JSON.stringify(db, (k, v) => {
+                    if (typeof v === 'string' && v.startsWith('data:image/')) return 'img:' + 'x'.repeat(24);
+                    if (k === 'rows' && Array.isArray(v)) return [];
+                    return v;
+                })).length / 1024);
+                const msg = `ডিভাইসে মোট ডাটা: ${before} KB → ${after} KB (ছোট করা ছবি: ${changed}টি${failed ? `, ব্যর্থ: ${failed}টি` : ''})। ক্লাউডের মূল ডাটা: ${cloudKB} KB / ১০২৪ KB — ছবি ও আর্কাইভ আলাদা ডকুমেন্টে সংরক্ষিত হয়।`;
                 if (infoEl) infoEl.textContent = msg;
                 showToast(changed > 0 ? 'ছবিগুলো সফলভাবে ছোট করা হয়েছে।' : 'ছোট করার মতো বড় ছবি পাওয়া যায়নি।', changed > 0 ? 'success' : 'info');
             }
@@ -6322,7 +6899,6 @@
             window.filterFeeListByCategory = filterFeeListByCategory;
             window.switchFeeLedgerView = switchFeeLedgerView;
             window.filterFeeStudentDropdown = filterFeeStudentDropdown;
-            window.selectStudentForFeeCollection = selectStudentForFeeCollection;
             window.renderFeesModule = renderFeesModule;
             window.collectFee = collectFee;
             window.addExpense = addExpense;
@@ -6339,6 +6915,23 @@
             window.removeExamSubject = removeExamSubject;
             window.exportResultCSV = exportResultCSV;
             window.printMarksheet = printMarksheet;
+            window.addFeeTypeQuick = addFeeTypeQuick;
+            window.openFeeTypeModal = openFeeTypeModal;
+            window.closeFeeTypeModal = closeFeeTypeModal;
+            window.saveFeeType = saveFeeType;
+            window.deleteFeeType = deleteFeeType;
+            window.applyClassFeeAmounts = applyClassFeeAmounts;
+            window.collectDueForStudent = collectDueForStudent;
+            window.printDueFeeList = printDueFeeList;
+            window.openClearFeeHistoryModal = openClearFeeHistoryModal;
+            window.closeClearFeeHistoryModal = closeClearFeeHistoryModal;
+            window.confirmClearFeeHistory = confirmClearFeeHistory;
+            window.archiveCurrentResults = archiveCurrentResults;
+            window.renderArchiveView = renderArchiveView;
+            window.printArchiveList = printArchiveList;
+            window.printArchiveMarksheet = printArchiveMarksheet;
+            window.deleteArchiveEntry = deleteArchiveEntry;
+            window.populatePublicExamSelect = populatePublicExamSelect;
             window.renderRoutineTable = renderRoutineTable;
             window.updateRoutineCell = updateRoutineCell;
             window.publishNotice = publishNotice;
@@ -6492,7 +7085,7 @@
     <!-- ==================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // For Firebase JS SDK v7.20.0 and later, measurementId is optional
         const firebaseConfig = {
@@ -6509,9 +7102,224 @@
         const firestore = getFirestore(app);
 
         const fsDocRef = doc(firestore, "schools", "ksidm_2026");
+        const IMG_COL = "school_images";
+        const ARC_COL = "school_archive";
 
         let isApplyingRemoteState = false;
         let lastSerializedPush = "";
+
+        /* ---------------------------------------------------------- */
+        /* Heavy data (photos, result archive) lives in its own docs.  */
+        /* The main school document keeps only short codes ("img:...") */
+        /* and a small archive index, so it stays far below 1 MB.      */
+        /* ---------------------------------------------------------- */
+        function cyrb53(str, seed) {
+            let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+            for (let i = 0; i < str.length; i++) {
+                const ch = str.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+        }
+        const imgCode = (v) => cyrb53(v, 1).toString(36) + cyrb53(v, 2).toString(36) + v.length.toString(36);
+        const arcFingerprint = (e) => {
+            const s = JSON.stringify({ n: e.name, t: e.type, y: e.year, d: e.savedAt, s: e.subjects, r: e.rows });
+            return cyrb53(s, 3).toString(36) + s.length.toString(36);
+        };
+
+        // tiny IndexedDB cache (content-addressed, so it never goes stale)
+        let idbPromise = null;
+        function idb() {
+            if (idbPromise) return idbPromise;
+            idbPromise = new Promise((resolve) => {
+                try {
+                    const r = indexedDB.open("ksidm_media", 1);
+                    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+                    r.onsuccess = () => resolve(r.result);
+                    r.onerror = () => resolve(null);
+                } catch (e) { resolve(null); }
+            });
+            return idbPromise;
+        }
+        async function idbGet(k) {
+            const d = await idb(); if (!d) return null;
+            return new Promise((resolve) => {
+                try { const q = d.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => resolve(q.result || null); q.onerror = () => resolve(null); }
+                catch (e) { resolve(null); }
+            });
+        }
+        async function idbSet(k, v) {
+            const d = await idb(); if (!d) return;
+            try { d.transaction("kv", "readwrite").objectStore("kv").put(v, k); } catch (e) {}
+        }
+
+        const memImages = new Map();      // code -> data URL
+        const knownRemote = new Set();    // image codes known to exist in the cloud
+        const arcUploaded = new Map();    // archive id -> fingerprint already in the cloud
+
+        async function getImage(code) {
+            if (memImages.has(code)) return memImages.get(code);
+            let data = await idbGet("img:" + code);
+            if (!data) {
+                try {
+                    const snap = await getDoc(doc(firestore, IMG_COL, code));
+                    if (snap.exists()) { data = snap.data().d; idbSet("img:" + code, data); }
+                } catch (e) { data = null; }
+            }
+            if (data) { memImages.set(code, data); knownRemote.add(code); }
+            return data || null;
+        }
+        async function ensureImageUploaded(code, dataUrl) {
+            if (knownRemote.has(code)) return;
+            if (await idbGet("up:" + code)) { knownRemote.add(code); return; }
+            let exists = false;
+            try { exists = (await getDoc(doc(firestore, IMG_COL, code))).exists(); } catch (e) {}
+            if (!exists) {
+                try {
+                    await setDoc(doc(firestore, IMG_COL, code), { d: dataUrl, t: Date.now() });
+                } catch (err) {
+                    let nowExists = false;
+                    try { nowExists = (await getDoc(doc(firestore, IMG_COL, code))).exists(); } catch (e) {}
+                    if (!nowExists) throw err;
+                }
+            }
+            knownRemote.add(code); idbSet("up:" + code, 1); memImages.set(code, dataUrl);
+        }
+        async function getArchiveEntry(id) {
+            try {
+                const snap = await getDoc(doc(firestore, ARC_COL, id));
+                if (!snap.exists()) return null;
+                const full = snap.data();
+                arcUploaded.set(id, arcFingerprint(full));
+                return full;
+            } catch (e) { return null; }
+        }
+
+        async function runPool(tasks, limit) {
+            let i = 0;
+            const workers = Array.from({ length: Math.min(limit, tasks.length) }, async () => {
+                while (i < tasks.length) { const t = tasks[i++]; try { await t(); } catch (e) {} }
+            });
+            await Promise.all(workers);
+        }
+
+        // local DB (full data) -> cloud copy (codes + archive index); uploads what is missing first
+        async function externalize(obj) {
+            const uploads = [];
+            const visit = (o, k) => {
+                const v = o && o[k];
+                if (typeof v === "string" && v.startsWith("data:image/")) {
+                    const code = imgCode(v);
+                    o[k] = "img:" + code;
+                    if (!knownRemote.has(code)) uploads.push(() => ensureImageUploaded(code, v));
+                }
+            };
+            (obj.students || []).forEach(o => visit(o, "photo"));
+            (obj.teachers || []).forEach(o => visit(o, "photo"));
+            if (obj.schoolInfo) visit(obj.schoolInfo, "presidentPhoto");
+            (obj.galleryPhotos || []).forEach(o => visit(o, "url"));
+
+            const arcJobs = [];
+            if (Array.isArray(obj.resultArchive)) {
+                obj.resultArchive = obj.resultArchive.map((e) => {
+                    if (!e || !Array.isArray(e.rows)) return e;
+                    const fp = arcFingerprint(e);
+                    if (arcUploaded.get(e.id) !== fp) {
+                        const full = { id: e.id, name: e.name, type: e.type || "", year: e.year || "", savedAt: e.savedAt || "", subjects: e.subjects, rows: e.rows };
+                        arcJobs.push(async () => { await setDoc(doc(firestore, ARC_COL, e.id), full); arcUploaded.set(e.id, fp); });
+                    }
+                    return { id: e.id, name: e.name, type: e.type || "", year: e.year || "", savedAt: e.savedAt || "", count: e.rows.length, remote: true };
+                });
+            }
+            let failed = null;
+            await runPool(uploads.concat(arcJobs).map(fn => async () => { try { await fn(); } catch (err) { failed = failed || err; } }), 6);
+            if (failed) throw failed;
+            return obj;
+        }
+
+        // cloud copy -> local DB; staff get everything, public visitors only what the website shows
+        async function internalize(obj, all) {
+            const tasks = [];
+            const fix = (o, k) => {
+                const v = o && o[k];
+                if (typeof v === "string" && v.startsWith("img:")) {
+                    tasks.push(async () => { const d = await getImage(v.slice(4)); if (d) o[k] = d; });
+                }
+            };
+            (obj.teachers || []).forEach(o => fix(o, "photo"));
+            if (obj.schoolInfo) fix(obj.schoolInfo, "presidentPhoto");
+            (obj.galleryPhotos || []).forEach(o => fix(o, "url"));
+            if (all) {
+                (obj.students || []).forEach(o => fix(o, "photo"));
+                (obj.resultArchive || []).forEach(e => {
+                    if (e && e.remote && !Array.isArray(e.rows)) {
+                        tasks.push(async () => { const full = await getArchiveEntry(e.id); if (full) Object.assign(e, full); });
+                    }
+                });
+            }
+            await runPool(tasks, 8);
+            return obj;
+        }
+
+        let pendingRaw = null, pushing = false;
+        async function doPush(raw) {
+            let obj;
+            try { obj = await externalize(JSON.parse(raw)); }
+            catch (err) {
+                window.dispatchEvent(new CustomEvent("cloud-push-failed", { detail: (err && err.code) || "upload-failed" }));
+                return;
+            }
+            const data = JSON.stringify(obj);
+            if (data === lastSerializedPush) return;
+            lastSerializedPush = data;
+            try { await setDoc(fsDocRef, { data, updatedAt: Date.now() }, { merge: true }); }
+            catch (err) {
+                lastSerializedPush = "";
+                window.dispatchEvent(new CustomEvent("cloud-push-failed", { detail: (err && err.code) || "unknown" }));
+            }
+        }
+        async function runPushLoop() {
+            pushing = true;
+            try { while (pendingRaw) { const raw = pendingRaw; pendingRaw = null; await doPush(raw); } }
+            finally { pushing = false; }
+        }
+        function schedulePush(raw) { pendingRaw = raw; if (!pushing) runPushLoop(); }
+
+        let hydrating = false;
+        async function hydrate() {
+            if (hydrating || typeof window.__getCurrentDb !== "function") return;
+            hydrating = true;
+            try {
+                const d = window.__getCurrentDb();
+                const needs = (d.students || []).some(s => typeof s.photo === "string" && s.photo.startsWith("img:"))
+                    || (d.resultArchive || []).some(e => e && e.remote && !Array.isArray(e.rows));
+                if (!needs) return;
+                const clone = JSON.parse(JSON.stringify(d));
+                await internalize(clone, true);
+                isApplyingRemoteState = true;
+                try { window.__applyCloudDb(clone); } finally { isApplyingRemoteState = false; }
+            } finally { hydrating = false; }
+        }
+
+        // used by the website result search & the admin archive tab
+        window.__ensureArchiveRows = async function(id) {
+            const d = typeof window.__getCurrentDb === "function" ? window.__getCurrentDb() : null;
+            const entry = d && (d.resultArchive || []).find(e => e.id === id);
+            if (!entry) return false;
+            if (Array.isArray(entry.rows)) return true;
+            const full = await getArchiveEntry(id);
+            if (!full) return false;
+            Object.assign(entry, full);
+            return true;
+        };
+        window.__archiveRemoveRemote = async function(id) {
+            arcUploaded.delete(id);
+            try { await deleteDoc(doc(firestore, ARC_COL, id)); } catch (e) {}
+        };
+        window.__imgStore = { hydrate };
 
         function attachFirebaseSync() {
             if (typeof window.__bindCloudSync !== "function") return;
@@ -6519,53 +7327,47 @@
             window.__bindCloudSync(
                 (currentDb) => {
                     if (isApplyingRemoteState) return;
-                    const payload = {
-                        data: JSON.stringify(currentDb),
-                        updatedAt: Date.now()
-                    };
-                    if (payload.data === lastSerializedPush) return;
-                    lastSerializedPush = payload.data;
-
-                    setDoc(fsDocRef, payload, { merge: true }).catch((err) => {
-                        lastSerializedPush = "";
-                        window.dispatchEvent(new CustomEvent("cloud-push-failed", { detail: (err && err.code) || "unknown" }));
-                    });
+                    schedulePush(JSON.stringify(currentDb));
                 },
                 (initialDb) => {
-                    const applyIncomingRaw = (rawStr) => {
+                    let pullVersion = 0;
+                    const applyIncomingRaw = async (rawStr) => {
                         if (!rawStr || typeof rawStr !== "string") return;
                         if (rawStr === lastSerializedPush) return;
+                        let parsed;
+                        try { parsed = JSON.parse(rawStr); } catch (e) { return; }
+                        if (!(parsed && parsed.schoolInfo && Array.isArray(parsed.students))) return;
+                        const myVersion = ++pullVersion;
+                        await internalize(parsed, window.__isAdminLoggedIn === true);
+                        if (myVersion !== pullVersion) return;
+                        lastSerializedPush = rawStr;
+                        isApplyingRemoteState = true;
                         try {
-                            const parsed = JSON.parse(rawStr);
-                            if (parsed && parsed.schoolInfo && Array.isArray(parsed.students)) {
-                                lastSerializedPush = rawStr;
-                                isApplyingRemoteState = true;
-                                if (typeof window.__applyCloudDb === "function") {
-                                    window.__applyCloudDb(parsed);
-                                }
-                                isApplyingRemoteState = false;
-                            }
-                        } catch (e) {
-                            isApplyingRemoteState = false;
-                        }
+                            if (typeof window.__applyCloudDb === "function") window.__applyCloudDb(parsed);
+                        } finally { isApplyingRemoteState = false; }
                     };
 
                     onSnapshot(fsDocRef, (snap) => {
                         if (!snap.exists()) {
-                            if (initialDb) {
-                                const initRaw = JSON.stringify(initialDb);
-                                lastSerializedPush = initRaw;
-                                setDoc(fsDocRef, { data: initRaw, updatedAt: Date.now() }, { merge: true }).catch(() => {});
-                            }
+                            if (initialDb) schedulePush(JSON.stringify(initialDb));
                             return;
                         }
                         const docData = snap.data();
-                        if (docData && docData.data) {
-                            applyIncomingRaw(docData.data);
-                        }
+                        if (docData && docData.data) applyIncomingRaw(docData.data);
                     }, () => {});
                 }
             );
+
+            // staff who log in later need the full data (all student photos, archive rows)
+            const origSwitch = window.switchAppMode;
+            if (typeof origSwitch === "function" && !origSwitch.__hydrates) {
+                window.switchAppMode = function(mode) {
+                    const r = origSwitch.apply(this, arguments);
+                    if (mode === "admin" && window.__isAdminLoggedIn === true) hydrate();
+                    return r;
+                };
+                window.switchAppMode.__hydrates = true;
+            }
         }
 
         if (typeof window.__bindCloudSync === "function") {
@@ -6574,7 +7376,8 @@
             window.addEventListener("DOMContentLoaded", attachFirebaseSync);
             window.addEventListener("load", attachFirebaseSync);
         }
-    </script>
+    
+</script>
 
 
     <!-- Admin Role Security & Password Recovery Engine -->
@@ -7063,8 +7866,9 @@
         students: ['saveStudent', 'deleteStudent'],
         teachers: ['saveTeacher', 'deleteTeacher'],
         attendance: ['setStudentAttendance', 'markAllAttendance', 'updateAttendanceNote', 'saveAttendanceSheet'],
-        results: ['saveStudentMarks', 'addExamSubject', 'removeExamSubject', 'setMarksEntryMode', 'updateExamName', 'syncExamTitleFromControls'],
+        results: ['archiveCurrentResults', 'saveStudentMarks', 'addExamSubject', 'removeExamSubject', 'setMarksEntryMode', 'updateExamName', 'syncExamTitleFromControls'],
         routine: ['updateRoutineCell', 'publishNotice', 'deleteNotice'],
+        fees: ['addFeeTypeQuick', 'saveFeeType', 'deleteFeeType'],
         settings: ['saveSchoolInfo', 'setupOrPushCloudSync', 'pullFromCloudSync', 'shrinkAllEmbeddedImages'],
         website: ['saveAdminQuickContent', 'saveAdminGalleryPhoto', 'saveGalleryPhoto', 'deleteGalleryPhoto']
     };
@@ -7074,7 +7878,7 @@
      'printSelectedStudentsAdmitCards', 'printStudentAdmitCard', 'printBulkClassAdmitCards', 'generateCustomSingleAdmitCard', 'generateCustomBulkAdmitCards',
      'printStudentTestimonial', 'generateCustomTestimonial'].forEach(n => guard(n, 'students', 'view', 'idPrint'));
     guard('printMarksheet', 'results', 'view', 'resultPublish');
-    ['importFullJSON', 'exportFullJSON', 'confirmResetDemoData', 'clearAuditLogs', 'saveAdminCredentials', 'saveAdminRecoverySettings']
+    ['importFullJSON', 'exportFullJSON', 'confirmResetDemoData', 'confirmClearFeeHistory', 'deleteArchiveEntry', 'clearAuditLogs', 'saveAdminCredentials', 'saveAdminRecoverySettings']
         .forEach(n => guard(n, null, null, null, true));
 
     const origOpen = window.openAdminAuthModal;
