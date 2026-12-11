@@ -916,77 +916,120 @@
                 <!-- ==================================================== -->
                 <!-- MODULE 4: DAILY ATTENDANCE (দৈনিক হাজিরা) -->
                 <!-- ==================================================== -->
-                <section id="module-attendance" class="app-module hidden space-y-5">
-                    <!-- Attendance Selection Controls -->
-                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">তারিখ নির্বাচন করুন</label>
-                            <input type="date" id="att-date" onchange="loadAttendanceSheet()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">শ্রেণি</label>
-                            <select id="att-class" onchange="loadAttendanceSheet()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
-                                <option value="১ম">১ম শ্রেণি</option>
-                                <option value="২য়">২য় শ্রেণি</option>
-                                <option value="৩য়">৩য় শ্রেণি</option>
-                                <option value="৪র্থ">৪র্থ শ্রেণি</option>
-                                <option value="৫ম">৫ম শ্রেণি</option>
-                                <option value="৬ষ্ঠ">৬ষ্ঠ শ্রেণি</option>
-                                <option value="৭ম">৭ম শ্রেণি</option>
-                                <option value="৮ম" selected>৮ম শ্রেণি</option>
-                                <option value="৯ম">৯ম শ্রেণি</option>
-                                <option value="১০ম">১০ম শ্রেণি</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">শাখা</label>
-                            <select id="att-section" onchange="loadAttendanceSheet()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
-                                <option value="ক">শাখা: ক</option>
-                                <option value="খ">শাখা: খ</option>
-                            </select>
-                        </div>
-                        <div class="sm:col-span-2 flex flex-wrap gap-2">
-                            <button type="button" onclick="markAllAttendance('present')" class="flex-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold py-2 px-3 rounded-xl text-xs sm:text-sm transition">
-                                <i class="fas fa-check-double mr-1"></i> সকলকে উপস্থিত করুন
-                            </button>
-                            <button type="button" onclick="saveAttendanceSheet()" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-4 rounded-xl text-xs sm:text-sm shadow transition">
-                                <i class="fas fa-save mr-1"></i> হাজিরা সংরক্ষণ করুন
-                            </button>
-                        </div>
+                <section id="module-attendance" class="app-module hidden space-y-4">
+                    <!-- Attendance tabs -->
+                    <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs flex gap-1 overflow-x-auto">
+                        <button type="button" id="att-tab-daily" onclick="switchAttTab('daily')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-emerald-700 text-white shadow-xs"><i class="fas fa-clipboard-check mr-1"></i> দৈনিক হাজিরা</button>
+                        <button type="button" id="att-tab-monthly" onclick="switchAttTab('monthly')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100"><i class="fas fa-calendar-alt mr-1"></i> মাসিক রিপোর্ট</button>
+                        <button type="button" id="att-tab-student" onclick="switchAttTab('student')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100"><i class="fas fa-user-clock mr-1"></i> শিক্ষার্থীর ইতিহাস</button>
+                        <button type="button" id="att-tab-absent" onclick="switchAttTab('absent')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100"><i class="fas fa-phone-alt mr-1"></i> অনুপস্থিত তালিকা</button>
+                        <button type="button" id="att-tab-staff" onclick="switchAttTab('staff')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100"><i class="fas fa-chalkboard-teacher mr-1"></i> শিক্ষক-স্টাফ</button>
                     </div>
 
-                    <!-- Attendance Summary Strip -->
-                    <div class="grid grid-cols-3 gap-3">
-                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
-                            <span class="text-xs text-emerald-800 font-semibold block">উপস্থিত (Present)</span>
-                            <span class="text-xl font-bold text-emerald-700" id="att-count-present">০</span>
+                    <!-- ===== Daily (students) ===== -->
+                    <div id="att-view-daily" class="space-y-3">
+                        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                                <div class="col-span-2 sm:col-span-1">
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">তারিখ</label>
+                                    <input type="date" id="att-date" onchange="loadAttendanceSheet()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">শ্রেণি</label>
+                                    <select id="att-class" onchange="loadAttendanceSheet()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                                        <option value="১ম">১ম শ্রেণি</option><option value="২য়">২য় শ্রেণি</option><option value="৩য়">৩য় শ্রেণি</option><option value="৪র্থ">৪র্থ শ্রেণি</option><option value="৫ম">৫ম শ্রেণি</option>
+                                        <option value="৬ষ্ঠ">৬ষ্ঠ শ্রেণি</option><option value="৭ম">৭ম শ্রেণি</option><option value="৮ম" selected>৮ম শ্রেণি</option><option value="৯ম">৯ম শ্রেণি</option><option value="১০ম">১০ম শ্রেণি</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">শাখা</label>
+                                    <select id="att-section" onchange="loadAttendanceSheet()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                                        <option value="ক">শাখা: ক</option><option value="খ">শাখা: খ</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="openAttendanceScanner('student')" class="col-span-2 bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold py-3 px-4 rounded-xl text-sm shadow transition"><i class="fas fa-qrcode mr-1.5"></i> QR স্ক্যান করে হাজিরা নিন</button>
+                                <button type="button" onclick="markAllAttendance('present')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold py-2.5 px-3 rounded-xl text-xs sm:text-sm transition"><i class="fas fa-check-double mr-1"></i> সকলকে উপস্থিত</button>
+                                <button type="button" onclick="saveAttendanceSheet()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs sm:text-sm shadow transition"><i class="fas fa-save mr-1"></i> সংরক্ষণ করুন</button>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="att-save-state" class="text-xs font-bold text-slate-500"></span>
+                                <button type="button" onclick="printStudentQRSheet()" class="text-xs font-bold text-sky-700 hover:underline"><i class="fas fa-print mr-1"></i> এই শ্রেণির QR কার্ড প্রিন্ট</button>
+                            </div>
                         </div>
-                        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-center">
-                            <span class="text-xs text-rose-800 font-semibold block">অনুপস্থিত (Absent)</span>
-                            <span class="text-xl font-bold text-rose-700" id="att-count-absent">০</span>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center"><span class="text-[11px] text-emerald-800 font-semibold block">উপস্থিত</span><span class="text-xl font-bold text-emerald-700" id="att-count-present">০</span></div>
+                            <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-center"><span class="text-[11px] text-rose-800 font-semibold block">অনুপস্থিত</span><span class="text-xl font-bold text-rose-700" id="att-count-absent">০</span></div>
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-center"><span class="text-[11px] text-amber-800 font-semibold block">ছুটি</span><span class="text-xl font-bold text-amber-700" id="att-count-leave">০</span></div>
                         </div>
-                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center">
-                            <span class="text-xs text-amber-800 font-semibold block">ছুটি (Leave)</span>
-                            <span class="text-xl font-bold text-amber-700" id="att-count-leave">০</span>
-                        </div>
+                        <div id="attendance-list" class="space-y-2"></div>
                     </div>
 
-                    <!-- Attendance Roster Table -->
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
-                                <thead>
-                                    <tr class="bg-slate-800 text-white text-xs uppercase">
-                                        <th class="py-3 px-4 text-center w-20">রোল</th>
-                                        <th class="py-3 px-4">শিক্ষার্থীর নাম</th>
-                                        <th class="py-3 px-4 text-center">উপস্থিতি স্ট্যাটাস</th>
-                                        <th class="py-3 px-4">মন্তব্য (ঐচ্ছিক)</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="attendance-tbody" class="divide-y divide-slate-200 text-sm">
-                                    <!-- Dynamic Attendance Rows -->
-                                </tbody>
-                            </table>
+                    <!-- ===== Monthly report ===== -->
+                    <div id="att-view-monthly" class="hidden space-y-3">
+                        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-end">
+                            <div><label class="block text-xs font-bold text-slate-600 mb-1">শ্রেণি</label><select id="att-m-class" onchange="renderMonthlyReport()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></select></div>
+                            <div><label class="block text-xs font-bold text-slate-600 mb-1">শাখা</label><select id="att-m-section" onchange="renderMonthlyReport()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"><option value="all">সব শাখা</option><option value="ক">শাখা: ক</option><option value="খ">শাখা: খ</option></select></div>
+                            <div><label class="block text-xs font-bold text-slate-600 mb-1">মাস</label><input type="month" id="att-m-month" onchange="renderMonthlyReport()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></div>
+                            <button type="button" onclick="printMonthlyReport()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-3 rounded-xl text-sm"><i class="fas fa-print mr-1"></i> প্রিন্ট</button>
+                        </div>
+                        <div id="att-m-out" class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs"></div>
+                    </div>
+
+                    <!-- ===== Student history ===== -->
+                    <div id="att-view-student" class="hidden space-y-3">
+                        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-end">
+                            <div><label class="block text-xs font-bold text-slate-600 mb-1">শ্রেণি</label><select id="att-h-class" onchange="fillHistoryStudents()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></select></div>
+                            <div class="col-span-2"><label class="block text-xs font-bold text-slate-600 mb-1">শিক্ষার্থী</label><select id="att-h-student" onchange="renderStudentHistory()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></select></div>
+                            <div><label class="block text-xs font-bold text-slate-600 mb-1">দেখুন</label><select id="att-h-mode" onchange="renderStudentHistory()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"><option value="month">মাস অনুযায়ী</option><option value="year">বছর অনুযায়ী</option></select></div>
+                            <div id="att-h-month-wrap"><label class="block text-xs font-bold text-slate-600 mb-1">মাস</label><input type="month" id="att-h-month" onchange="renderStudentHistory()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></div>
+                            <div id="att-h-year-wrap" class="hidden"><label class="block text-xs font-bold text-slate-600 mb-1">সাল</label><input type="number" id="att-h-year" min="2000" max="2100" onchange="renderStudentHistory()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></div>
+                            <button type="button" onclick="printStudentHistory()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-3 rounded-xl text-sm"><i class="fas fa-print mr-1"></i> প্রিন্ট</button>
+                        </div>
+                        <div id="att-h-out" class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs"></div>
+                    </div>
+
+                    <!-- ===== Absent list ===== -->
+                    <div id="att-view-absent" class="hidden space-y-3">
+                        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-end">
+                            <div><label class="block text-xs font-bold text-slate-600 mb-1">তারিখ</label><input type="date" id="att-a-date" onchange="renderAbsentList()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></div>
+                            <div><label class="block text-xs font-bold text-slate-600 mb-1">শ্রেণি</label><select id="att-a-class" onchange="renderAbsentList()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></select></div>
+                            <label class="flex items-center gap-2 text-xs font-bold text-slate-700 pb-2.5"><input type="checkbox" id="att-a-leave" onchange="renderAbsentList()" class="w-4 h-4 accent-emerald-700"> ছুটিসহ দেখান</label>
+                            <button type="button" onclick="printAbsentList()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-3 rounded-xl text-sm"><i class="fas fa-print mr-1"></i> প্রিন্ট</button>
+                        </div>
+                        <div id="att-a-out"></div>
+                    </div>
+
+                    <!-- ===== Staff ===== -->
+                    <div id="att-view-staff" class="hidden space-y-3">
+                        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">তারিখ</label>
+                                <input type="date" id="staff-att-date" onchange="loadStaffSheet()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="openAttendanceScanner('staff')" class="col-span-2 bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold py-3 px-4 rounded-xl text-sm shadow transition"><i class="fas fa-qrcode mr-1.5"></i> QR স্ক্যান করে হাজিরা নিন</button>
+                                <button type="button" onclick="markAllStaffAttendance('present')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold py-2.5 px-3 rounded-xl text-xs sm:text-sm transition"><i class="fas fa-check-double mr-1"></i> সকলকে উপস্থিত</button>
+                                <button type="button" onclick="saveStaffAttendance()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs sm:text-sm shadow transition"><i class="fas fa-save mr-1"></i> সংরক্ষণ করুন</button>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="staff-save-state" class="text-xs font-bold text-slate-500"></span>
+                                <button type="button" onclick="printStaffQRCards()" class="text-xs font-bold text-sky-700 hover:underline"><i class="fas fa-print mr-1"></i> স্টাফ QR কার্ড প্রিন্ট</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center"><span class="text-[11px] text-emerald-800 font-semibold block">উপস্থিত</span><span class="text-xl font-bold text-emerald-700" id="staff-count-present">০</span></div>
+                            <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-center"><span class="text-[11px] text-rose-800 font-semibold block">অনুপস্থিত</span><span class="text-xl font-bold text-rose-700" id="staff-count-absent">০</span></div>
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-center"><span class="text-[11px] text-amber-800 font-semibold block">ছুটি</span><span class="text-xl font-bold text-amber-700" id="staff-count-leave">০</span></div>
+                        </div>
+                        <div id="staff-att-list" class="space-y-2"></div>
+                        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                            <div class="flex flex-wrap items-end gap-2.5">
+                                <div class="flex-1 min-w-[9rem]"><label class="block text-xs font-bold text-slate-600 mb-1">মাসিক রিপোর্ট (মাস)</label><input type="month" id="staff-m-month" onchange="renderStaffMonthly()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></div>
+                                <button type="button" onclick="printStaffMonthly()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-4 rounded-xl text-sm"><i class="fas fa-print mr-1"></i> প্রিন্ট</button>
+                            </div>
+                            <div id="staff-m-out"></div>
                         </div>
                     </div>
                 </section>
@@ -2503,6 +2546,31 @@
         </div>
     </div>
 
+    <!-- Attendance QR scanner modal -->
+    <div id="att-scan-modal" class="fixed inset-0 bg-slate-900/90 z-50 hidden items-center justify-center p-3 no-print">
+        <div class="bg-white rounded-2xl w-full max-w-md max-h-[96vh] overflow-y-auto shadow-2xl">
+            <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+                <div><h3 class="font-bold text-sm flex items-center gap-2"><i class="fas fa-qrcode text-amber-400"></i> <span id="scan-title">হাজিরা স্ক্যান</span></h3><div id="scan-date" class="text-[11px] text-slate-300"></div></div>
+                <button type="button" onclick="closeAttendanceScanner()" class="text-slate-300 hover:text-white text-lg px-1"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-3 space-y-3">
+                <div class="relative rounded-xl overflow-hidden bg-black" style="aspect-ratio:1/1">
+                    <video id="scan-video" class="w-full h-full object-cover" muted playsinline></video>
+                    <div class="absolute inset-8 border-2 border-amber-400 rounded-xl pointer-events-none opacity-80"></div>
+                </div>
+                <canvas id="scan-canvas" class="hidden"></canvas>
+                <div id="scan-result" class="rounded-xl p-3 text-sm font-bold text-center bg-emerald-100 text-emerald-900">ক্যামেরা চালু হচ্ছে...</div>
+                <div class="flex items-center justify-between text-xs font-bold text-slate-700"><span>স্ক্যান হয়েছে: <span id="scan-count" class="text-emerald-700">০</span> জন</span></div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">যে শ্রেণির প্রথম জনকে স্ক্যান করা হবে, সেই শ্রেণির বাকিরা আপাতত অনুপস্থিত ধরা হবে। স্ক্যান শেষে “দৈনিক হাজিরা” থেকে ছুটি বা অনুপস্থিতি ঠিক করে নিন।</p>
+                <form onsubmit="submitManualScan(event)" class="flex gap-2">
+                    <input type="text" id="scan-manual" autocomplete="off" placeholder="কোড লিখুন বা স্ক্যানার ব্যবহার করুন..." class="flex-1 px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-sm">যোগ</button>
+                </form>
+                <button type="button" onclick="closeAttendanceScanner()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm">স্ক্যান শেষ করুন</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification Container -->
     <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
 
@@ -2662,13 +2730,9 @@
                     { id: 't6', name: 'মোঃ সাইফুল ইসলাম', designation: 'অফিস সহকারী কাম হিসাবরক্ষক', subject: 'প্রশাসনিক ও হিসাব', qualification: 'বি.কম', phone: '01616-556677', joining: '2018-02-01', salary: 18000 }
                 ],
                 attendance: {
-                    '2026-11-26_৮ম_ক': {
-                        s1: { status: 'present', note: '' },
-                        s2: { status: 'present', note: '' },
-                        s3: { status: 'leave', note: 'অসুস্থতাজনিত ছুটি' },
-                        s4: { status: 'present', note: '' }
-                    }
+                    '2026-11-26_৮ম_ক': { p: ['s1', 's2', 's4'], a: [], l: ['s3'], n: { s3: 'অসুস্থতাজনিত ছুটি' }, u: 0 }
                 },
+                staffAttendance: {},
                 feeTypes: [],
                 resultArchive: [],
                 feeReceipts: [
@@ -2845,6 +2909,10 @@
             } catch (e) {}
 
             function mergeDatabase(parsed) {
+                return normalizeAttendanceModel(mergeDatabaseRaw(parsed));
+            }
+
+            function mergeDatabaseRaw(parsed) {
                 if (!parsed || typeof parsed !== 'object') return JSON.parse(JSON.stringify(defaultDatabase));
                 return {
                     ...JSON.parse(JSON.stringify(defaultDatabase)),
@@ -3025,7 +3093,8 @@
                 showToast('সকল তথ্য সফলভাবে সংরক্ষণ করা হয়েছে!');
             }
 
-            function exportFullJSON() {
+            async function exportFullJSON() {
+                if (window.__attendanceStore) { try { await window.__attendanceStore.loadAll(); } catch (e) {} }
                 const jsonStr = JSON.stringify(db, null, 2);
                 downloadFile(jsonStr, `School_Backup_${new Date().toISOString().slice(0, 10)}.json`, 'application/json;charset=utf-8;');
                 showToast('সম্পূর্ণ ডাটাবেস ব্যাকআপ ফাইল ডাউনলোড হয়েছে।');
@@ -3507,7 +3576,7 @@
                 if (mod === 'dashboard') renderDashboard();
                 if (mod === 'students') renderStudentsTable();
                 if (mod === 'teachers') renderTeachersGrid();
-                if (mod === 'attendance') loadAttendanceSheet();
+                if (mod === 'attendance') refreshAttendanceTab(); else { flushAttendanceDraft(); flushStaffDraft(); }
                 if (mod === 'fees') renderFeesModule();
                 if (mod === 'results') renderTabulation();
                 if (mod === 'routine') { renderRoutineTable(); renderNoticesFullList(); }
@@ -3961,17 +4030,12 @@
                 document.getElementById('dash-total-students').textContent = toBn(totalStudents);
                 document.getElementById('dash-total-teachers').textContent = toBn(totalTeachers);
 
-                const attKeys = Object.keys(db.attendance || {});
-                let presentCount = 0;
-                let totalTracked = 0;
-                if (attKeys.length > 0) {
-                    const latestKey = attKeys[attKeys.length - 1];
-                    const records = Object.values(db.attendance[latestKey] || {});
-                    totalTracked = records.length;
-                    presentCount = records.filter(r => r.status === 'present').length;
+                const attStats = dashboardAttendanceStats();
+                document.getElementById('dash-attendance-pct').textContent = attStats ? `${toBn(attStats.pct)}%` : '—';
+                if (!window.__dashAttEnsured && window.__attendanceStore) {
+                    window.__dashAttEnsured = true;
+                    ensureAttMonths([todayLocal().slice(0, 7)]).then(() => renderDashboard());
                 }
-                const attPct = totalTracked > 0 ? Math.round((presentCount / totalTracked) * 100) : 92;
-                document.getElementById('dash-attendance-pct').textContent = `${toBn(attPct)}%`;
 
                 const collected = db.feeReceipts.reduce((sum, r) => sum + Number(r.amount || 0), 0);
                 const expectedTotal = totalStudents * 500;
@@ -4462,7 +4526,7 @@
                                 <div class="flex justify-between gap-1"><span>মোবাইল:</span><strong class="truncate">${toBn(s.phone)}</strong></div>
                             </div>
                             <div class="pt-1 flex justify-between items-end text-[7.5px] leading-none text-slate-600 w-full shrink-0">
-                                <span>সেশন: ${info.year}</span>
+                                <div class="flex items-end gap-1">${QRGen.svg('S:' + s.id, '11mm')}<span>সেশন: ${info.year}</span></div>
                                 <div class="border-t border-slate-700 px-1.5 pt-0.5 font-bold text-slate-800">সুপারিন্টেন্ডেন্ট</div>
                             </div>
                         </div>
@@ -4760,117 +4824,867 @@
                 });
             }
 
-            function loadAttendanceSheet() {
-                const dateInput = document.getElementById('att-date');
-                if (!dateInput.value) dateInput.value = '2026-11-26';
-                const date = dateInput.value;
-                const cls = document.getElementById('att-class').value;
-                const sec = document.getElementById('att-section').value;
-                const key = `${date}_${cls}_${sec}`;
+            /* ---- Minimal QR code generator (byte mode, error-correction level M, versions 1-6) ---- */
+            const QRGen = (function() {
+                const EXP = new Array(512), LOG = new Array(256);
+                (function() {
+                    let x = 1;
+                    for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+                    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+                })();
+                const gmul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+                function generator(deg) {
+                    let poly = [1];
+                    for (let i = 0; i < deg; i++) {
+                        const next = new Array(poly.length + 1).fill(0);
+                        for (let j = 0; j < poly.length; j++) { next[j] ^= poly[j]; next[j + 1] ^= gmul(poly[j], EXP[i]); }
+                        poly = next;
+                    }
+                    return poly;
+                }
+                function rsEncode(data, ecLen) {
+                    const gen = generator(ecLen);
+                    const res = new Array(ecLen).fill(0);
+                    for (const b of data) {
+                        const factor = b ^ res.shift();
+                        res.push(0);
+                        for (let i = 0; i < ecLen; i++) res[i] ^= gmul(gen[i + 1], factor);
+                    }
+                    return res;
+                }
+                // level M: [blocks, dataCodewordsPerBlock, ecCodewordsPerBlock, alignment centre]
+                const VERSIONS = { 1: [1, 16, 10, null], 2: [1, 28, 16, 18], 3: [1, 44, 26, 22], 4: [2, 32, 18, 26], 5: [2, 43, 24, 30], 6: [4, 27, 16, 34] };
 
-                const classStudents = db.students.filter(s => s.className === cls && s.section === sec).sort((a, b) => a.roll - b.roll);
-                const savedRecords = db.attendance[key] || {};
+                function makeMatrix(text) {
+                    const bytes = Array.from(new TextEncoder().encode(String(text)));
+                    let version = 0;
+                    for (let v = 1; v <= 6; v++) {
+                        const [nb, dpb] = VERSIONS[v];
+                        if (bytes.length <= nb * dpb - 2) { version = v; break; }
+                    }
+                    if (!version) throw new Error('QR text too long');
+                    const [nBlocks, dataPerBlock, ecPerBlock, align] = VERSIONS[version];
+                    const dataCap = nBlocks * dataPerBlock;
+                    // bit stream
+                    const bits = [];
+                    const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+                    push(0x4, 4); push(bytes.length, 8);
+                    bytes.forEach(b => push(b, 8));
+                    for (let i = 0; i < 4 && bits.length < dataCap * 8; i++) bits.push(0);
+                    while (bits.length % 8 !== 0) bits.push(0);
+                    const data = [];
+                    for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+                    for (let pad = 0xEC; data.length < dataCap; pad ^= 0xEC ^ 0x11) data.push(pad);
+                    // blocks + interleave
+                    const blocks = [], ecs = [];
+                    for (let i = 0; i < nBlocks; i++) {
+                        const blk = data.slice(i * dataPerBlock, (i + 1) * dataPerBlock);
+                        blocks.push(blk); ecs.push(rsEncode(blk, ecPerBlock));
+                    }
+                    const out = [];
+                    for (let i = 0; i < dataPerBlock; i++) blocks.forEach(b => out.push(b[i]));
+                    for (let i = 0; i < ecPerBlock; i++) ecs.forEach(e => out.push(e[i]));
+                    // matrix
+                    const size = 17 + 4 * version;
+                    const mod = Array.from({ length: size }, () => new Array(size).fill(false));
+                    const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+                    const setFn = (x, y, dark) => { mod[y][x] = dark; fn[y][x] = true; };
+                    const finder = (cx, cy) => {
+                        for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+                            const x = cx + dx, y = cy + dy;
+                            if (x < 0 || x >= size || y < 0 || y >= size) continue;
+                            const dist = Math.max(Math.abs(dx), Math.abs(dy));
+                            setFn(x, y, dist !== 2 && dist !== 4);
+                        }
+                    };
+                    for (let i = 0; i < size; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+                    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+                    if (align) {
+                        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) setFn(align + dx, align + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+                    }
+                    const drawFormat = (mask) => {
+                        const d = (0 << 3) | mask;           // EC level M = 00
+                        let rem = d << 10;
+                        for (let i = 14; i >= 10; i--) if ((rem >>> i) & 1) rem ^= 0x537 << (i - 10);
+                        const fb = ((d << 10) | rem) ^ 0x5412;
+                        const bit = (i) => ((fb >>> i) & 1) !== 0;
+                        for (let i = 0; i <= 5; i++) setFn(8, i, bit(i));
+                        setFn(8, 7, bit(6)); setFn(8, 8, bit(7)); setFn(7, 8, bit(8));
+                        for (let i = 9; i < 15; i++) setFn(14 - i, 8, bit(i));
+                        for (let i = 0; i < 8; i++) setFn(size - 1 - i, 8, bit(i));
+                        for (let i = 8; i < 15; i++) setFn(8, size - 15 + i, bit(i));
+                        setFn(8, size - 8, true);
+                    };
+                    drawFormat(0);   // reserve the area
+                    // place data (zig-zag)
+                    let idx = 0;
+                    for (let right = size - 1; right >= 1; right -= 2) {
+                        if (right === 6) right = 5;
+                        for (let vert = 0; vert < size; vert++) {
+                            for (let j = 0; j < 2; j++) {
+                                const x = right - j;
+                                const upward = ((right + 1) & 2) === 0;
+                                const y = upward ? size - 1 - vert : vert;
+                                if (!fn[y][x] && idx < out.length * 8) { mod[y][x] = ((out[idx >>> 3] >>> (7 - (idx & 7))) & 1) !== 0; idx++; }
+                            }
+                        }
+                    }
+                    const maskFn = [
+                        (x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+                        (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => (x * y) % 2 + (x * y) % 3 === 0,
+                        (x, y) => ((x * y) % 2 + (x * y) % 3) % 2 === 0, (x, y) => ((x + y) % 2 + (x * y) % 3) % 2 === 0
+                    ];
+                    const applyMask = (m) => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && maskFn[m](x, y)) mod[y][x] = !mod[y][x]; };
+                    const penalty = () => {
+                        let p = 0;
+                        for (let pass = 0; pass < 2; pass++) {
+                            for (let a = 0; a < size; a++) {
+                                let run = 1, hist = [];
+                                for (let b = 1; b <= size; b++) {
+                                    const cur = b < size ? (pass ? mod[b][a] : mod[a][b]) : null;
+                                    const prev = pass ? mod[b - 1][a] : mod[a][b - 1];
+                                    if (b < size && cur === prev) run++;
+                                    else { if (run >= 5) p += 3 + (run - 5); run = 1; }
+                                }
+                                const line = []; for (let b = 0; b < size; b++) line.push((pass ? mod[b][a] : mod[a][b]) ? 1 : 0);
+                                const s = line.join('');
+                                const pats = ['10111010000', '00001011101'];
+                                pats.forEach(pt => { let from = 0; while ((from = s.indexOf(pt, from)) !== -1) { p += 40; from++; } });
+                            }
+                        }
+                        for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) {
+                            const c = mod[y][x];
+                            if (c === mod[y][x + 1] && c === mod[y + 1][x] && c === mod[y + 1][x + 1]) p += 3;
+                        }
+                        let dark = 0; mod.forEach(r => r.forEach(c => { if (c) dark++; }));
+                        const total = size * size;
+                        p += (Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
+                        return p;
+                    };
+                    let bestMask = 0, bestScore = Infinity;
+                    for (let m = 0; m < 8; m++) {
+                        applyMask(m); drawFormat(m);
+                        const sc = penalty();
+                        if (sc < bestScore) { bestScore = sc; bestMask = m; }
+                        applyMask(m);   // undo
+                    }
+                    applyMask(bestMask); drawFormat(bestMask);
+                    return mod;
+                }
 
-                currentAttendanceDraft = {};
-                classStudents.forEach(s => {
-                    currentAttendanceDraft[s.id] = savedRecords[s.id] ? { ...savedRecords[s.id] } : { status: 'present', note: '' };
-                });
+                function svg(text, sizeCss) {
+                    const m = makeMatrix(text);
+                    const n = m.length, q = 3, total = n + q * 2;
+                    let path = '';
+                    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) path += `M${x + q} ${y + q}h1v1h-1z`;
+                    const dim = sizeCss ? `width="${sizeCss}" height="${sizeCss}"` : '';
+                    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" ${dim} shape-rendering="crispEdges" style="background:#fff;display:block"><path d="${path}" fill="#000"/></svg>`;
+                }
+                return { matrix: makeMatrix, svg };
+            })();
 
-                renderAttendanceRows(classStudents);
+            /* ================================================== */
+            /* হাজিরা: দৈনিক, মাসিক রিপোর্ট, ইতিহাস, অনুপস্থিত তালিকা, শিক্ষক-স্টাফ, QR স্ক্যান */
+            /* ================================================== */
+            const ATT_LABEL = { present: 'উপস্থিত', absent: 'অনুপস্থিত', leave: 'ছুটি' };
+            const ATT_SHORT = { present: 'উ', absent: 'অ', leave: 'ছু' };
+            const ATT_WEEKDAYS = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+            const attPad = (n) => String(n).padStart(2, '0');
+            function todayLocal() {
+                const d = new Date();
+                return `${d.getFullYear()}-${attPad(d.getMonth() + 1)}-${attPad(d.getDate())}`;
+            }
+            function attDaysInMonth(ym) { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate(); }
+            function attMonthTitle(ym) { const [y, m] = ym.split('-').map(Number); return `${FEE_MONTHS[m - 1]} ${toBn(y)}`; }
+            function attDateTitle(date) {
+                const [y, m, d] = date.split('-').map(Number);
+                return `${toBn(d)} ${FEE_MONTHS[m - 1]} ${toBn(y)}, ${ATT_WEEKDAYS[new Date(y, m - 1, d).getDay()]}`;
+            }
+            function attPrevMonth(ym) { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 2, 1); return `${d.getFullYear()}-${attPad(d.getMonth() + 1)}`; }
+            function attOptionClasses(selectId, withAll, selected) {
+                const el = elx(selectId); if (!el) return;
+                el.innerHTML = (withAll ? '<option value="all">সকল শ্রেণি</option>' : '') + FEE_CLASSES.map(c => `<option value="${c}">${c} শ্রেণি</option>`).join('');
+                el.value = selected || (withAll ? 'all' : '৮ম');
             }
 
+            /* ---- data model: {p:[present ids], a:[absent ids], l:[leave ids], n:{id:note}, u:lastEditMs} ---- */
+            function normalizeAttendanceModel(d) {
+                if (!d.attendance || typeof d.attendance !== 'object') d.attendance = {};
+                Object.keys(d.attendance).forEach(k => {
+                    const v = d.attendance[k];
+                    if (v && !Array.isArray(v.p) && !Array.isArray(v.a)) {
+                        const e = { p: [], a: [], l: [], n: {}, u: 0 };
+                        Object.entries(v).forEach(([id, r]) => {
+                            if (!r) return;
+                            (r.status === 'absent' ? e.a : r.status === 'leave' ? e.l : e.p).push(id);
+                            if (r.note) e.n[id] = r.note;
+                        });
+                        d.attendance[k] = e;
+                    }
+                });
+                if (!d.staffAttendance || typeof d.staffAttendance !== 'object') d.staffAttendance = {};
+                return d;
+            }
+            function attStatusOf(entry, id) {
+                if (!entry) return null;
+                if (entry.a.includes(id)) return 'absent';
+                if (entry.l.includes(id)) return 'leave';
+                if (entry.p.includes(id)) return 'present';
+                return null;
+            }
+            function attEntryFromDraft(draft, prev) {
+                const shown = new Set(Object.keys(draft));
+                const e = { p: [], a: [], l: [], n: {}, u: Date.now() };
+                if (prev) {   // keep people that are not on screen (e.g. moved to another section)
+                    ['p', 'a', 'l'].forEach(k => (prev[k] || []).forEach(id => { if (!shown.has(id)) e[k].push(id); }));
+                    Object.entries(prev.n || {}).forEach(([id, t]) => { if (!shown.has(id)) e.n[id] = t; });
+                }
+                Object.entries(draft).forEach(([id, r]) => {
+                    (r.status === 'absent' ? e.a : r.status === 'leave' ? e.l : e.p).push(id);
+                    if (r.note && r.status !== 'present') e.n[id] = r.note;
+                });
+                return e;
+            }
+            function attDraftFromEntry(entry, people) {
+                const draft = {};
+                people.forEach(p => {
+                    const st = attStatusOf(entry, p.id) || 'present';
+                    draft[p.id] = { status: st, note: (entry && entry.n && entry.n[p.id]) || '' };
+                });
+                return draft;
+            }
+            async function ensureAttMonths(months, refresh) {
+                const store = window.__attendanceStore;
+                if (!store) return false;
+                try { await store.ensureMonths(months, !!refresh); return true; } catch (e) { return false; }
+            }
+
+            /* ---- shared small UI pieces ---- */
+            function attCardHTML(id, title, subtitle, rec, fnPrefix) {
+                const btn = (st, cls) => `<button type="button" onclick="${fnPrefix}Attendance('${id}', '${st}')" class="min-w-[3.1rem] h-10 px-2 rounded-xl text-sm font-bold transition ${rec.status === st ? cls : 'bg-slate-100 text-slate-500'}">${ATT_SHORT[st]}</button>`;
+                return `
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-bold text-slate-400">${subtitle}</div>
+                            <div class="font-bold text-slate-900 truncate">${escA(title)}</div>
+                        </div>
+                        <div class="flex gap-1.5 shrink-0">
+                            ${btn('present', 'bg-emerald-600 text-white')}${btn('absent', 'bg-rose-600 text-white')}${btn('leave', 'bg-amber-500 text-white')}
+                        </div>
+                    </div>
+                    ${rec.status !== 'present' ? `<input type="text" value="${escA(rec.note || '')}" oninput="${fnPrefix === 'setStaff' ? 'updateStaffNote' : 'updateAttendanceNote'}('${id}', this.value)" placeholder="কারণ/মন্তব্য (ঐচ্ছিক)..." class="mt-2 w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">` : ''}`;
+            }
+            const ATT_CARD_CLASS = 'bg-white rounded-2xl border border-slate-200 shadow-xs p-3';
+            function attCounters(draft, ids) {
+                let p = 0, a = 0, l = 0;
+                Object.values(draft).forEach(r => { if (r.status === 'present') p++; else if (r.status === 'absent') a++; else l++; });
+                elx(ids[0]).textContent = toBn(p); elx(ids[1]).textContent = toBn(a); elx(ids[2]).textContent = toBn(l);
+            }
+            function attSetState(id, text, ok) {
+                const el = elx(id); if (!el) return;
+                el.textContent = text;
+                el.className = 'text-xs font-bold ' + (ok ? 'text-emerald-700' : 'text-amber-600');
+            }
+
+            /* ================= দৈনিক হাজিরা (শিক্ষার্থী) ================= */
+            let attMeta = null, attDirty = false, attTimer = null, attLoadToken = 0;
+            function attSheetStudents(cls, sec) {
+                return db.students.filter(s => s.className === cls && s.section === sec).sort((a, b) => a.roll - b.roll);
+            }
+            async function loadAttendanceSheet() {
+                flushAttendanceDraft();
+                const dateInput = elx('att-date');
+                if (!dateInput.value) dateInput.value = todayLocal();
+                const date = dateInput.value;
+                const cls = elx('att-class').value;
+                const sec = elx('att-section').value;
+                const key = `${date}_${cls}_${sec}`;
+                const token = ++attLoadToken;
+                attSetState('att-save-state', 'লোড হচ্ছে...', false);
+                await ensureAttMonths([date.slice(0, 7)], true);
+                if (token !== attLoadToken) return;
+                const students = attSheetStudents(cls, sec);
+                currentAttendanceDraft = attDraftFromEntry(db.attendance[key], students);
+                attMeta = { key, date, cls, sec };
+                attDirty = false;
+                attSetState('att-save-state', db.attendance[key] ? 'সংরক্ষিত ✓' : 'এখনো সংরক্ষণ হয়নি', !!db.attendance[key]);
+                renderAttendanceRows(students);
+            }
             function renderAttendanceRows(classStudents) {
-                const tbody = document.getElementById('attendance-tbody');
-                if (classStudents.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400">এই শ্রেণি ও শাখায় কোনো শিক্ষার্থী ভর্তি নেই।</td></tr>`;
+                const list = elx('attendance-list');
+                if (!classStudents.length) {
+                    list.innerHTML = `<div class="py-8 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">এই শ্রেণি ও শাখায় কোনো শিক্ষার্থী ভর্তি নেই।</div>`;
                     updateAttendanceCounters();
                     return;
                 }
-
-                tbody.innerHTML = classStudents.map(s => {
-                    const rec = currentAttendanceDraft[s.id];
-                    return `
-                        <tr class="hover:bg-slate-50">
-                            <td class="py-3 px-4 text-center font-bold">${toBn(s.roll)}</td>
-                            <td class="py-3 px-4 font-semibold text-slate-900">${s.nameBn}</td>
-                            <td class="py-3 px-4 text-center">
-                                <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
-                                    <button type="button" onclick="setStudentAttendance('${s.id}', 'present')" class="px-3 py-1 rounded-lg text-xs font-bold transition ${rec.status === 'present' ? 'bg-emerald-600 text-white shadow' : 'text-slate-600 hover:bg-slate-200'}">উপস্থিত</button>
-                                    <button type="button" onclick="setStudentAttendance('${s.id}', 'absent')" class="px-3 py-1 rounded-lg text-xs font-bold transition ${rec.status === 'absent' ? 'bg-rose-600 text-white shadow' : 'text-slate-600 hover:bg-slate-200'}">অনুপস্থিত</button>
-                                    <button type="button" onclick="setStudentAttendance('${s.id}', 'leave')" class="px-3 py-1 rounded-lg text-xs font-bold transition ${rec.status === 'leave' ? 'bg-amber-500 text-white shadow' : 'text-slate-600 hover:bg-slate-200'}">ছুটি</button>
-                                </div>
-                            </td>
-                            <td class="py-3 px-4">
-                                <input type="text" value="${rec.note || ''}" oninput="updateAttendanceNote('${s.id}', this.value)" placeholder="কারণ/মন্তব্য..." class="w-full px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs">
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
-
+                list.innerHTML = classStudents.map(s =>
+                    `<div id="att-card-${escA(s.id)}" class="${ATT_CARD_CLASS}">${attCardHTML(s.id, s.nameBn, 'রোল ' + toBn(s.roll), currentAttendanceDraft[s.id], 'setStudent')}</div>`).join('');
                 updateAttendanceCounters();
             }
-
+            function refreshAttCard(id) {
+                const s = db.students.find(x => x.id === id);
+                const el = elx('att-card-' + id);
+                if (s && el && currentAttendanceDraft[id]) el.innerHTML = attCardHTML(id, s.nameBn, 'রোল ' + toBn(s.roll), currentAttendanceDraft[id], 'setStudent');
+            }
+            function scheduleAttendanceSave() {
+                attDirty = true;
+                attSetState('att-save-state', 'সংরক্ষণ হচ্ছে...', false);
+                clearTimeout(attTimer);
+                attTimer = setTimeout(() => { if (attDirty) commitAttendance(false); }, 1200);
+            }
+            function commitAttendance(withMessage) {
+                if (!attMeta) return;
+                clearTimeout(attTimer);
+                db.attendance[attMeta.key] = attEntryFromDraft(currentAttendanceDraft, db.attendance[attMeta.key]);
+                attDirty = false;
+                saveDatabase();
+                attSetState('att-save-state', 'সংরক্ষিত ✓', true);
+                if (withMessage) {
+                    renderDashboard();
+                    showToast(`${attMeta.cls} শ্রেণির (${toBn(attMeta.date)}) হাজিরা সংরক্ষণ করা হয়েছে!`);
+                }
+            }
+            function flushAttendanceDraft() { if (attDirty && attMeta) commitAttendance(false); }
             function setStudentAttendance(studentId, status) {
-                if (currentAttendanceDraft[studentId]) {
-                    currentAttendanceDraft[studentId].status = status;
-                    const date = document.getElementById('att-date').value;
-                    const cls = document.getElementById('att-class').value;
-                    const sec = document.getElementById('att-section').value;
-                    db.attendance[`${date}_${cls}_${sec}`] = JSON.parse(JSON.stringify(currentAttendanceDraft));
-                    saveDatabase();
-
-                    const classStudents = db.students.filter(s => s.className === cls && s.section === sec).sort((a, b) => a.roll - b.roll);
-                    renderAttendanceRows(classStudents);
-                }
+                if (!currentAttendanceDraft[studentId]) return;
+                currentAttendanceDraft[studentId].status = status;
+                if (status === 'present') currentAttendanceDraft[studentId].note = '';
+                refreshAttCard(studentId);
+                updateAttendanceCounters();
+                scheduleAttendanceSave();
             }
-
             function markAllAttendance(status) {
-                Object.keys(currentAttendanceDraft).forEach(id => {
-                    currentAttendanceDraft[id].status = status;
-                });
-                const date = document.getElementById('att-date').value;
-                const cls = document.getElementById('att-class').value;
-                const sec = document.getElementById('att-section').value;
-                db.attendance[`${date}_${cls}_${sec}`] = JSON.parse(JSON.stringify(currentAttendanceDraft));
-                saveDatabase();
+                Object.keys(currentAttendanceDraft).forEach(id => { currentAttendanceDraft[id].status = status; if (status === 'present') currentAttendanceDraft[id].note = ''; });
+                renderAttendanceRows(attSheetStudents(elx('att-class').value, elx('att-section').value));
+                commitAttendance(false);
+                showToast(`সকল শিক্ষার্থীকে ${ATT_LABEL[status]} চিহ্নিত ও সংরক্ষণ করা হয়েছে।`);
+            }
+            function updateAttendanceNote(studentId, val) {
+                if (!currentAttendanceDraft[studentId]) return;
+                currentAttendanceDraft[studentId].note = val;
+                scheduleAttendanceSave();
+            }
+            function updateAttendanceCounters() { attCounters(currentAttendanceDraft, ['att-count-present', 'att-count-absent', 'att-count-leave']); }
+            function saveAttendanceSheet() { commitAttendance(true); }
 
-                const classStudents = db.students.filter(s => s.className === cls && s.section === sec).sort((a, b) => a.roll - b.roll);
-                renderAttendanceRows(classStudents);
-                showToast('সকল শিক্ষার্থীকে উপস্থিত চিহ্নিত ও সংরক্ষণ করা হয়েছে।');
+            /* ================= ট্যাব ================= */
+            function switchAttTab(tab) {
+                flushAttendanceDraft(); flushStaffDraft();
+                ['daily', 'monthly', 'student', 'absent', 'staff'].forEach(t => {
+                    elx('att-view-' + t).classList.toggle('hidden', t !== tab);
+                    const b = elx('att-tab-' + t);
+                    b.className = 'shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ' + (t === tab ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100');
+                });
+                if (tab === 'daily') loadAttendanceSheet();
+                if (tab === 'monthly') initMonthlyReport();
+                if (tab === 'student') initStudentHistory();
+                if (tab === 'absent') initAbsentList();
+                if (tab === 'staff') loadStaffSheet();
             }
 
-            function updateAttendanceNote(studentId, val) {
-                if (currentAttendanceDraft[studentId]) {
-                    currentAttendanceDraft[studentId].note = val;
-                    const date = document.getElementById('att-date').value;
-                    const cls = document.getElementById('att-class').value;
-                    const sec = document.getElementById('att-section').value;
-                    db.attendance[`${date}_${cls}_${sec}`] = JSON.parse(JSON.stringify(currentAttendanceDraft));
-                    saveDatabase();
+            /* ================= মাসিক রিপোর্ট ================= */
+            let lastMonthlyHTML = '';
+            function initMonthlyReport() {
+                if (!elx('att-m-class').options.length) attOptionClasses('att-m-class', false, elx('att-class').value);
+                if (!elx('att-m-month').value) elx('att-m-month').value = todayLocal().slice(0, 7);
+                renderMonthlyReport();
+            }
+            function computeMonthlyReport(cls, sec, ym) {
+                const nDays = attDaysInMonth(ym);
+                const students = db.students.filter(s => s.className === cls && (sec === 'all' || s.section === sec))
+                    .sort((a, b) => String(a.section).localeCompare(String(b.section), 'bn') || a.roll - b.roll);
+                const secs = Array.from(new Set(students.map(s => s.section)));
+                const [y, m] = ym.split('-').map(Number);
+                const days = [];
+                for (let d = 1; d <= nDays; d++) {
+                    const date = `${ym}-${attPad(d)}`;
+                    const sheets = {};
+                    secs.forEach(sc => { sheets[sc] = db.attendance[`${date}_${cls}_${sc}`] || null; });
+                    days.push({ d, date, sheets, taken: secs.some(sc => sheets[sc]), dow: new Date(y, m - 1, d).getDay() });
+                }
+                const rows = students.map(st => {
+                    let p = 0, a = 0, l = 0;
+                    const marks = days.map(dy => {
+                        const s = attStatusOf(dy.sheets[st.section], st.id);
+                        if (s === 'present') p++; else if (s === 'absent') a++; else if (s === 'leave') l++;
+                        return s;
+                    });
+                    const total = p + a + l;
+                    return { st, marks, p, a, l, total, pct: total ? Math.round((p / total) * 1000) / 10 : null };
+                });
+                return { students, days, rows, workingDays: days.filter(d => d.taken).length };
+            }
+            function monthlyReportHTML(cls, sec, ym, forPrint) {
+                const r = computeMonthlyReport(cls, sec, ym);
+                if (!r.students.length) return '<div class="py-8 text-center text-slate-400">এই শ্রেণিতে কোনো শিক্ষার্থী নেই।</div>';
+                const cell = (s) => s === 'present' ? '<span class="text-emerald-700 font-bold">উ</span>' : s === 'absent' ? '<span class="text-rose-600 font-bold">অ</span>' : s === 'leave' ? '<span class="text-amber-600 font-bold">ছু</span>' : '';
+                const bd = forPrint ? 'border border-slate-500' : 'border border-slate-200';
+                const fs = forPrint ? 'text-[8px]' : 'text-[11px]';
+                const head = `<tr class="${forPrint ? 'bg-slate-200' : 'bg-slate-800 text-white'}">
+                    <th class="${bd} py-1 px-1.5 text-center">রোল</th><th class="${bd} py-1 px-2 text-left whitespace-nowrap">নাম</th>
+                    ${r.days.map(d => `<th class="${bd} py-1 px-0.5 text-center ${d.taken ? '' : 'opacity-50'}" style="min-width:1.2rem">${toBn(d.d)}</th>`).join('')}
+                    <th class="${bd} py-1 px-1 text-center">উ</th><th class="${bd} py-1 px-1 text-center">অ</th><th class="${bd} py-1 px-1 text-center">ছু</th><th class="${bd} py-1 px-1.5 text-center">হার</th></tr>`;
+                const body = r.rows.map(x => `<tr>
+                    <td class="${bd} py-1 px-1.5 text-center font-semibold">${toBn(x.st.roll)}</td>
+                    <td class="${bd} py-1 px-2 whitespace-nowrap font-semibold">${escA(x.st.nameBn)}${sec === 'all' ? ` <span class="text-slate-400">(${escA(x.st.section)})</span>` : ''}</td>
+                    ${x.marks.map(m => `<td class="${bd} py-1 px-0.5 text-center">${cell(m)}</td>`).join('')}
+                    <td class="${bd} py-1 px-1 text-center font-bold text-emerald-700">${toBn(x.p)}</td><td class="${bd} py-1 px-1 text-center font-bold text-rose-600">${toBn(x.a)}</td><td class="${bd} py-1 px-1 text-center font-bold text-amber-600">${toBn(x.l)}</td>
+                    <td class="${bd} py-1 px-1.5 text-center font-bold">${x.pct === null ? '-' : toBn(x.pct) + '%'}</td></tr>`).join('');
+                const avg = r.rows.filter(x => x.pct !== null);
+                const avgPct = avg.length ? Math.round(avg.reduce((s, x) => s + x.pct, 0) / avg.length * 10) / 10 : null;
+                const footer = `<div class="flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold mt-3 ${forPrint ? 'text-slate-800' : 'text-slate-600'}">
+                    <span>হাজিরা নেওয়া হয়েছে: ${toBn(r.workingDays)} দিন</span><span>শিক্ষার্থী: ${toBn(r.students.length)} জন</span>
+                    <span>গড় উপস্থিতি: ${avgPct === null ? '-' : toBn(avgPct) + '%'}</span><span>উ = উপস্থিত, অ = অনুপস্থিত, ছু = ছুটি</span></div>`;
+                return `<div class="overflow-x-auto"><table class="border-collapse ${fs} w-full"><thead>${head}</thead><tbody>${body}</tbody></table></div>${footer}`;
+            }
+            async function renderMonthlyReport() {
+                const cls = elx('att-m-class').value, sec = elx('att-m-section').value, ym = elx('att-m-month').value;
+                if (!ym) return;
+                elx('att-m-out').innerHTML = '<div class="py-8 text-center text-slate-400 text-sm">লোড হচ্ছে...</div>';
+                await ensureAttMonths([ym], true);
+                elx('att-m-out').innerHTML = monthlyReportHTML(cls, sec, ym, false);
+            }
+            function printMonthlyReport() {
+                const cls = elx('att-m-class').value, sec = elx('att-m-section').value, ym = elx('att-m-month').value;
+                if (!ym) return;
+                const info = db.schoolInfo;
+                openPrintModal(`মাসিক হাজিরা রিপোর্ট - ${cls} শ্রেণি`, `
+                    <div class="p-4">
+                        <div class="text-center border-b-2 border-emerald-900 pb-2 mb-3">
+                            <h1 class="text-lg font-bold text-emerald-950">${escA(info.name)}</h1>
+                            <div class="inline-block bg-emerald-900 text-white text-xs font-bold px-4 py-1 rounded-full mt-1">মাসিক হাজিরা রিপোর্ট</div>
+                            <p class="text-xs font-semibold text-slate-800 mt-1">${escA(cls)} শ্রেণি${sec === 'all' ? '' : ' (শাখা: ' + escA(sec) + ')'} | ${attMonthTitle(ym)}</p>
+                        </div>
+                        ${monthlyReportHTML(cls, sec, ym, true)}
+                    </div>`);
+            }
+
+            /* ================= শিক্ষার্থীর হাজিরার ইতিহাস ================= */
+            function initStudentHistory() {
+                if (!elx('att-h-class').options.length) attOptionClasses('att-h-class', false, elx('att-class').value);
+                if (!elx('att-h-month').value) elx('att-h-month').value = todayLocal().slice(0, 7);
+                if (!elx('att-h-year').value) elx('att-h-year').value = todayLocal().slice(0, 4);
+                fillHistoryStudents();
+            }
+            function fillHistoryStudents() {
+                const cls = elx('att-h-class').value;
+                const sel = elx('att-h-student');
+                const prev = sel.value;
+                const list = db.students.filter(s => s.className === cls).sort((a, b) => String(a.section).localeCompare(String(b.section), 'bn') || a.roll - b.roll);
+                sel.innerHTML = list.map(s => `<option value="${escA(s.id)}">রোল ${toBn(s.roll)} - ${escA(s.nameBn)} (${escA(s.section)})</option>`).join('');
+                if (list.some(s => s.id === prev)) sel.value = prev;
+                renderStudentHistory();
+            }
+            function studentHistoryData(st, dates) {
+                let p = 0, a = 0, l = 0;
+                const list = [];
+                dates.forEach(date => {
+                    const e = db.attendance[`${date}_${st.className}_${st.section}`];
+                    const s = attStatusOf(e, st.id);
+                    if (!s) return;
+                    if (s === 'present') p++; else if (s === 'absent') a++; else l++;
+                    list.push({ date, status: s, note: (e.n && e.n[st.id]) || '' });
+                });
+                const total = p + a + l;
+                return { p, a, l, total, pct: total ? Math.round((p / total) * 1000) / 10 : null, list };
+            }
+            function studentHistoryHTML(st, mode, ym, year, forPrint) {
+                const pill = (t, v, c) => `<div class="rounded-xl border p-2.5 text-center ${c}"><div class="text-[11px] font-semibold">${t}</div><div class="text-lg font-bold">${v}</div></div>`;
+                const summary = (h) => `<div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3">
+                    ${pill('কার্যদিবস', toBn(h.total), 'bg-slate-50 border-slate-200 text-slate-800')}${pill('উপস্থিত', toBn(h.p), 'bg-emerald-50 border-emerald-200 text-emerald-800')}
+                    ${pill('অনুপস্থিত', toBn(h.a), 'bg-rose-50 border-rose-200 text-rose-700')}${pill('ছুটি', toBn(h.l), 'bg-amber-50 border-amber-200 text-amber-800')}
+                    ${pill('উপস্থিতির হার', h.pct === null ? '-' : toBn(h.pct) + '%', 'bg-sky-50 border-sky-200 text-sky-800')}</div>`;
+                const bd = forPrint ? 'border border-slate-500' : 'border border-slate-200';
+                const stat = (s) => `<span class="font-bold ${s === 'present' ? 'text-emerald-700' : s === 'absent' ? 'text-rose-600' : 'text-amber-600'}">${ATT_LABEL[s]}</span>`;
+                if (mode === 'month') {
+                    const dates = []; for (let d = 1; d <= attDaysInMonth(ym); d++) dates.push(`${ym}-${attPad(d)}`);
+                    const h = studentHistoryData(st, dates);
+                    return summary(h) + (h.list.length ? `<table class="w-full border-collapse text-xs"><thead><tr class="${forPrint ? 'bg-slate-200' : 'bg-slate-800 text-white'}"><th class="${bd} py-1.5 px-2 text-left">তারিখ</th><th class="${bd} py-1.5 px-2">অবস্থা</th><th class="${bd} py-1.5 px-2 text-left">মন্তব্য</th></tr></thead><tbody>
+                        ${h.list.map(x => `<tr><td class="${bd} py-1.5 px-2">${attDateTitle(x.date)}</td><td class="${bd} py-1.5 px-2 text-center">${stat(x.status)}</td><td class="${bd} py-1.5 px-2">${escA(x.note)}</td></tr>`).join('')}</tbody></table>`
+                        : '<div class="py-6 text-center text-slate-400 text-sm">এই মাসে কোনো হাজিরা পাওয়া যায়নি।</div>');
+                }
+                const rows = []; const absentDates = []; let P = 0, A = 0, L = 0;
+                for (let m = 1; m <= 12; m++) {
+                    const mm = `${year}-${attPad(m)}`;
+                    const dates = []; for (let d = 1; d <= attDaysInMonth(mm); d++) dates.push(`${mm}-${attPad(d)}`);
+                    const h = studentHistoryData(st, dates);
+                    P += h.p; A += h.a; L += h.l;
+                    h.list.filter(x => x.status === 'absent').forEach(x => absentDates.push(x));
+                    if (h.total) rows.push(`<tr><td class="${bd} py-1.5 px-2">${FEE_MONTHS[m - 1]}</td><td class="${bd} py-1.5 px-2 text-center">${toBn(h.total)}</td><td class="${bd} py-1.5 px-2 text-center text-emerald-700 font-bold">${toBn(h.p)}</td><td class="${bd} py-1.5 px-2 text-center text-rose-600 font-bold">${toBn(h.a)}</td><td class="${bd} py-1.5 px-2 text-center text-amber-600 font-bold">${toBn(h.l)}</td><td class="${bd} py-1.5 px-2 text-center font-bold">${toBn(h.pct)}%</td></tr>`);
+                }
+                const total = P + A + L;
+                const all = { p: P, a: A, l: L, total, pct: total ? Math.round((P / total) * 1000) / 10 : null };
+                return summary(all) + (rows.length ? `<table class="w-full border-collapse text-xs"><thead><tr class="${forPrint ? 'bg-slate-200' : 'bg-slate-800 text-white'}"><th class="${bd} py-1.5 px-2 text-left">মাস</th><th class="${bd} py-1.5 px-2">কার্যদিবস</th><th class="${bd} py-1.5 px-2">উপস্থিত</th><th class="${bd} py-1.5 px-2">অনুপস্থিত</th><th class="${bd} py-1.5 px-2">ছুটি</th><th class="${bd} py-1.5 px-2">হার</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+                    ${absentDates.length ? `<div class="mt-3 text-xs"><div class="font-bold text-slate-700 mb-1">অনুপস্থিত থাকার তারিখ (${toBn(absentDates.length)} দিন):</div><div class="text-slate-600 leading-relaxed">${absentDates.map(x => toBn(x.date.slice(8)) + ' ' + FEE_MONTHS[Number(x.date.slice(5, 7)) - 1]).join(', ')}</div></div>` : ''}`
+                    : '<div class="py-6 text-center text-slate-400 text-sm">এই বছরে কোনো হাজিরা পাওয়া যায়নি।</div>');
+            }
+            async function renderStudentHistory() {
+                const st = db.students.find(s => s.id === elx('att-h-student').value);
+                const out = elx('att-h-out');
+                if (!st) { out.innerHTML = '<div class="py-6 text-center text-slate-400 text-sm">শিক্ষার্থী নির্বাচন করুন।</div>'; return; }
+                const mode = elx('att-h-mode').value;
+                elx('att-h-month-wrap').classList.toggle('hidden', mode !== 'month');
+                elx('att-h-year-wrap').classList.toggle('hidden', mode !== 'year');
+                const ym = elx('att-h-month').value || todayLocal().slice(0, 7);
+                const year = elx('att-h-year').value || todayLocal().slice(0, 4);
+                out.innerHTML = '<div class="py-6 text-center text-slate-400 text-sm">লোড হচ্ছে...</div>';
+                const months = mode === 'month' ? [ym] : Array.from({ length: 12 }, (_, i) => `${year}-${attPad(i + 1)}`);
+                await ensureAttMonths(months, false);
+                out.innerHTML = studentHistoryHTML(st, mode, ym, year, false);
+            }
+            function printStudentHistory() {
+                const st = db.students.find(s => s.id === elx('att-h-student').value);
+                if (!st) return;
+                const mode = elx('att-h-mode').value;
+                const ym = elx('att-h-month').value || todayLocal().slice(0, 7);
+                const year = elx('att-h-year').value || todayLocal().slice(0, 4);
+                const info = db.schoolInfo;
+                openPrintModal(`হাজিরার ইতিহাস - ${st.nameBn}`, `
+                    <div class="p-5">
+                        <div class="text-center border-b-2 border-emerald-900 pb-2 mb-3">
+                            <h1 class="text-lg font-bold text-emerald-950">${escA(info.name)}</h1>
+                            <div class="inline-block bg-emerald-900 text-white text-xs font-bold px-4 py-1 rounded-full mt-1">শিক্ষার্থীর হাজিরার ইতিহাস</div>
+                        </div>
+                        <div class="text-sm mb-3 grid grid-cols-2 gap-1"><span>নাম: <strong>${escA(st.nameBn)}</strong></span><span>আইডি: <strong>${escA(st.code)}</strong></span>
+                        <span>শ্রেণি: <strong>${escA(st.className)} (${escA(st.section)})</strong>, রোল: <strong>${toBn(st.roll)}</strong></span><span>সময়: <strong>${mode === 'month' ? attMonthTitle(ym) : toBn(year) + ' সাল'}</strong></span></div>
+                        ${studentHistoryHTML(st, mode, ym, year, true)}
+                    </div>`);
+            }
+
+            /* ================= প্রতিদিনের অনুপস্থিত তালিকা ================= */
+            let lastAbsentRows = [];
+            function initAbsentList() {
+                if (!elx('att-a-class').options.length) attOptionClasses('att-a-class', true, 'all');
+                if (!elx('att-a-date').value) elx('att-a-date').value = todayLocal();
+                renderAbsentList();
+            }
+            function attDigits(phone) { return String(phone || '').replace(/\D/g, ''); }
+            async function renderAbsentList() {
+                const date = elx('att-a-date').value || todayLocal();
+                const cls = elx('att-a-class').value;
+                const withLeave = elx('att-a-leave').checked;
+                const out = elx('att-a-out');
+                out.innerHTML = '<div class="py-8 text-center text-slate-400 text-sm">লোড হচ্ছে...</div>';
+                await ensureAttMonths([date.slice(0, 7), attPrevMonth(date.slice(0, 7))], true);
+                const students = db.students.filter(s => cls === 'all' || s.className === cls).sort(byClassRoll);
+                const secKeys = Array.from(new Set(students.map(s => `${s.className}_${s.section}`)));
+                const missing = secKeys.filter(k => !db.attendance[`${date}_${k}`]).map(k => k.replace('_', '-'));
+                const rows = [];
+                students.forEach(st => {
+                    const e = db.attendance[`${date}_${st.className}_${st.section}`];
+                    const s = attStatusOf(e, st.id);
+                    if (s === 'absent' || (withLeave && s === 'leave')) {
+                        let streak = 0;
+                        if (s === 'absent') {
+                            const [y, m, d] = date.split('-').map(Number);
+                            for (let back = 0; back <= 20; back++) {
+                                const dt = new Date(y, m - 1, d - back);
+                                const ds = `${dt.getFullYear()}-${attPad(dt.getMonth() + 1)}-${attPad(dt.getDate())}`;
+                                const en = db.attendance[`${ds}_${st.className}_${st.section}`];
+                                if (!en) continue;
+                                if (attStatusOf(en, st.id) === 'absent') streak++; else break;
+                            }
+                        }
+                        rows.push({ st, status: s, note: (e.n && e.n[st.id]) || '', streak });
+                    }
+                });
+                lastAbsentRows = rows;
+                const msg = (r) => encodeURIComponent(`${db.schoolInfo.name}: আপনার সন্তান ${r.st.nameBn} (${r.st.className}, রোল ${r.st.roll}) আজ ${date} তারিখে স্কুলে ${r.status === 'leave' ? 'ছুটিতে' : 'অনুপস্থিত'} ছিল। অনুগ্রহ করে যোগাযোগ করুন।`);
+                out.innerHTML = `
+                    <div class="text-xs font-bold text-slate-700 mb-2">${attDateTitle(date)} — অনুপস্থিত${withLeave ? ' ও ছুটি' : ''}: ${toBn(rows.length)} জন</div>
+                    ${missing.length ? `<div class="mb-3 text-xs font-semibold p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">এই তারিখে হাজিরা নেওয়া হয়নি: ${missing.map(escA).join(', ')}</div>` : ''}
+                    ${rows.length ? `<div class="space-y-2">${rows.map(r => {
+                        const ph = attDigits(r.st.phone);
+                        return `<div class="rounded-2xl border border-slate-200 bg-white p-3 flex flex-wrap items-center justify-between gap-2">
+                            <div class="min-w-0"><div class="font-bold text-slate-900">${escA(r.st.nameBn)} <span class="text-xs font-semibold text-slate-500">(${escA(r.st.className)}-${escA(r.st.section)}, রোল ${toBn(r.st.roll)})</span></div>
+                                <div class="text-xs text-slate-600">অভিভাবক: ${escA(r.st.father || '-')} • মোবাইল: ${escA(r.st.phone || '-')}</div>
+                                <div class="text-[11px] mt-0.5">${r.status === 'leave' ? '<span class="text-amber-700 font-bold">ছুটি</span>' : '<span class="text-rose-600 font-bold">অনুপস্থিত</span>'}${r.streak > 1 ? ` • <span class="text-rose-700 font-bold">টানা ${toBn(r.streak)} দিন অনুপস্থিত</span>` : ''}${r.note ? ' • ' + escA(r.note) : ''}</div></div>
+                            ${ph ? `<div class="flex gap-1.5 text-xs font-bold">
+                                <a href="tel:${ph}" class="px-3 py-2 rounded-xl bg-emerald-700 text-white"><i class="fas fa-phone"></i> কল</a>
+                                <a href="sms:${ph}?body=${msg(r)}" class="px-3 py-2 rounded-xl bg-sky-600 text-white"><i class="fas fa-sms"></i> SMS</a>
+                                ${ph.startsWith('01') ? `<a href="https://wa.me/88${ph}?text=${msg(r)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-green-600 text-white"><i class="fab fa-whatsapp"></i></a>` : ''}
+                            </div>` : '<span class="text-xs text-slate-400">মোবাইল নম্বর নেই</span>'}
+                        </div>`;
+                    }).join('')}</div>` : '<div class="py-8 text-center text-emerald-700 font-semibold">কেউ অনুপস্থিত নেই!</div>'}`;
+            }
+            function printAbsentList() {
+                if (!lastAbsentRows.length) { showToast('প্রিন্ট করার মতো কোনো অনুপস্থিত শিক্ষার্থী নেই।', 'info'); return; }
+                const date = elx('att-a-date').value || todayLocal();
+                const info = db.schoolInfo;
+                openPrintModal(`অনুপস্থিত তালিকা - ${date}`, `
+                    <div class="p-5">
+                        <div class="text-center border-b-2 border-emerald-900 pb-2 mb-3">
+                            <h1 class="text-lg font-bold text-emerald-950">${escA(info.name)}</h1>
+                            <div class="inline-block bg-emerald-900 text-white text-xs font-bold px-4 py-1 rounded-full mt-1">অনুপস্থিত শিক্ষার্থীর তালিকা</div>
+                            <p class="text-xs font-semibold text-slate-800 mt-1">${attDateTitle(date)}</p>
+                        </div>
+                        <table class="w-full border-collapse border border-slate-500 text-xs">
+                            <thead><tr class="bg-slate-200"><th class="border border-slate-500 py-1 px-2">ক্রম</th><th class="border border-slate-500 py-1 px-2">শ্রেণি</th><th class="border border-slate-500 py-1 px-2">রোল</th><th class="border border-slate-500 py-1 px-2 text-left">নাম</th><th class="border border-slate-500 py-1 px-2 text-left">অভিভাবক</th><th class="border border-slate-500 py-1 px-2">মোবাইল</th><th class="border border-slate-500 py-1 px-2">টানা অনুপস্থিত</th><th class="border border-slate-500 py-1 px-2">যোগাযোগের ফলাফল</th></tr></thead>
+                            <tbody>${lastAbsentRows.map((r, i) => `<tr><td class="border border-slate-500 py-1.5 px-2 text-center">${toBn(i + 1)}</td><td class="border border-slate-500 py-1.5 px-2 text-center">${escA(r.st.className)}-${escA(r.st.section)}</td><td class="border border-slate-500 py-1.5 px-2 text-center">${toBn(r.st.roll)}</td><td class="border border-slate-500 py-1.5 px-2 font-semibold">${escA(r.st.nameBn)}</td><td class="border border-slate-500 py-1.5 px-2">${escA(r.st.father || '')}</td><td class="border border-slate-500 py-1.5 px-2">${toBn(r.st.phone || '')}</td><td class="border border-slate-500 py-1.5 px-2 text-center">${r.streak ? toBn(r.streak) + ' দিন' : '-'}</td><td class="border border-slate-500 py-1.5 px-2" style="min-width:5rem"></td></tr>`).join('')}</tbody>
+                        </table>
+                    </div>`);
+            }
+
+            /* ================= শিক্ষক-স্টাফ হাজিরা ================= */
+            let staffDraft = {}, staffMeta = null, staffDirty = false, staffTimer = null, staffToken = 0;
+            async function loadStaffSheet() {
+                flushStaffDraft();
+                const di = elx('staff-att-date');
+                if (!di.value) di.value = todayLocal();
+                const date = di.value;
+                if (!elx('staff-m-month').value) elx('staff-m-month').value = date.slice(0, 7);
+                const token = ++staffToken;
+                attSetState('staff-save-state', 'লোড হচ্ছে...', false);
+                await ensureAttMonths([date.slice(0, 7)], true);
+                if (token !== staffToken) return;
+                staffDraft = attDraftFromEntry(db.staffAttendance[date], db.teachers);
+                staffMeta = { date };
+                staffDirty = false;
+                attSetState('staff-save-state', db.staffAttendance[date] ? 'সংরক্ষিত ✓' : 'এখনো সংরক্ষণ হয়নি', !!db.staffAttendance[date]);
+                renderStaffRows();
+                renderStaffMonthly();
+            }
+            function renderStaffRows() {
+                const list = elx('staff-att-list');
+                list.innerHTML = db.teachers.length ? db.teachers.map(t =>
+                    `<div id="staff-card-${escA(t.id)}" class="${ATT_CARD_CLASS}">${attCardHTML(t.id, t.name, escA(t.designation || ''), staffDraft[t.id], 'setStaff')}</div>`).join('')
+                    : '<div class="py-8 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">কোনো শিক্ষক বা স্টাফ যুক্ত করা নেই।</div>';
+                attCounters(staffDraft, ['staff-count-present', 'staff-count-absent', 'staff-count-leave']);
+            }
+            function commitStaff(withMessage) {
+                if (!staffMeta) return;
+                clearTimeout(staffTimer);
+                db.staffAttendance[staffMeta.date] = attEntryFromDraft(staffDraft, db.staffAttendance[staffMeta.date]);
+                staffDirty = false;
+                saveDatabase();
+                attSetState('staff-save-state', 'সংরক্ষিত ✓', true);
+                if (withMessage) showToast(`শিক্ষক-স্টাফের (${toBn(staffMeta.date)}) হাজিরা সংরক্ষণ করা হয়েছে!`);
+                renderStaffMonthly();
+            }
+            function flushStaffDraft() { if (staffDirty && staffMeta) commitStaff(false); }
+            function scheduleStaffSave() {
+                staffDirty = true;
+                attSetState('staff-save-state', 'সংরক্ষণ হচ্ছে...', false);
+                clearTimeout(staffTimer);
+                staffTimer = setTimeout(() => { if (staffDirty) commitStaff(false); }, 1200);
+            }
+            function setStaffAttendance(id, status) {
+                if (!staffDraft[id]) return;
+                staffDraft[id].status = status;
+                if (status === 'present') staffDraft[id].note = '';
+                const t = db.teachers.find(x => x.id === id), el = elx('staff-card-' + id);
+                if (t && el) el.innerHTML = attCardHTML(id, t.name, escA(t.designation || ''), staffDraft[id], 'setStaff');
+                attCounters(staffDraft, ['staff-count-present', 'staff-count-absent', 'staff-count-leave']);
+                scheduleStaffSave();
+            }
+            function updateStaffNote(id, val) { if (staffDraft[id]) { staffDraft[id].note = val; scheduleStaffSave(); } }
+            function markAllStaffAttendance(status) {
+                Object.keys(staffDraft).forEach(id => { staffDraft[id].status = status; if (status === 'present') staffDraft[id].note = ''; });
+                renderStaffRows();
+                commitStaff(false);
+                showToast(`সকলকে ${ATT_LABEL[status]} চিহ্নিত ও সংরক্ষণ করা হয়েছে।`);
+            }
+            function saveStaffAttendance() { commitStaff(true); }
+            function staffMonthlyHTML(ym, forPrint) {
+                if (!db.teachers.length) return '';
+                const nDays = attDaysInMonth(ym);
+                const days = Array.from({ length: nDays }, (_, i) => { const date = `${ym}-${attPad(i + 1)}`; return { d: i + 1, e: db.staffAttendance[date] || null }; });
+                const bd = forPrint ? 'border border-slate-500' : 'border border-slate-200';
+                const cell = (s) => s === 'present' ? '<span class="text-emerald-700 font-bold">উ</span>' : s === 'absent' ? '<span class="text-rose-600 font-bold">অ</span>' : s === 'leave' ? '<span class="text-amber-600 font-bold">ছু</span>' : '';
+                const rows = db.teachers.map(t => {
+                    let p = 0, a = 0, l = 0;
+                    const marks = days.map(dy => { const s = attStatusOf(dy.e, t.id); if (s === 'present') p++; else if (s === 'absent') a++; else if (s === 'leave') l++; return s; });
+                    const total = p + a + l;
+                    return `<tr><td class="${bd} py-1 px-2 whitespace-nowrap font-semibold">${escA(t.name)}</td>${marks.map(m => `<td class="${bd} py-1 px-0.5 text-center">${cell(m)}</td>`).join('')}
+                        <td class="${bd} py-1 px-1 text-center font-bold text-emerald-700">${toBn(p)}</td><td class="${bd} py-1 px-1 text-center font-bold text-rose-600">${toBn(a)}</td><td class="${bd} py-1 px-1 text-center font-bold text-amber-600">${toBn(l)}</td>
+                        <td class="${bd} py-1 px-1.5 text-center font-bold">${total ? toBn(Math.round((p / total) * 1000) / 10) + '%' : '-'}</td></tr>`;
+                }).join('');
+                return `<div class="overflow-x-auto"><table class="border-collapse ${forPrint ? 'text-[8px]' : 'text-[11px]'} w-full"><thead><tr class="${forPrint ? 'bg-slate-200' : 'bg-slate-800 text-white'}">
+                    <th class="${bd} py-1 px-2 text-left">নাম</th>${days.map(d => `<th class="${bd} py-1 px-0.5 text-center ${d.e ? '' : 'opacity-50'}" style="min-width:1.2rem">${toBn(d.d)}</th>`).join('')}
+                    <th class="${bd} py-1 px-1">উ</th><th class="${bd} py-1 px-1">অ</th><th class="${bd} py-1 px-1">ছু</th><th class="${bd} py-1 px-1.5">হার</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+            }
+            async function renderStaffMonthly() {
+                const ym = elx('staff-m-month').value;
+                if (!ym) return;
+                await ensureAttMonths([ym], false);
+                elx('staff-m-out').innerHTML = staffMonthlyHTML(ym, false);
+            }
+            function printStaffMonthly() {
+                const ym = elx('staff-m-month').value; if (!ym) return;
+                const info = db.schoolInfo;
+                openPrintModal('শিক্ষক-স্টাফ মাসিক হাজিরা', `<div class="p-4"><div class="text-center border-b-2 border-emerald-900 pb-2 mb-3"><h1 class="text-lg font-bold text-emerald-950">${escA(info.name)}</h1>
+                    <div class="inline-block bg-emerald-900 text-white text-xs font-bold px-4 py-1 rounded-full mt-1">শিক্ষক-স্টাফ মাসিক হাজিরা</div><p class="text-xs font-semibold text-slate-800 mt-1">${attMonthTitle(ym)}</p></div>${staffMonthlyHTML(ym, true)}</div>`);
+            }
+
+            /* ================= QR কার্ড ও স্ক্যান ================= */
+            function qrCard(text, title, sub) {
+                return `<div style="width:42mm;break-inside:avoid" class="border border-slate-400 rounded-md p-1.5 text-center m-1 inline-block align-top">
+                    ${QRGen.svg(text, '30mm')}<div class="text-[9px] font-bold text-slate-900 leading-tight mt-1 truncate">${escA(title)}</div><div class="text-[8px] text-slate-600 leading-tight truncate">${escA(sub)}</div></div>`;
+            }
+            function printStudentQRSheet() {
+                const cls = elx('att-class').value, sec = elx('att-section').value;
+                const list = attSheetStudents(cls, sec);
+                if (!list.length) { showToast('এই শ্রেণি ও শাখায় কোনো শিক্ষার্থী নেই।', 'info'); return; }
+                openPrintModal(`QR কার্ড - ${cls} (${sec})`, `<div class="p-3 text-center"><p class="text-xs font-bold mb-2">${escA(db.schoolInfo.name)} — ${escA(cls)} শ্রেণি (${escA(sec)}) QR কার্ড</p>${list.map(s => qrCard('S:' + s.id, s.nameBn, `${s.className}-${s.section} • রোল ${toBn(s.roll)}`)).join('')}</div>`);
+            }
+            function printStaffQRCards() {
+                if (!db.teachers.length) return;
+                openPrintModal('শিক্ষক-স্টাফ QR কার্ড', `<div class="p-3 text-center"><p class="text-xs font-bold mb-2">${escA(db.schoolInfo.name)} — শিক্ষক ও স্টাফ QR কার্ড</p>${db.teachers.map(t => qrCard('T:' + t.id, t.name, t.designation || '')).join('')}</div>`);
+            }
+
+            let scanStream = null, scanTimer = null, scanDetector = null, scanJsQR = false, scanMode = 'student', scanLast = { code: '', t: 0 }, scanCount = 0, scanBusy = false;
+            function scanTone() {
+                try {
+                    const ac = new (window.AudioContext || window.webkitAudioContext)();
+                    const o = ac.createOscillator(), g = ac.createGain();
+                    o.connect(g); g.connect(ac.destination); o.frequency.value = 880; g.gain.value = 0.08;
+                    o.start(); setTimeout(() => { o.stop(); ac.close(); }, 120);
+                } catch (e) {}
+                try { if (navigator.vibrate) navigator.vibrate(80); } catch (e) {}
+            }
+            function scanFeedback(html, ok) {
+                const box = elx('scan-result');
+                box.className = 'rounded-xl p-3 text-sm font-bold text-center ' + (ok ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-800');
+                box.innerHTML = html;
+            }
+            function applyScanCode(raw) {
+                flushAttendanceDraft(); flushStaffDraft();
+                const today = todayLocal();
+                const text = String(raw || '').trim();
+                if (!text) return false;
+                if (scanMode === 'staff') {
+                    const id = text.startsWith('T:') ? text.slice(2) : text;
+                    const t = db.teachers.find(x => x.id === id);
+                    if (!t) { scanFeedback('এই QR কোডটি কোনো শিক্ষক-স্টাফের নয়: ' + escA(text.slice(0, 30)), false); return false; }
+                    let e = db.staffAttendance[today];
+                    if (!e) { e = { p: [], a: db.teachers.map(x => x.id), l: [], n: {}, u: 0 }; db.staffAttendance[today] = e; }
+                    const was = attStatusOf(e, t.id);
+                    if (was === 'present') { scanFeedback(`${escA(t.name)} — আগেই উপস্থিত দেওয়া আছে`, true); return true; }
+                    e.a = e.a.filter(x => x !== t.id); e.l = e.l.filter(x => x !== t.id); e.p.push(t.id); delete e.n[t.id]; e.u = Date.now();
+                    saveDatabase(); scanCount++;
+                    scanFeedback(`✔ ${escA(t.name)} — উপস্থিত`, true); scanTone();
+                    if (!elx('att-view-staff').classList.contains('hidden') && staffMeta && staffMeta.date === today) loadStaffSheet();
+                    return true;
+                }
+                let st = null;
+                if (text.startsWith('S:')) st = db.students.find(x => x.id === text.slice(2));
+                if (!st) st = db.students.find(x => String(x.code).toLowerCase() === text.toLowerCase());
+                if (!st) { scanFeedback('এই কোডটি কোনো শিক্ষার্থীর নয়: ' + escA(text.slice(0, 30)), false); return false; }
+                const key = `${today}_${st.className}_${st.section}`;
+                let e = db.attendance[key];
+                if (!e) { e = { p: [], a: attSheetStudents(st.className, st.section).map(x => x.id), l: [], n: {}, u: 0 }; db.attendance[key] = e; }
+                const was = attStatusOf(e, st.id);
+                if (was === 'present') { scanFeedback(`${escA(st.nameBn)} (${escA(st.className)}-${escA(st.section)}) — আগেই উপস্থিত দেওয়া আছে`, true); return true; }
+                e.a = e.a.filter(x => x !== st.id); e.l = e.l.filter(x => x !== st.id);
+                if (!e.p.includes(st.id)) e.p.push(st.id);
+                delete e.n[st.id]; e.u = Date.now();
+                saveDatabase(); scanCount++;
+                scanFeedback(`✔ ${escA(st.nameBn)} (${escA(st.className)}-${escA(st.section)}, রোল ${toBn(st.roll)}) — উপস্থিত`, true); scanTone();
+                if (!elx('att-view-daily').classList.contains('hidden') && attMeta && attMeta.key === key) loadAttendanceSheet();
+                return true;
+            }
+            async function handleScanned(raw) {
+                const now = Date.now();
+                if (raw === scanLast.code && now - scanLast.t < 3000) return;
+                scanLast = { code: raw, t: now };
+                applyScanCode(raw);
+                elx('scan-count').textContent = toBn(scanCount);
+            }
+            function loadScript(src) {
+                return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+            }
+            async function setupScanDetector() {
+                if ('BarcodeDetector' in window) {
+                    try { scanDetector = new BarcodeDetector({ formats: ['qr_code', 'code_128', 'code_39'] }); return true; } catch (e) {}
+                }
+                if (!window.jsQR) {
+                    try { await loadScript('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'); }
+                    catch (e) { try { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js'); } catch (e2) { return false; } }
+                }
+                scanJsQR = !!window.jsQR;
+                return scanJsQR;
+            }
+            async function scanLoop() {
+                const video = elx('scan-video');
+                if (!scanStream || scanBusy) return;
+                scanBusy = true;
+                try {
+                    if (video.readyState >= 2) {
+                        if (scanDetector) {
+                            const found = await scanDetector.detect(video);
+                            if (found && found.length) await handleScanned(found[0].rawValue);
+                        } else if (scanJsQR) {
+                            const w = 480, h = Math.max(1, Math.round(video.videoHeight * (w / (video.videoWidth || w))));
+                            const cv = elx('scan-canvas'); cv.width = w; cv.height = h;
+                            const ctx = cv.getContext('2d', { willReadFrequently: true });
+                            ctx.drawImage(video, 0, 0, w, h);
+                            const img = ctx.getImageData(0, 0, w, h);
+                            const code = window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+                            if (code && code.data) await handleScanned(code.data);
+                        }
+                    }
+                } catch (e) {}
+                scanBusy = false;
+            }
+            async function openAttendanceScanner(mode) {
+                scanMode = mode === 'staff' ? 'staff' : 'student';
+                scanCount = 0; scanLast = { code: '', t: 0 };
+                elx('scan-count').textContent = toBn(0);
+                elx('scan-title').textContent = scanMode === 'staff' ? 'শিক্ষক-স্টাফ হাজিরা স্ক্যান' : 'শিক্ষার্থী হাজিরা স্ক্যান';
+                elx('scan-date').textContent = attDateTitle(todayLocal());
+                scanFeedback('ক্যামেরা চালু হচ্ছে...', true);
+                const md = elx('att-scan-modal'); md.classList.remove('hidden'); md.classList.add('flex');
+                await ensureAttMonths([todayLocal().slice(0, 7)], true);
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    scanFeedback('এই ব্রাউজারে ক্যামেরা পাওয়া যায়নি। নিচের ঘরে কোড লিখুন বা স্ক্যানার ব্যবহার করুন।', false);
+                    return;
+                }
+                try {
+                    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+                    const video = elx('scan-video');
+                    video.srcObject = scanStream; video.setAttribute('playsinline', 'true');
+                    await video.play();
+                    const ok = await setupScanDetector();
+                    if (!ok) { scanFeedback('স্ক্যান লাইব্রেরি লোড হয়নি (ইন্টারনেট দেখুন)। নিচের ঘরে কোড লিখুন।', false); return; }
+                    scanFeedback('QR কোডটি ক্যামেরার সামনে ধরুন', true);
+                    scanTimer = setInterval(scanLoop, 250);
+                } catch (e) {
+                    scanFeedback('ক্যামেরার অনুমতি পাওয়া যায়নি। ব্রাউজারের সেটিংস থেকে ক্যামেরা চালু করুন, অথবা নিচের ঘরে কোড লিখুন।', false);
                 }
             }
-
-            function updateAttendanceCounters() {
-                let p = 0, a = 0, l = 0;
-                Object.values(currentAttendanceDraft).forEach(r => {
-                    if (r.status === 'present') p++;
-                    else if (r.status === 'absent') a++;
-                    else if (r.status === 'leave') l++;
-                });
-                document.getElementById('att-count-present').textContent = toBn(p);
-                document.getElementById('att-count-absent').textContent = toBn(a);
-                document.getElementById('att-count-leave').textContent = toBn(l);
+            function closeAttendanceScanner() {
+                clearInterval(scanTimer); scanTimer = null;
+                if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+                const v = elx('scan-video'); if (v) v.srcObject = null;
+                const md = elx('att-scan-modal'); md.classList.add('hidden'); md.classList.remove('flex');
+                if (scanCount > 0) showToast(`${toBn(scanCount)} জনের হাজিরা স্ক্যান করে নেওয়া হয়েছে।`);
             }
+            function submitManualScan(e) {
+                if (e && typeof e.preventDefault === 'function') e.preventDefault();
+                const inp = elx('scan-manual');
+                const v = inp.value.trim(); inp.value = '';
+                if (v) { scanLast = { code: '', t: 0 }; handleScanned(v); }
+                inp.focus();
+            }
+            document.addEventListener('visibilitychange', () => { if (document.hidden) { flushAttendanceDraft(); flushStaffDraft(); } });
+            window.addEventListener('pagehide', () => { flushAttendanceDraft(); flushStaffDraft(); });
 
-            function saveAttendanceSheet() {
-                const date = document.getElementById('att-date').value;
-                const cls = document.getElementById('att-class').value;
-                const sec = document.getElementById('att-section').value;
-                const key = `${date}_${cls}_${sec}`;
-                db.attendance[key] = JSON.parse(JSON.stringify(currentAttendanceDraft));
-                saveDatabase();
-                renderDashboard();
-                showToast(`${cls} শ্রেণির (${toBn(date)}) হাজিরা সংরক্ষণ করা হয়েছে!`);
+            function dashboardAttendanceStats() {
+                const keys = Object.keys(db.attendance || {});
+                if (!keys.length) return null;
+                let latest = '';
+                keys.forEach(k => { const dt = k.slice(0, 10); if (dt > latest) latest = dt; });
+                let p = 0, t = 0;
+                keys.forEach(k => {
+                    if (k.slice(0, 10) !== latest) return;
+                    const e = db.attendance[k];
+                    p += e.p.length; t += e.p.length + e.a.length + e.l.length;
+                });
+                return t ? { pct: Math.round((p / t) * 100), date: latest } : null;
+            }
+            function refreshAttendanceTab() {
+                const t = ['daily', 'monthly', 'student', 'absent', 'staff'].find(x => !elx('att-view-' + x).classList.contains('hidden')) || 'daily';
+                switchAttTab(t);
             }
 
             const FEE_CATEGORIES = [
@@ -6847,7 +7661,7 @@
                         if (mod === 'dashboard') renderDashboard();
                         if (mod === 'students') renderStudentsTable();
                         if (mod === 'teachers') renderTeachersGrid();
-                        if (mod === 'attendance') loadAttendanceSheet();
+                        if (mod === 'attendance') refreshAttendanceTab(); else { flushAttendanceDraft(); flushStaffDraft(); }
                         if (mod === 'fees') renderFeesModule();
                         if (mod === 'results') renderTabulation();
                         if (mod === 'routine') { renderRoutineTable(); renderNoticesFullList(); }
@@ -6915,6 +7729,27 @@
             window.removeExamSubject = removeExamSubject;
             window.exportResultCSV = exportResultCSV;
             window.printMarksheet = printMarksheet;
+            window.switchAttTab = switchAttTab;
+            window.refreshAttendanceTab = refreshAttendanceTab;
+            window.renderMonthlyReport = renderMonthlyReport;
+            window.printMonthlyReport = printMonthlyReport;
+            window.fillHistoryStudents = fillHistoryStudents;
+            window.renderStudentHistory = renderStudentHistory;
+            window.printStudentHistory = printStudentHistory;
+            window.renderAbsentList = renderAbsentList;
+            window.printAbsentList = printAbsentList;
+            window.loadStaffSheet = loadStaffSheet;
+            window.setStaffAttendance = setStaffAttendance;
+            window.updateStaffNote = updateStaffNote;
+            window.markAllStaffAttendance = markAllStaffAttendance;
+            window.saveStaffAttendance = saveStaffAttendance;
+            window.renderStaffMonthly = renderStaffMonthly;
+            window.printStaffMonthly = printStaffMonthly;
+            window.printStudentQRSheet = printStudentQRSheet;
+            window.printStaffQRCards = printStaffQRCards;
+            window.openAttendanceScanner = openAttendanceScanner;
+            window.closeAttendanceScanner = closeAttendanceScanner;
+            window.submitManualScan = submitManualScan;
             window.addFeeTypeQuick = addFeeTypeQuick;
             window.openFeeTypeModal = openFeeTypeModal;
             window.closeFeeTypeModal = closeFeeTypeModal;
@@ -7019,7 +7854,7 @@
 
             function initApp() {
                 const attDate = document.getElementById('att-date');
-                if (attDate) attDate.value = '2026-11-26';
+                if (attDate) attDate.value = todayLocal();
                 const resExamType = document.getElementById('res-exam-type');
                 const resExamYear = document.getElementById('res-exam-year');
                 const resExam = document.getElementById('res-exam-name');
@@ -7085,7 +7920,7 @@
     <!-- ==================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, doc, setDoc, getDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDoc, deleteDoc, onSnapshot, collection, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // For Firebase JS SDK v7.20.0 and later, measurementId is optional
         const firebaseConfig = {
@@ -7104,6 +7939,7 @@
         const fsDocRef = doc(firestore, "schools", "ksidm_2026");
         const IMG_COL = "school_images";
         const ARC_COL = "school_archive";
+        const ATT_COL = "school_attendance";
 
         let isApplyingRemoteState = false;
         let lastSerializedPush = "";
@@ -7234,8 +8070,36 @@
                     return { id: e.id, name: e.name, type: e.type || "", year: e.year || "", savedAt: e.savedAt || "", count: e.rows.length, remote: true };
                 });
             }
+                        // attendance -> one doc per month (merged key by key, newest edit wins)
+            const attJobs = [];
+            const byMonth = {};
+            const cand = (prefix, key, e) => !attSyncedU.has(prefix + key) || (e.u || 0) > attSyncedU.get(prefix + key);
+            Object.entries(obj.attendance || {}).forEach(([k, e]) => {
+                if (e && Array.isArray(e.p) && cand("s|", k, e)) ((byMonth[k.slice(0, 7)] = byMonth[k.slice(0, 7)] || { s: [], t: [] }).s).push([k, e]);
+            });
+            Object.entries(obj.staffAttendance || {}).forEach(([k, e]) => {
+                if (e && Array.isArray(e.p) && cand("t|", k, e)) ((byMonth[k.slice(0, 7)] = byMonth[k.slice(0, 7)] || { s: [], t: [] }).t).push([k, e]);
+            });
+            Object.entries(byMonth).forEach(([m, grp]) => {
+                attJobs.push(async () => {
+                    const ref = doc(firestore, ATT_COL, m);
+                    await runTransaction(firestore, async (tx) => {
+                        const snap = await tx.get(ref);
+                        const cur = snap.exists() ? snap.data() : {};
+                        const e = Object.assign({}, cur.e || {}), t = Object.assign({}, cur.t || {});
+                        let changed = !snap.exists();
+                        grp.s.forEach(([k, v]) => { const r = e[k]; if (!r || (r.u || 0) < (v.u || 0)) { e[k] = v; changed = true; } });
+                        grp.t.forEach(([k, v]) => { const r = t[k]; if (!r || (r.u || 0) < (v.u || 0)) { t[k] = v; changed = true; } });
+                        if (changed) tx.set(ref, { m, e, t });
+                    });
+                    grp.s.forEach(([k, v]) => attSyncedU.set("s|" + k, v.u || 0));
+                    grp.t.forEach(([k, v]) => attSyncedU.set("t|" + k, v.u || 0));
+                });
+            });
+            obj.attendance = {};
+            obj.staffAttendance = {};
             let failed = null;
-            await runPool(uploads.concat(arcJobs).map(fn => async () => { try { await fn(); } catch (err) { failed = failed || err; } }), 6);
+            await runPool(uploads.concat(arcJobs).concat(attJobs).map(fn => async () => { try { await fn(); } catch (err) { failed = failed || err; } }), 6);
             if (failed) throw failed;
             return obj;
         }
@@ -7264,6 +8128,58 @@
             return obj;
         }
 
+
+        /* ---------------------------------------------------------- */
+        /* Attendance: one document per month (school_attendance/YYYY-MM). */
+        /* Every sheet carries "u" (last edit time) so devices merge safely. */
+        /* ---------------------------------------------------------- */
+        const attSyncedU = new Map();   // "s|<key>" / "t|<date>" -> newest edit time known to be in the cloud
+        const attLoaded = new Map();    // month -> time it was last fetched
+        const liveDb = () => (typeof window.__getCurrentDb === "function" ? window.__getCurrentDb() : null);
+
+        function mergeAttendanceMonthDoc(d, remote) {
+            if (!d) return;
+            d.attendance = d.attendance || {};
+            d.staffAttendance = d.staffAttendance || {};
+            Object.entries(remote.e || {}).forEach(([k, e]) => {
+                const cur = d.attendance[k];
+                if (!cur || !Array.isArray(cur.p) || (cur.u || 0) < (e.u || 0)) d.attendance[k] = e;
+                attSyncedU.set("s|" + k, Math.max(attSyncedU.get("s|" + k) || 0, e.u || 0));
+            });
+            Object.entries(remote.t || {}).forEach(([k, e]) => {
+                const cur = d.staffAttendance[k];
+                if (!cur || (cur.u || 0) < (e.u || 0)) d.staffAttendance[k] = e;
+                attSyncedU.set("t|" + k, Math.max(attSyncedU.get("t|" + k) || 0, e.u || 0));
+            });
+        }
+        window.__attendanceStore = {
+            async ensureMonths(months, refresh) {
+                for (const m of months) {
+                    const last = attLoaded.get(m);
+                    if (last && (!refresh || Date.now() - last < 60000)) continue;
+                    const snap = await getDoc(doc(firestore, ATT_COL, m));
+                    mergeAttendanceMonthDoc(liveDb(), snap.exists() ? snap.data() : {});
+                    attLoaded.set(m, Date.now());
+                }
+            },
+            async loadAll() {
+                const snap = await getDocs(collection(firestore, ATT_COL));
+                snap.forEach((docSnap) => { mergeAttendanceMonthDoc(liveDb(), docSnap.data()); attLoaded.set(docSnap.id, Date.now()); });
+            }
+        };
+        function pruneOldAttendance() {
+            const d = liveDb();
+            if (!d) return;
+            const cut = new Date(Date.now() - 70 * 86400000);
+            const cutDate = `${cut.getFullYear()}-${String(cut.getMonth() + 1).padStart(2, "0")}-${String(cut.getDate()).padStart(2, "0")}`;
+            const drop = (store, prefix) => Object.keys(store || {}).forEach((k) => {
+                const e = store[k];
+                if (k.slice(0, 10) < cutDate && e && (attSyncedU.get(prefix + k) || -1) >= (e.u || 0)) delete store[k];
+            });
+            drop(d.attendance, "s|"); drop(d.staffAttendance, "t|");
+            attLoaded.forEach((_, m) => { if (m + "-31" < cutDate) attLoaded.delete(m); });
+        }
+
         let pendingRaw = null, pushing = false;
         async function doPush(raw) {
             let obj;
@@ -7275,7 +8191,7 @@
             const data = JSON.stringify(obj);
             if (data === lastSerializedPush) return;
             lastSerializedPush = data;
-            try { await setDoc(fsDocRef, { data, updatedAt: Date.now() }, { merge: true }); }
+            try { await setDoc(fsDocRef, { data, updatedAt: Date.now() }, { merge: true }); pruneOldAttendance(); }
             catch (err) {
                 lastSerializedPush = "";
                 window.dispatchEvent(new CustomEvent("cloud-push-failed", { detail: (err && err.code) || "unknown" }));
@@ -7337,6 +8253,12 @@
                         let parsed;
                         try { parsed = JSON.parse(rawStr); } catch (e) { return; }
                         if (!(parsed && parsed.schoolInfo && Array.isArray(parsed.students))) return;
+                        // attendance lives in monthly documents; keep whatever this device has loaded
+                        const live = liveDb();
+                        if (live) {
+                            parsed.attendance = Object.assign({}, parsed.attendance || {}, live.attendance || {});
+                            parsed.staffAttendance = Object.assign({}, parsed.staffAttendance || {}, live.staffAttendance || {});
+                        }
                         const myVersion = ++pullVersion;
                         await internalize(parsed, window.__isAdminLoggedIn === true);
                         if (myVersion !== pullVersion) return;
@@ -7705,6 +8627,38 @@
     </script>
 
     <script>
+    /* Photo link boxes: show a short label instead of the huge base64 text.
+       The real image data is still what the app reads from the field. */
+    (function() {
+        const nat = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+        function maskImageField(id) {
+            const el = document.getElementById(id);
+            if (!el || el.__imgMask) return;
+            el.__imgMask = true; el.__full = ''; el.__label = '';
+            Object.defineProperty(el, 'value', {
+                configurable: true,
+                get() {
+                    const cur = nat.get.call(el);
+                    return (el.__full && cur === el.__label) ? el.__full : cur;
+                },
+                set(v) {
+                    v = String(v == null ? '' : v);
+                    if (v.indexOf('data:image/') === 0) {
+                        el.__full = v;
+                        el.__label = '✔ ছবি সংযুক্ত (' + Math.max(1, Math.round(v.length / 1024)) + ' KB) — বদলাতে নতুন ছবি দিন বা এই লেখা মুছুন';
+                        nat.set.call(el, el.__label);
+                    } else {
+                        el.__full = ''; el.__label = '';
+                        nat.set.call(el, v);
+                    }
+                }
+            });
+        }
+        ['st-photo', 'tc-photo', 'set-president-photo', 'adm-pres-photo', 'adm-gal-url', 'gal-url-input', 'pub-adm-photo'].forEach(maskImageField);
+    })();
+    </script>
+
+    <script>
     /* Auth tab helpers (plain script so the legacy tab keeps working even if Firebase fails to load) */
     window.fbUI = window.fbUI || {};
     (function() {
@@ -7865,7 +8819,7 @@
     const EDIT = {
         students: ['saveStudent', 'deleteStudent'],
         teachers: ['saveTeacher', 'deleteTeacher'],
-        attendance: ['setStudentAttendance', 'markAllAttendance', 'updateAttendanceNote', 'saveAttendanceSheet'],
+        attendance: ['setStudentAttendance', 'markAllAttendance', 'updateAttendanceNote', 'saveAttendanceSheet', 'setStaffAttendance', 'markAllStaffAttendance', 'saveStaffAttendance', 'updateStaffNote', 'openAttendanceScanner'],
         results: ['archiveCurrentResults', 'saveStudentMarks', 'addExamSubject', 'removeExamSubject', 'setMarksEntryMode', 'updateExamName', 'syncExamTitleFromControls'],
         routine: ['updateRoutineCell', 'publishNotice', 'deleteNotice'],
         fees: ['addFeeTypeQuick', 'saveFeeType', 'deleteFeeType'],
