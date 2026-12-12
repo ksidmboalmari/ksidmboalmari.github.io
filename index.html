@@ -377,8 +377,12 @@
                     <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">অভিজ্ঞ ও নিবেদিতপ্রাণ শিক্ষকমণ্ডলী</h2>
                     <p class="text-xs sm:text-sm text-slate-600">শিক্ষার্থীদের মানসম্মত পাঠদানে সর্বদা নিয়োজিত আমাদের সম্মানিত শিক্ষকবৃন্দ</p>
                 </div>
+                <div id="web-teachers-filter" class="flex flex-wrap justify-center gap-2"></div>
                 <div id="web-teachers-showcase" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     <!-- Populated from db.teachers -->
+                </div>
+                <div class="text-center">
+                    <button type="button" id="web-teachers-more" onclick="showMorePublicTeachers()" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-7 py-2.5 rounded-xl text-sm shadow transition"></button>
                 </div>
             </div>
         </section>
@@ -908,8 +912,16 @@
                         </button>
                     </div>
 
-                    <div id="teachers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <input type="search" id="teacher-search" oninput="resetTeacherList()" placeholder="নাম, বিষয় বা মোবাইল দিয়ে খুঁজুন..." class="sm:col-span-2 px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                        <select id="teacher-des-filter" onchange="resetTeacherList()" class="px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"><option value="all">সকল পদবি</option></select>
+                    </div>
+                    <p id="teacher-count-info" class="text-xs font-semibold text-slate-500 px-1"></p>
+                    <div id="teachers-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <!-- Dynamic Teacher Cards -->
+                    </div>
+                    <div class="text-center">
+                        <button type="button" id="teachers-more" onclick="showMoreTeachers()" class="hidden bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold px-6 py-2.5 rounded-xl text-sm shadow-xs transition"></button>
                     </div>
                 </section>
 
@@ -917,6 +929,9 @@
                 <!-- MODULE 4: DAILY ATTENDANCE (দৈনিক হাজিরা) -->
                 <!-- ==================================================== -->
                 <section id="module-attendance" class="app-module hidden space-y-4">
+                    <button type="button" onclick="openAttendanceScanner()" class="w-full bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold py-3.5 px-4 rounded-2xl text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2.5">
+                        <i class="fas fa-qrcode text-lg"></i> QR স্ক্যান করে হাজিরা নিন <span class="text-[11px] sm:text-xs font-semibold text-amber-200/80">(শিক্ষার্থী ও শিক্ষক-স্টাফ একসাথে)</span>
+                    </button>
                     <!-- Attendance tabs -->
                     <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs flex gap-1 overflow-x-auto">
                         <button type="button" id="att-tab-daily" onclick="switchAttTab('daily')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-emerald-700 text-white shadow-xs"><i class="fas fa-clipboard-check mr-1"></i> দৈনিক হাজিরা</button>
@@ -949,7 +964,6 @@
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-2">
-                                <button type="button" onclick="openAttendanceScanner('student')" class="col-span-2 bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold py-3 px-4 rounded-xl text-sm shadow transition"><i class="fas fa-qrcode mr-1.5"></i> QR স্ক্যান করে হাজিরা নিন</button>
                                 <button type="button" onclick="markAllAttendance('present')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold py-2.5 px-3 rounded-xl text-xs sm:text-sm transition"><i class="fas fa-check-double mr-1"></i> সকলকে উপস্থিত</button>
                                 <button type="button" onclick="saveAttendanceSheet()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs sm:text-sm shadow transition"><i class="fas fa-save mr-1"></i> সংরক্ষণ করুন</button>
                             </div>
@@ -1009,7 +1023,6 @@
                                 <input type="date" id="staff-att-date" onchange="loadStaffSheet()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
                             </div>
                             <div class="grid grid-cols-2 gap-2">
-                                <button type="button" onclick="openAttendanceScanner('staff')" class="col-span-2 bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold py-3 px-4 rounded-xl text-sm shadow transition"><i class="fas fa-qrcode mr-1.5"></i> QR স্ক্যান করে হাজিরা নিন</button>
                                 <button type="button" onclick="markAllStaffAttendance('present')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold py-2.5 px-3 rounded-xl text-xs sm:text-sm transition"><i class="fas fa-check-double mr-1"></i> সকলকে উপস্থিত</button>
                                 <button type="button" onclick="saveStaffAttendance()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs sm:text-sm shadow transition"><i class="fas fa-save mr-1"></i> সংরক্ষণ করুন</button>
                             </div>
@@ -1023,6 +1036,7 @@
                             <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-center"><span class="text-[11px] text-rose-800 font-semibold block">অনুপস্থিত</span><span class="text-xl font-bold text-rose-700" id="staff-count-absent">০</span></div>
                             <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-center"><span class="text-[11px] text-amber-800 font-semibold block">ছুটি</span><span class="text-xl font-bold text-amber-700" id="staff-count-leave">০</span></div>
                         </div>
+                        <input type="search" id="staff-att-search" oninput="filterStaffRows()" placeholder="নাম বা পদবি দিয়ে খুঁজুন..." class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold">
                         <div id="staff-att-list" class="space-y-2"></div>
                         <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
                             <div class="flex flex-wrap items-end gap-2.5">
@@ -2550,7 +2564,7 @@
     <div id="att-scan-modal" class="fixed inset-0 bg-slate-900/90 z-50 hidden items-center justify-center p-3 no-print">
         <div class="bg-white rounded-2xl w-full max-w-md max-h-[96vh] overflow-y-auto shadow-2xl">
             <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-10">
-                <div><h3 class="font-bold text-sm flex items-center gap-2"><i class="fas fa-qrcode text-amber-400"></i> <span id="scan-title">হাজিরা স্ক্যান</span></h3><div id="scan-date" class="text-[11px] text-slate-300"></div></div>
+                <div><h3 class="font-bold text-sm flex items-center gap-2"><i class="fas fa-qrcode text-amber-400"></i> <span id="scan-title">হাজিরা স্ক্যান (শিক্ষার্থী ও শিক্ষক-স্টাফ)</span></h3><div id="scan-date" class="text-[11px] text-slate-300"></div></div>
                 <button type="button" onclick="closeAttendanceScanner()" class="text-slate-300 hover:text-white text-lg px-1"><i class="fas fa-times"></i></button>
             </div>
             <div class="p-3 space-y-3">
@@ -2559,9 +2573,14 @@
                     <div class="absolute inset-8 border-2 border-amber-400 rounded-xl pointer-events-none opacity-80"></div>
                 </div>
                 <canvas id="scan-canvas" class="hidden"></canvas>
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" onclick="switchScanCamera()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold"><i class="fas fa-sync-alt mr-1"></i> বদলান: <span id="scan-cam-label">পেছনের ক্যামেরা</span></button>
+                    <span class="text-[11px] font-semibold text-slate-500">স্ক্যান হলেই নিজে থেকে উপস্থিত বসে</span>
+                </div>
+                <div id="scan-preview" class="hidden rounded-xl border border-emerald-300 bg-emerald-50/60 p-3"></div>
                 <div id="scan-result" class="rounded-xl p-3 text-sm font-bold text-center bg-emerald-100 text-emerald-900">ক্যামেরা চালু হচ্ছে...</div>
-                <div class="flex items-center justify-between text-xs font-bold text-slate-700"><span>স্ক্যান হয়েছে: <span id="scan-count" class="text-emerald-700">০</span> জন</span></div>
-                <p class="text-[11px] text-slate-500 leading-relaxed">যে শ্রেণির প্রথম জনকে স্ক্যান করা হবে, সেই শ্রেণির বাকিরা আপাতত অনুপস্থিত ধরা হবে। স্ক্যান শেষে “দৈনিক হাজিরা” থেকে ছুটি বা অনুপস্থিতি ঠিক করে নিন।</p>
+                <div class="flex items-center justify-between text-xs font-bold text-slate-700"><span>শিক্ষার্থী: <span id="scan-count" class="text-emerald-700">০</span> জন &nbsp;•&nbsp; শিক্ষক-স্টাফ: <span id="scan-count-staff" class="text-sky-700">০</span> জন</span></div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">একই ক্যামেরায় শিক্ষার্থী ও শিক্ষক-স্টাফ দুজনেরই QR স্ক্যান করা যায়। যে শ্রেণির (বা স্টাফের) প্রথম জনকে স্ক্যান করা হবে, সেই তালিকার বাকিরা আপাতত অনুপস্থিত ধরা হবে। স্ক্যান শেষে “দৈনিক হাজিরা” ও “শিক্ষক-স্টাফ” ট্যাব থেকে ছুটি বা অনুপস্থিতি ঠিক করে নিন।</p>
                 <form onsubmit="submitManualScan(event)" class="flex gap-2">
                     <input type="text" id="scan-manual" autocomplete="off" placeholder="কোড লিখুন বা স্ক্যানার ব্যবহার করুন..." class="flex-1 px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
                     <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-sm">যোগ</button>
@@ -3672,23 +3691,44 @@
                     `).join('');
                 }
 
-                const teacherBox = document.getElementById('web-teachers-showcase');
-                if (teacherBox) {
-                    teacherBox.innerHTML = db.teachers.map(t => `
-                        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs hover:shadow-md transition flex items-center gap-4">
-                            ${t.photo
-                                ? `<img src="${t.photo}" onerror="this.outerHTML='<div class=\\'w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl shrink-0\\'><i class=\\'fas fa-user-tie\\'></i></div>'" alt="${t.name}" class="w-14 h-14 rounded-2xl object-cover border border-emerald-200 shrink-0 shadow-2xs">`
-                                : `<div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl shrink-0"><i class="fas fa-user-tie"></i></div>`
-                            }
-                            <div>
-                                <h4 class="font-bold text-base text-slate-900">${t.name}</h4>
-                                <span class="inline-block text-xs font-bold text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-full mt-0.5">${t.designation}</span>
-                                <p class="text-xs text-slate-600 mt-1">বিষয়: <strong>${t.subject}</strong></p>
-                                <p class="text-[11px] text-slate-400">${t.qualification}</p>
-                                ${t.phone ? `<p class="text-xs font-semibold text-emerald-800 mt-1"><i class="fas fa-phone-alt text-[10px] mr-1 text-emerald-700"></i>মোবাইল: <span>${toBn(t.phone)}</span></p>` : ''}
-                            </div>
+                renderPublicTeachers();
+            }
+
+            let pubTeacherLimit = 6, pubTeacherDes = 'all';
+            const PUB_TEACHER_PAGE = 6;
+            function setPublicTeacherFilter(des) { pubTeacherDes = des; pubTeacherLimit = PUB_TEACHER_PAGE; renderPublicTeachers(); }
+            function showMorePublicTeachers() { pubTeacherLimit += PUB_TEACHER_PAGE; renderPublicTeachers(); }
+            function renderPublicTeachers() {
+                const box = document.getElementById('web-teachers-showcase');
+                if (!box) return;
+                const list = Array.isArray(db.teachers) ? db.teachers : [];
+                const designations = Array.from(new Set(list.map(t => t.designation).filter(Boolean)));
+                if (pubTeacherDes !== 'all' && !designations.includes(pubTeacherDes)) pubTeacherDes = 'all';
+                const chips = document.getElementById('web-teachers-filter');
+                if (chips) {
+                    chips.innerHTML = designations.length > 1 ? ['all'].concat(designations).map(d => `
+                        <button type="button" onclick="setPublicTeacherFilter(this.getAttribute('data-des'))" data-des="${escA(d)}" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${d === pubTeacherDes ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-700 border-slate-300 hover:border-emerald-600'}">${d === 'all' ? 'সকলে' : escA(d)}</button>`).join('') : '';
+                }
+                const matched = list.filter(t => pubTeacherDes === 'all' || t.designation === pubTeacherDes);
+                const shown = matched.slice(0, pubTeacherLimit);
+                box.innerHTML = shown.map(t => `
+                    <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs hover:shadow-md transition flex items-center gap-4">
+                        ${t.photo
+                            ? `<img src="${escA(t.photo)}" onerror="this.outerHTML='<div class=\\'w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl shrink-0\\'><i class=\\'fas fa-user-tie\\'></i></div>'" alt="${escA(t.name)}" class="w-14 h-14 rounded-2xl object-cover border border-emerald-200 shrink-0 shadow-2xs">`
+                            : `<div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl shrink-0"><i class="fas fa-user-tie"></i></div>`}
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-base text-slate-900">${escA(t.name)}</h4>
+                            <span class="inline-block text-xs font-bold text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-full mt-0.5">${escA(t.designation)}</span>
+                            <p class="text-xs text-slate-600 mt-1">বিষয়: <strong>${escA(t.subject || '-')}</strong></p>
+                            <p class="text-[11px] text-slate-400">${escA(t.qualification || '')}</p>
+                            ${t.phone ? `<p class="text-xs font-semibold text-emerald-800 mt-1"><i class="fas fa-phone-alt text-[10px] mr-1 text-emerald-700"></i>মোবাইল: <span>${toBn(t.phone)}</span></p>` : ''}
                         </div>
-                    `).join('');
+                    </div>`).join('');
+                const more = document.getElementById('web-teachers-more');
+                if (more) {
+                    const rest = matched.length - shown.length;
+                    more.classList.toggle('hidden', rest <= 0);
+                    more.textContent = `আরও দেখুন (আরও ${toBn(rest)} জন)`;
                 }
             }
 
@@ -4371,41 +4411,73 @@
                 downloadFile(csv, 'Students_List.csv', 'text/csv;charset=utf-8;');
             }
 
+            let teacherLimit = 10;
+            const TEACHER_PAGE = 10;
+            function teacherMatches(t, q, des) {
+                if (des !== 'all' && t.designation !== des) return false;
+                if (!q) return true;
+                const hay = [t.name, t.subject, t.designation, t.qualification, t.phone].join(' ').toLowerCase();
+                return hay.includes(q) || hay.includes(normalizePinInput(q));
+            }
+            function resetTeacherList() { teacherLimit = TEACHER_PAGE; renderTeachersGrid(); }
+            function showMoreTeachers() { teacherLimit += TEACHER_PAGE; renderTeachersGrid(); }
             function renderTeachersGrid() {
                 const grid = document.getElementById('teachers-grid');
                 if (!grid) return;
-                if (!Array.isArray(db.teachers) || db.teachers.length === 0) {
+                const list = Array.isArray(db.teachers) ? db.teachers : [];
+                const desSel = document.getElementById('teacher-des-filter');
+                const info = document.getElementById('teacher-count-info');
+                const moreBtn = document.getElementById('teachers-more');
+                if (list.length === 0) {
                     grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-400">কোনো শিক্ষক বা স্টাফের তথ্য নেই। উপরে "নতুন শিক্ষক/স্টাফ যোগ করুন" বাটনে ক্লিক করুন।</div>`;
+                    if (info) info.textContent = ''; if (moreBtn) moreBtn.classList.add('hidden');
                     return;
                 }
-                grid.innerHTML = db.teachers.map(t => `
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between gap-4">
-                        <div class="flex items-start gap-3.5">
+                const designations = Array.from(new Set(list.map(t => t.designation).filter(Boolean)));
+                if (desSel) {
+                    const cur = desSel.value || 'all';
+                    desSel.innerHTML = '<option value="all">সকল পদবি</option>' + designations.map(d => `<option value="${escA(d)}">${escA(d)}</option>`).join('');
+                    desSel.value = (cur === 'all' || designations.includes(cur)) ? cur : 'all';
+                }
+                const q = ((document.getElementById('teacher-search') || {}).value || '').trim().toLowerCase();
+                const des = desSel ? desSel.value : 'all';
+                const matched = list.filter(t => teacherMatches(t, q, des));
+                const shown = matched.slice(0, teacherLimit);
+                if (info) info.textContent = `মোট ${toBn(list.length)} জনের মধ্যে ${toBn(matched.length)} জন পাওয়া গেছে, দেখানো হচ্ছে ${toBn(shown.length)} জন`;
+                if (moreBtn) {
+                    const rest = matched.length - shown.length;
+                    moreBtn.classList.toggle('hidden', rest <= 0);
+                    moreBtn.textContent = `আরও দেখুন (আরও ${toBn(rest)} জন)`;
+                }
+                if (!matched.length) {
+                    grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-400">এই শর্তে কোনো শিক্ষক বা স্টাফ পাওয়া যায়নি।</div>`;
+                    return;
+                }
+                grid.innerHTML = shown.map(t => `
+                    <details class="group bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                        <summary class="flex items-center gap-3 p-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                             ${t.photo
-                                ? `<img src="${t.photo}" onerror="this.outerHTML='<div class=\\'w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl shrink-0\\'><i class=\\'fas fa-user-tie\\'></i></div>'" alt="${t.name}" class="w-14 h-14 rounded-2xl object-cover border border-emerald-200 shrink-0">`
-                                : `<div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl shrink-0"><i class="fas fa-user-tie"></i></div>`
-                            }
+                                ? `<img src="${escA(t.photo)}" onerror="this.outerHTML='<div class=\\'w-12 h-12 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl shrink-0\\'><i class=\\'fas fa-user-tie\\'></i></div>'" alt="${escA(t.name)}" class="w-12 h-12 rounded-xl object-cover border border-emerald-200 shrink-0">`
+                                : `<div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl shrink-0"><i class="fas fa-user-tie"></i></div>`}
                             <div class="min-w-0 flex-1">
-                                <h4 class="font-bold text-slate-900 text-base truncate">${t.name}</h4>
-                                <span class="inline-block text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full mt-0.5">${t.designation}</span>
-                                <p class="text-xs text-slate-600 mt-1.5">বিষয়: <strong>${t.subject || '-'}</strong></p>
-                                <p class="text-xs text-slate-500">যোগ্যতা: ${t.qualification || '-'}</p>
-                                <p class="text-xs text-slate-600 mt-1"><i class="fas fa-phone-alt text-[10px] mr-1 text-emerald-700"></i>${toBn(t.phone)}</p>
+                                <h4 class="font-bold text-slate-900 text-sm sm:text-base truncate">${escA(t.name)}</h4>
+                                <span class="inline-block text-[11px] font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full mt-0.5">${escA(t.designation)}</span>
+                            </div>
+                            <i class="fas fa-chevron-down text-slate-400 text-xs transition group-open:rotate-180"></i>
+                        </summary>
+                        <div class="px-4 pb-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+                            <p class="text-slate-600">বিষয়: <strong>${escA(t.subject || '-')}</strong></p>
+                            <p class="text-slate-500">যোগ্যতা: ${escA(t.qualification || '-')}</p>
+                            ${t.phone ? `<p class="text-slate-700"><i class="fas fa-phone-alt text-[10px] mr-1 text-emerald-700"></i><a href="tel:${escA(String(t.phone).replace(/\D/g, ''))}" class="font-semibold">${toBn(t.phone)}</a></p>` : ''}
+                            <div class="pt-2.5 flex items-center justify-between">
+                                <span class="font-bold text-emerald-800">বেতন: ৳ ${toBn(t.salary || 0)}</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="openTeacherModal('${escA(t.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-500 hover:text-white text-slate-700 font-semibold transition"><i class="fas fa-edit mr-1"></i> এডিট</button>
+                                    <button type="button" onclick="deleteTeacher('${escA(t.id)}', '${escA(String(t.name).replace(/['\\]/g, ''))}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-600 hover:text-white text-slate-700 font-semibold transition"><i class="fas fa-trash"></i></button>
+                                </div>
                             </div>
                         </div>
-                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                            <span class="font-bold text-emerald-800">বেতন: ৳ ${toBn(t.salary || 0)}</span>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="openTeacherModal('${t.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-500 hover:text-white text-slate-700 font-semibold transition">
-                                    <i class="fas fa-edit mr-1"></i> এডিট
-                                </button>
-                                <button type="button" onclick="deleteTeacher('${t.id}', '${t.name}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-600 hover:text-white text-slate-700 font-semibold transition">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                `).join('');
+                    </details>`).join('');
             }
 
             function openTeacherModal(id = null) {
@@ -5451,6 +5523,13 @@
                     : '<div class="py-8 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">কোনো শিক্ষক বা স্টাফ যুক্ত করা নেই।</div>';
                 attCounters(staffDraft, ['staff-count-present', 'staff-count-absent', 'staff-count-leave']);
             }
+            function filterStaffRows() {
+                const q = ((elx('staff-att-search') || {}).value || '').trim().toLowerCase();
+                db.teachers.forEach(t => {
+                    const el = elx('staff-card-' + t.id);
+                    if (el) el.classList.toggle('hidden', !!q && !(String(t.name) + ' ' + String(t.designation || '')).toLowerCase().includes(q));
+                });
+            }
             function commitStaff(withMessage) {
                 if (!staffMeta) return;
                 clearTimeout(staffTimer);
@@ -5532,7 +5611,7 @@
                 openPrintModal('শিক্ষক-স্টাফ QR কার্ড', `<div class="p-3 text-center"><p class="text-xs font-bold mb-2">${escA(db.schoolInfo.name)} — শিক্ষক ও স্টাফ QR কার্ড</p>${db.teachers.map(t => qrCard('T:' + t.id, t.name, t.designation || '')).join('')}</div>`);
             }
 
-            let scanStream = null, scanTimer = null, scanDetector = null, scanJsQR = false, scanMode = 'student', scanLast = { code: '', t: 0 }, scanCount = 0, scanBusy = false;
+            let scanStream = null, scanTimer = null, scanDetector = null, scanJsQR = false, scanLast = { code: '', t: 0 }, scanCount = 0, scanBusy = false;
             function scanTone() {
                 try {
                     const ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -5547,34 +5626,28 @@
                 box.className = 'rounded-xl p-3 text-sm font-bold text-center ' + (ok ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-800');
                 box.innerHTML = html;
             }
-            function applyScanCode(raw) {
-                flushAttendanceDraft(); flushStaffDraft();
+            let scanStaffCount = 0;
+            function scanStaffCode(id) {
                 const today = todayLocal();
-                const text = String(raw || '').trim();
-                if (!text) return false;
-                if (scanMode === 'staff') {
-                    const id = text.startsWith('T:') ? text.slice(2) : text;
-                    const t = db.teachers.find(x => x.id === id);
-                    if (!t) { scanFeedback('এই QR কোডটি কোনো শিক্ষক-স্টাফের নয়: ' + escA(text.slice(0, 30)), false); return false; }
-                    let e = db.staffAttendance[today];
-                    if (!e) { e = { p: [], a: db.teachers.map(x => x.id), l: [], n: {}, u: 0 }; db.staffAttendance[today] = e; }
-                    const was = attStatusOf(e, t.id);
-                    if (was === 'present') { scanFeedback(`${escA(t.name)} — আগেই উপস্থিত দেওয়া আছে`, true); return true; }
-                    e.a = e.a.filter(x => x !== t.id); e.l = e.l.filter(x => x !== t.id); e.p.push(t.id); delete e.n[t.id]; e.u = Date.now();
-                    saveDatabase(); scanCount++;
-                    scanFeedback(`✔ ${escA(t.name)} — উপস্থিত`, true); scanTone();
-                    if (!elx('att-view-staff').classList.contains('hidden') && staffMeta && staffMeta.date === today) loadStaffSheet();
-                    return true;
-                }
-                let st = null;
-                if (text.startsWith('S:')) st = db.students.find(x => x.id === text.slice(2));
-                if (!st) st = db.students.find(x => String(x.code).toLowerCase() === text.toLowerCase());
-                if (!st) { scanFeedback('এই কোডটি কোনো শিক্ষার্থীর নয়: ' + escA(text.slice(0, 30)), false); return false; }
+                const t = db.teachers.find(x => x.id === id);
+                if (!t) { scanFeedback('এই QR কোডটি কোনো শিক্ষক-স্টাফের নয়।', false); return false; }
+                let e = db.staffAttendance[today];
+                if (!e) { e = { p: [], a: db.teachers.map(x => x.id), l: [], n: {}, u: 0 }; db.staffAttendance[today] = e; }
+                if (attStatusOf(e, t.id) === 'present') { scanFeedback(`${escA(t.name)} (শিক্ষক-স্টাফ) — আগেই উপস্থিত দেওয়া আছে`, true); return true; }
+                e.a = e.a.filter(x => x !== t.id); e.l = e.l.filter(x => x !== t.id);
+                if (!e.p.includes(t.id)) e.p.push(t.id);
+                delete e.n[t.id]; e.u = Date.now();
+                saveDatabase(); scanStaffCount++;
+                scanFeedback(`✔ ${escA(t.name)} (শিক্ষক-স্টাফ) — উপস্থিত`, true); scanTone();
+                if (!elx('att-view-staff').classList.contains('hidden') && staffMeta && staffMeta.date === today) loadStaffSheet();
+                return true;
+            }
+            function scanStudentCode(st) {
+                const today = todayLocal();
                 const key = `${today}_${st.className}_${st.section}`;
                 let e = db.attendance[key];
                 if (!e) { e = { p: [], a: attSheetStudents(st.className, st.section).map(x => x.id), l: [], n: {}, u: 0 }; db.attendance[key] = e; }
-                const was = attStatusOf(e, st.id);
-                if (was === 'present') { scanFeedback(`${escA(st.nameBn)} (${escA(st.className)}-${escA(st.section)}) — আগেই উপস্থিত দেওয়া আছে`, true); return true; }
+                if (attStatusOf(e, st.id) === 'present') { scanFeedback(`${escA(st.nameBn)} (${escA(st.className)}-${escA(st.section)}) — আগেই উপস্থিত দেওয়া আছে`, true); return true; }
                 e.a = e.a.filter(x => x !== st.id); e.l = e.l.filter(x => x !== st.id);
                 if (!e.p.includes(st.id)) e.p.push(st.id);
                 delete e.n[st.id]; e.u = Date.now();
@@ -5583,12 +5656,94 @@
                 if (!elx('att-view-daily').classList.contains('hidden') && attMeta && attMeta.key === key) loadAttendanceSheet();
                 return true;
             }
+            let scanHideTimer = null, scanUndo = null;
+            let scanFacing = (function() { try { return localStorage.getItem('att_cam') === 'user' ? 'user' : 'environment'; } catch (e) { return 'environment'; } })();
+            function scanUpdateCounts() {
+                elx('scan-count').textContent = toBn(scanCount);
+                elx('scan-count-staff').textContent = toBn(scanStaffCount);
+            }
+            function scanPhotoHTML(photo, icon) {
+                const ok = typeof photo === 'string' && (photo.startsWith('data:image/') || /^https?:/.test(photo));
+                return ok
+                    ? `<img src="${escA(photo)}" alt="" class="w-24 h-24 rounded-2xl object-cover border-2 border-emerald-300 shrink-0 bg-slate-100">`
+                    : `<div class="w-24 h-24 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-300 text-slate-400 flex flex-col items-center justify-center text-3xl shrink-0"><i class="fas ${icon}"></i><span class="text-[10px] font-semibold mt-1">ছবি নেই</span></div>`;
+            }
+            function resolveScanTarget(text) {
+                if (text.startsWith('T:')) { const t = db.teachers.find(x => x.id === text.slice(2)); return t ? { kind: 'staff', obj: t } : null; }
+                if (text.startsWith('S:')) { const st = db.students.find(x => x.id === text.slice(2)); return st ? { kind: 'student', obj: st } : null; }
+                const st = db.students.find(x => String(x.code).toLowerCase() === text.toLowerCase());
+                if (st) return { kind: 'student', obj: st };
+                const t = db.teachers.find(x => x.id === text);
+                return t ? { kind: 'staff', obj: t } : null;
+            }
+            function scanTodayStatus(target) {
+                const today = todayLocal();
+                return target.kind === 'staff'
+                    ? attStatusOf(db.staffAttendance[today], target.obj.id)
+                    : attStatusOf(db.attendance[`${today}_${target.obj.className}_${target.obj.section}`], target.obj.id);
+            }
+            function showScanPreview(target, label, canUndo) {
+                const box = elx('scan-preview');
+                const o = target.obj;
+                const isStaff = target.kind === 'staff';
+                const name = isStaff ? o.name : o.nameBn;
+                const sub = isStaff ? `শিক্ষক-স্টাফ${o.designation ? ' • ' + escA(o.designation) : ''}` : `${escA(o.className)}-${escA(o.section)} • রোল ${toBn(o.roll)} • ${escA(o.code || '')}`;
+                box.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        ${scanPhotoHTML(o.photo, isStaff ? 'fa-user-tie' : 'fa-user-graduate')}
+                        <div class="min-w-0 flex-1">
+                            <div class="font-bold text-slate-900 text-base leading-tight">${escA(name)}</div>
+                            <div class="text-xs text-slate-600 mt-0.5">${sub}</div>
+                            <div class="text-xs mt-1.5 font-bold text-emerald-700">${escA(label)}</div>
+                            ${canUndo ? '<button type="button" onclick="undoLastScan()" class="mt-1.5 text-[11px] font-bold text-rose-700 underline">ভুল হলে বাতিল করুন</button>' : ''}
+                        </div>
+                    </div>`;
+                box.classList.remove('hidden');
+            }
+            function undoLastScan() {
+                const u = scanUndo;
+                if (!u) return;
+                scanUndo = null;
+                const today = todayLocal();
+                const e = u.target.kind === 'staff' ? db.staffAttendance[today] : db.attendance[`${today}_${u.target.obj.className}_${u.target.obj.section}`];
+                if (e) {
+                    const id = u.target.obj.id;
+                    e.p = e.p.filter(x => x !== id);
+                    (u.before === 'leave' ? e.l : e.a).push(id);
+                    e.u = Date.now();
+                    saveDatabase();
+                }
+                if (u.target.kind === 'staff') scanStaffCount = Math.max(0, scanStaffCount - 1); else scanCount = Math.max(0, scanCount - 1);
+                scanUpdateCounts();
+                elx('scan-preview').classList.add('hidden');
+                scanFeedback('বাতিল করা হয়েছে — ' + escA(u.target.kind === 'staff' ? u.target.obj.name : u.target.obj.nameBn) + ' আবার অনুপস্থিত', false);
+                if (u.target.kind === 'staff') { if (!elx('att-view-staff').classList.contains('hidden')) loadStaffSheet(); }
+                else if (!elx('att-view-daily').classList.contains('hidden')) loadAttendanceSheet();
+            }
             async function handleScanned(raw) {
                 const now = Date.now();
-                if (raw === scanLast.code && now - scanLast.t < 3000) return;
+                if (raw === scanLast.code && now - scanLast.t < 3000) return;   // same card still in front of the camera
                 scanLast = { code: raw, t: now };
-                applyScanCode(raw);
-                elx('scan-count').textContent = toBn(scanCount);
+                const text = String(raw || '').trim();
+                if (!text) return;
+                clearTimeout(scanHideTimer);
+                const target = resolveScanTarget(text);
+                if (!target) {
+                    elx('scan-preview').classList.add('hidden');
+                    scanFeedback('এই কোডটি কোনো শিক্ষার্থী বা শিক্ষক-স্টাফের নয়: ' + escA(text.slice(0, 30)), false);
+                    return;
+                }
+                const before = scanTodayStatus(target);
+                flushAttendanceDraft(); flushStaffDraft();
+                if (target.kind === 'staff') scanStaffCode(target.obj.id); else scanStudentCode(target.obj);
+                if (before === 'present') {
+                    showScanPreview(target, 'আগেই উপস্থিত দেওয়া আছে', false);
+                } else {
+                    scanUndo = { target, before };
+                    showScanPreview(target, '✔ উপস্থিত দেওয়া হয়েছে', true);
+                }
+                scanUpdateCounts();
+                scanHideTimer = setTimeout(() => elx('scan-preview').classList.add('hidden'), 4000);
             }
             function loadScript(src) {
                 return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
@@ -5626,22 +5781,14 @@
                 } catch (e) {}
                 scanBusy = false;
             }
-            async function openAttendanceScanner(mode) {
-                scanMode = mode === 'staff' ? 'staff' : 'student';
-                scanCount = 0; scanLast = { code: '', t: 0 };
-                elx('scan-count').textContent = toBn(0);
-                elx('scan-title').textContent = scanMode === 'staff' ? 'শিক্ষক-স্টাফ হাজিরা স্ক্যান' : 'শিক্ষার্থী হাজিরা স্ক্যান';
-                elx('scan-date').textContent = attDateTitle(todayLocal());
-                scanFeedback('ক্যামেরা চালু হচ্ছে...', true);
-                const md = elx('att-scan-modal'); md.classList.remove('hidden'); md.classList.add('flex');
-                await ensureAttMonths([todayLocal().slice(0, 7)], true);
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    scanFeedback('এই ব্রাউজারে ক্যামেরা পাওয়া যায়নি। নিচের ঘরে কোড লিখুন বা স্ক্যানার ব্যবহার করুন।', false);
-                    return;
-                }
+            async function startScanCamera() {
+                clearInterval(scanTimer); scanTimer = null;
+                if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+                const video = elx('scan-video');
+                elx('scan-cam-label').textContent = scanFacing === 'user' ? 'সামনের ক্যামেরা' : 'পেছনের ক্যামেরা';
+                video.style.transform = scanFacing === 'user' ? 'scaleX(-1)' : '';
                 try {
-                    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-                    const video = elx('scan-video');
+                    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: scanFacing } }, audio: false });
                     video.srcObject = scanStream; video.setAttribute('playsinline', 'true');
                     await video.play();
                     const ok = await setupScanDetector();
@@ -5652,12 +5799,33 @@
                     scanFeedback('ক্যামেরার অনুমতি পাওয়া যায়নি। ব্রাউজারের সেটিংস থেকে ক্যামেরা চালু করুন, অথবা নিচের ঘরে কোড লিখুন।', false);
                 }
             }
+            function switchScanCamera() {
+                scanFacing = scanFacing === 'user' ? 'environment' : 'user';
+                try { localStorage.setItem('att_cam', scanFacing); } catch (e) {}
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { elx('scan-cam-label').textContent = scanFacing === 'user' ? 'সামনের ক্যামেরা' : 'পেছনের ক্যামেরা'; return; }
+                startScanCamera();
+            }
+            async function openAttendanceScanner() {
+                scanCount = 0; scanStaffCount = 0; scanLast = { code: '', t: 0 }; scanUndo = null;
+                scanUpdateCounts();
+                elx('scan-preview').classList.add('hidden');
+                elx('scan-date').textContent = attDateTitle(todayLocal());
+                scanFeedback('ক্যামেরা চালু হচ্ছে...', true);
+                const md = elx('att-scan-modal'); md.classList.remove('hidden'); md.classList.add('flex');
+                await ensureAttMonths([todayLocal().slice(0, 7)], true);
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    elx('scan-cam-label').textContent = scanFacing === 'user' ? 'সামনের ক্যামেরা' : 'পেছনের ক্যামেরা';
+                    scanFeedback('এই ব্রাউজারে ক্যামেরা পাওয়া যায়নি। নিচের ঘরে কোড লিখুন বা স্ক্যানার ব্যবহার করুন।', false);
+                    return;
+                }
+                await startScanCamera();
+            }
             function closeAttendanceScanner() {
-                clearInterval(scanTimer); scanTimer = null;
+                clearInterval(scanTimer); scanTimer = null; scanUndo = null; clearTimeout(scanHideTimer);
                 if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
                 const v = elx('scan-video'); if (v) v.srcObject = null;
                 const md = elx('att-scan-modal'); md.classList.add('hidden'); md.classList.remove('flex');
-                if (scanCount > 0) showToast(`${toBn(scanCount)} জনের হাজিরা স্ক্যান করে নেওয়া হয়েছে।`);
+                if (scanCount + scanStaffCount > 0) showToast(`স্ক্যানে হাজিরা হয়েছে: শিক্ষার্থী ${toBn(scanCount)} জন, শিক্ষক-স্টাফ ${toBn(scanStaffCount)} জন।`);
             }
             function submitManualScan(e) {
                 if (e && typeof e.preventDefault === 'function') e.preventDefault();
@@ -7729,6 +7897,13 @@
             window.removeExamSubject = removeExamSubject;
             window.exportResultCSV = exportResultCSV;
             window.printMarksheet = printMarksheet;
+            window.undoLastScan = undoLastScan;
+            window.switchScanCamera = switchScanCamera;
+            window.resetTeacherList = resetTeacherList;
+            window.showMoreTeachers = showMoreTeachers;
+            window.setPublicTeacherFilter = setPublicTeacherFilter;
+            window.showMorePublicTeachers = showMorePublicTeachers;
+            window.filterStaffRows = filterStaffRows;
             window.switchAttTab = switchAttTab;
             window.refreshAttendanceTab = refreshAttendanceTab;
             window.renderMonthlyReport = renderMonthlyReport;
@@ -8819,7 +8994,7 @@
     const EDIT = {
         students: ['saveStudent', 'deleteStudent'],
         teachers: ['saveTeacher', 'deleteTeacher'],
-        attendance: ['setStudentAttendance', 'markAllAttendance', 'updateAttendanceNote', 'saveAttendanceSheet', 'setStaffAttendance', 'markAllStaffAttendance', 'saveStaffAttendance', 'updateStaffNote', 'openAttendanceScanner'],
+        attendance: ['setStudentAttendance', 'markAllAttendance', 'updateAttendanceNote', 'saveAttendanceSheet', 'setStaffAttendance', 'markAllStaffAttendance', 'saveStaffAttendance', 'updateStaffNote', 'openAttendanceScanner', 'undoLastScan'],
         results: ['archiveCurrentResults', 'saveStudentMarks', 'addExamSubject', 'removeExamSubject', 'setMarksEntryMode', 'updateExamName', 'syncExamTitleFromControls'],
         routine: ['updateRoutineCell', 'publishNotice', 'deleteNotice'],
         fees: ['addFeeTypeQuick', 'saveFeeType', 'deleteFeeType'],
