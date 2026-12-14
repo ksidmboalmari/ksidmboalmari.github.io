@@ -841,6 +841,9 @@
                                 <button type="button" onclick="openCertificateGeneratorModal('testimonial')" class="bg-amber-400 hover:bg-amber-500 text-emerald-950 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-xs transition flex items-center gap-1.5">
                                     <i class="fas fa-certificate"></i> প্রশংসাপত্র জেনারেটর
                                 </button>
+                                <button type="button" onclick="openPromotionModal()" class="bg-purple-700 hover:bg-purple-800 text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-xs transition flex items-center gap-1.5">
+                                    <i class="fas fa-level-up-alt"></i> শ্রেণি প্রোমোশন
+                                </button>
                                 <button type="button" onclick="exportStudentsCSV()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm border border-slate-300 transition flex items-center gap-1.5">
                                     <i class="fas fa-file-csv text-emerald-700"></i> CSV এক্সপোর্ট
                                 </button>
@@ -939,6 +942,7 @@
                         <button type="button" id="att-tab-student" onclick="switchAttTab('student')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100"><i class="fas fa-user-clock mr-1"></i> শিক্ষার্থীর ইতিহাস</button>
                         <button type="button" id="att-tab-absent" onclick="switchAttTab('absent')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100"><i class="fas fa-phone-alt mr-1"></i> অনুপস্থিত তালিকা</button>
                         <button type="button" id="att-tab-staff" onclick="switchAttTab('staff')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100"><i class="fas fa-chalkboard-teacher mr-1"></i> শিক্ষক-স্টাফ</button>
+                        <button type="button" id="att-tab-holiday" onclick="switchAttTab('holiday')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100"><i class="fas fa-calendar-day mr-1"></i> ছুটির তালিকা</button>
                     </div>
 
                     <!-- ===== Daily (students) ===== -->
@@ -989,21 +993,28 @@
                             <button type="button" onclick="printMonthlyReport()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-3 rounded-xl text-sm"><i class="fas fa-print mr-1"></i> প্রিন্ট</button>
                             <button type="button" onclick="printAllClassesMonthly()" class="col-span-2 sm:col-span-4 bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-2.5 px-3 rounded-xl text-sm"><i class="fas fa-layer-group mr-1"></i> সব শ্রেণির রিপোর্ট একসাথে প্রিন্ট (প্রতি শ্রেণি আলাদা পাতায়)</button>
                         </div>
-                        <div class="bg-amber-50/70 p-3 sm:p-4 rounded-2xl border border-amber-200 shadow-xs space-y-3">
+                        <div class="text-[11px] text-slate-500 px-1"><i class="fas fa-info-circle mr-1"></i> ছুটির দিবস ও সাপ্তাহিক ছুটি "ছুটির তালিকা" ট্যাব থেকে যোগ করুন; শিক্ষার্থী ও শিক্ষক-স্টাফ দুই রিপোর্টেই একসাথে বসবে।</div>
+                        <div id="att-m-out" class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs"></div>
+                    </div>
+
+                    <!-- ===== Holidays (shared) ===== -->
+                    <div id="att-view-holiday" class="hidden space-y-3">
+                        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
                             <div class="flex items-center justify-between gap-2 flex-wrap">
-                                <h4 class="text-sm font-bold text-amber-900"><i class="fas fa-calendar-day mr-1"></i> ছুটির দিন ও দিবস (তারিখ অনুযায়ী)</h4>
-                                <div class="flex items-center gap-3 flex-wrap"><span class="text-[11px] font-bold text-slate-600">সাপ্তাহিক ছুটি:</span><div id="att-hol-wk" class="flex items-center gap-3 flex-wrap"></div></div>
+                                <h4 class="text-sm font-bold text-amber-900"><i class="fas fa-calendar-day mr-1"></i> ছুটির দিন ও দিবস — শিক্ষার্থী ও শিক্ষক-স্টাফ উভয়ের জন্য</h4>
+                                <div class="w-44"><input type="month" id="att-hol-month" onchange="renderHolidayPanel()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></div>
                             </div>
+                            <div class="flex items-center gap-3 flex-wrap bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"><span class="text-[11px] font-bold text-slate-600">সাপ্তাহিক ছুটি:</span><div id="att-hol-wk" class="flex items-center gap-3 flex-wrap"></div></div>
                             <div class="grid grid-cols-2 sm:grid-cols-12 gap-2.5 items-end">
-                                <div class="sm:col-span-3"><label class="block text-xs font-bold text-slate-600 mb-1">তারিখ (থেকে)</label><input type="date" id="att-hol-date" class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold"></div>
-                                <div class="sm:col-span-3"><label class="block text-xs font-bold text-slate-600 mb-1">শেষ তারিখ (ঐচ্ছিক)</label><input type="date" id="att-hol-end" class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold"></div>
-                                <div class="col-span-2 sm:col-span-4"><label class="block text-xs font-bold text-slate-600 mb-1">দিবসের নাম</label><input type="text" id="att-hol-name" placeholder="যেমন: মহান বিজয় দিবস" class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold"></div>
+                                <div class="sm:col-span-3"><label class="block text-xs font-bold text-slate-600 mb-1">তারিখ (থেকে)</label><input type="date" id="att-hol-date" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></div>
+                                <div class="sm:col-span-3"><label class="block text-xs font-bold text-slate-600 mb-1">শেষ তারিখ (ঐচ্ছিক)</label><input type="date" id="att-hol-end" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></div>
+                                <div class="col-span-2 sm:col-span-4"><label class="block text-xs font-bold text-slate-600 mb-1">দিবসের নাম</label><input type="text" id="att-hol-name" placeholder="যেমন: মহান বিজয় দিবস" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></div>
                                 <button type="button" onclick="addMonthlyHoliday()" class="col-span-2 sm:col-span-2 bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold py-2.5 px-3 rounded-xl text-sm"><i class="fas fa-plus mr-1"></i> যোগ করুন</button>
                             </div>
-                            <div id="att-hol-list" class="flex flex-wrap gap-2"></div>
-                            <p class="text-[11px] text-slate-500">যোগ করা ছুটির দিন রিপোর্টে ধূসর কলামে এবং "ছুটির দিবস" ঘরে দিবসের নামসহ ছাপা হবে।</p>
+                            <div id="att-hol-suggest" class="flex flex-wrap gap-2"></div>
+                            <div><div class="text-xs font-bold text-slate-700 mb-1.5">এই মাসের ছুটির তালিকা</div><div id="att-hol-list" class="flex flex-wrap gap-2"></div></div>
+                            <p class="text-[11px] text-slate-500">এখানে একবার লিখলেই শিক্ষার্থী মাসিক রিপোর্ট ও শিক্ষক-স্টাফ মাসিক হাজিরা — দুই তালিকাতেই ধূসর কলাম ও "ছুটির দিবস" ঘরে দিবসের নামসহ বসে যাবে।</p>
                         </div>
-                        <div id="att-m-out" class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs"></div>
                     </div>
 
                     <!-- ===== Student history ===== -->
@@ -2176,6 +2187,74 @@
     </div>
 
     <!-- Testimonial & Exam Admit Card Generator Modal -->
+    <div id="promotion-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden overflow-y-auto p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-3xl mx-auto my-6 shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-purple-800 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base"><i class="fas fa-level-up-alt mr-1.5"></i> শিক্ষার্থী শ্রেণি প্রোমোশন</h3>
+                <button type="button" onclick="closeModal('promotion-modal')" class="text-purple-200 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">বর্তমান শ্রেণি</label>
+                        <select id="promo-from" onchange="promoFromChanged()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></select></div>
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">শাখা</label>
+                        <select id="promo-section" onchange="renderPromotionList()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></select></div>
+                    <div><label class="block text-xs font-bold text-slate-700 mb-1">নতুন শ্রেণি</label>
+                        <select id="promo-to" onchange="promoUpdateSummary()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></select></div>
+                    <div id="promo-sec-wrap"><label class="block text-xs font-bold text-slate-700 mb-1">নতুন শাখা</label>
+                        <select id="promo-target-sec" onchange="promoUpdateSummary()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></select></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div id="promo-roll-wrap"><label class="block text-xs font-bold text-slate-700 mb-1">নতুন রোল নম্বর</label>
+                        <select id="promo-roll-mode" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold">
+                            <option value="serial">আগের রোলের ক্রমে নতুন করে (১, ২, ৩...)</option>
+                            <option value="merit">মেধাক্রম অনুযায়ী নতুন রোল</option>
+                            <option value="name">নামের বর্ণানুক্রমে নতুন রোল</option>
+                            <option value="keep">আগের রোলই রাখুন</option>
+                        </select></div>
+                    <div id="promo-year-wrap" class="hidden"><label class="block text-xs font-bold text-slate-700 mb-1">পাশ আউট সাল / ব্যাচ</label><input type="text" id="promo-year" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></div>
+                    <div class="space-y-1.5 pt-1">
+                        <label class="flex items-start gap-2 text-xs font-semibold text-slate-700 cursor-pointer"><input type="checkbox" id="promo-archive" checked class="w-4 h-4 mt-0.5 accent-purple-700"> প্রোমোশনের আগে বর্তমান ফলাফল আর্কাইভে সংরক্ষণ করুন</label>
+                        <label class="flex items-start gap-2 text-xs font-semibold text-slate-700 cursor-pointer"><input type="checkbox" id="promo-clear" checked class="w-4 h-4 mt-0.5 accent-purple-700"> নতুন শ্রেণির জন্য আগের নম্বর মুছে ফাঁকা করুন</label>
+                    </div>
+                </div>
+                <div id="promo-warn" class="hidden text-xs font-semibold p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900"></div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div id="promo-summary" class="text-sm font-bold text-purple-900"></div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="promoSelectAll(true)" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300">সবাইকে বাছাই</button>
+                        <button type="button" onclick="promoSelectPassed()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300">শুধু উত্তীর্ণ</button>
+                        <button type="button" onclick="promoSelectAll(false)" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300">বাছাই মুছুন</button>
+                    </div>
+                </div>
+                <div class="border border-slate-200 rounded-xl overflow-hidden"><div class="max-h-72 overflow-y-auto"><table class="w-full text-sm border-collapse"><thead class="bg-slate-800 text-white text-xs sticky top-0"><tr><th class="py-2 px-3 w-10"></th><th class="py-2 px-2 text-center">রোল</th><th class="py-2 px-3 text-left">নাম</th><th class="py-2 px-2 text-left">শাখা</th><th class="py-2 px-2 text-center">জিপিএ</th><th class="py-2 px-3 text-center">ফলাফল</th></tr></thead><tbody id="promo-list" class="divide-y divide-slate-100"></tbody></table></div></div>
+                <p class="text-[11px] text-slate-500">পরামর্শ: প্রথমে সর্বোচ্চ শ্রেণি থেকে শুরু করুন (৯ম→১০ম, এরপর ৮ম→৯ম ... ১ম→২য়), তাহলে নতুন শ্রেণিতে রোল মিলে যাবে না। অনুত্তীর্ণ বা বাদ রাখা শিক্ষার্থীরা বর্তমান শ্রেণিতেই থাকবে।</p>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button type="button" onclick="openAlumniModal()" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300"><i class="fas fa-user-graduate mr-1"></i> প্রাক্তন শিক্ষার্থী তালিকা (<span id="promo-alumni-count">০</span>)</button>
+                    <button type="button" id="promo-undo-btn" onclick="undoLastPromotion()" class="hidden text-xs font-bold px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300"><i class="fas fa-undo mr-1"></i> শেষ প্রোমোশন বাতিল করুন</button>
+                    <div class="flex gap-2 ml-auto">
+                        <button type="button" onclick="closeModal('promotion-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 border border-slate-300">বন্ধ করুন</button>
+                        <button type="button" onclick="confirmPromotion()" class="px-5 py-2 rounded-xl text-sm font-bold bg-purple-700 hover:bg-purple-800 text-white shadow-xs"><i class="fas fa-check mr-1"></i> প্রোমোশন করুন</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="alumni-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden overflow-y-auto p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-4xl mx-auto my-6 shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-800 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base"><i class="fas fa-user-graduate mr-1.5"></i> প্রাক্তন শিক্ষার্থী (পাশ আউট) তালিকা</h3>
+                <button type="button" onclick="closeModal('alumni-modal')" class="text-slate-300 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-5 space-y-3">
+                <div class="flex flex-wrap gap-2"><input type="text" id="alumni-search" oninput="renderAlumniList()" placeholder="নাম, আইডি বা সাল (যেমন ২০২৬) দিয়ে খুঁজুন..." class="flex-1 min-w-[12rem] px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium"><button type="button" onclick="printAlumniTestimonialsBulk()" class="bg-amber-400 hover:bg-amber-500 text-emerald-950 font-bold px-4 py-2 rounded-xl text-sm"><i class="fas fa-print mr-1"></i> তালিকার সবার প্রশংসাপত্র (<span id="alumni-bulk-count">০</span> জন)</button></div>
+                <div class="border border-slate-200 rounded-xl overflow-hidden"><div class="max-h-96 overflow-y-auto"><table class="w-full text-sm border-collapse"><thead class="bg-slate-800 text-white text-xs sticky top-0"><tr><th class="py-2 px-3 text-left">আইডি</th><th class="py-2 px-3 text-left">নাম</th><th class="py-2 px-3 text-left">পিতা</th><th class="py-2 px-3 text-center">সাল</th><th class="py-2 px-3 text-right">অ্যাকশন</th></tr></thead><tbody id="alumni-list" class="divide-y divide-slate-100"></tbody></table></div></div>
+                <p class="text-[11px] text-slate-500">প্রাক্তন শিক্ষার্থীরা সাধারণ শিক্ষার্থী তালিকা, হাজিরা ও ফলাফল থেকে সরে যায়; তাদের পুরনো ফলাফল আর্কাইভে থাকে। ভুল হলে "ফিরিয়ে আনুন" দিয়ে ১০ম শ্রেণিতে আবার নিয়ে আসা যাবে।</p>
+            </div>
+        </div>
+    </div>
+
     <div id="cert-generator-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 hidden overflow-y-auto p-4 no-print">
         <div class="bg-white rounded-2xl max-w-2xl mx-auto my-6 shadow-2xl border border-slate-200 overflow-hidden">
             <div class="bg-emerald-950 text-white px-6 py-4 flex items-center justify-between">
@@ -2786,6 +2865,7 @@
                 },
                 staffAttendance: {},
                 holidays: {},
+                alumni: [],
                 weeklyOff: [5],
                 feeTypes: [],
                 resultArchive: [],
@@ -4430,6 +4510,230 @@
                 renderDashboard();
             }
 
+            /* ================= শ্রেণি প্রোমোশন ================= */
+            const PROMO_CLASSES = ['১ম', '২য়', '৩য়', '৪র্থ', '৫ম', '৬ষ্ঠ', '৭ম', '৮ম', '৯ম', '১০ম'];
+            function promoHasMarks(id) { const m = db.marks && db.marks[id]; return !!m && Object.keys(m).length > 0; }
+            function openPromotionModal() {
+                const from = document.getElementById('promo-from');
+                const cur = from.value;
+                from.innerHTML = PROMO_CLASSES.map(c => `<option value="${c}">${c} শ্রেণি (${toBn(db.students.filter(s => s.className === c).length)} জন)</option>`).join('');
+                const pick = cur || (document.getElementById('st-filter-class')?.value !== 'all' ? document.getElementById('st-filter-class').value : '') || '৯ম';
+                from.value = PROMO_CLASSES.includes(pick) ? pick : '৯ম';
+                const allSecs = Array.from(new Set(db.students.map(s => s.section).concat(['ক', 'খ']))).filter(Boolean).sort((a, b) => a.localeCompare(b, 'bn'));
+                document.getElementById('promo-target-sec').innerHTML = '<option value="keep">বর্তমান শাখাই থাকবে</option>' + allSecs.map(x => `<option value="${x}">শাখা: ${x}</option>`).join('');
+                promoFromChanged();
+                document.getElementById('promo-alumni-count').textContent = toBn((db.alumni || []).length);
+                document.getElementById('promo-undo-btn').classList.toggle('hidden', !(db.promotionLog && db.promotionLog.moves && db.promotionLog.moves.length));
+                document.getElementById('promotion-modal').classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+            function promoFromChanged() {
+                const from = document.getElementById('promo-from').value;
+                const idx = PROMO_CLASSES.indexOf(from);
+                const to = document.getElementById('promo-to');
+                const alum = from === '১০ম';
+                if (alum) {
+                    to.innerHTML = '<option value="__alumni">প্রাক্তন শিক্ষার্থী (১০ম শ্রেণি খালি করুন)</option>';
+                    const info = db.schoolInfo || {};
+                    const yr = document.getElementById('promo-year');
+                    if (!yr.value) yr.value = String(info.examYear || info.year || new Date().getFullYear());
+                } else {
+                    to.innerHTML = PROMO_CLASSES.map(c => `<option value="${c}">${c} শ্রেণি</option>`).join('');
+                    to.value = PROMO_CLASSES[Math.min(idx + 1, PROMO_CLASSES.length - 1)];
+                }
+                ['promo-sec-wrap', 'promo-roll-wrap'].forEach(id => document.getElementById(id).classList.toggle('hidden', alum));
+                document.getElementById('promo-year-wrap').classList.toggle('hidden', !alum);
+                const secs = Array.from(new Set(db.students.filter(s => s.className === from).map(s => s.section))).filter(Boolean).sort((a, b) => a.localeCompare(b, 'bn'));
+                document.getElementById('promo-section').innerHTML = '<option value="all">সকল শাখা</option>' + secs.map(x => `<option value="${x}">শাখা: ${x}</option>`).join('');
+                renderPromotionList();
+            }
+            function promoStudents() {
+                const from = document.getElementById('promo-from').value, sec = document.getElementById('promo-section').value;
+                return db.students.filter(s => s.className === from && (sec === 'all' || s.section === sec)).sort((a, b) => String(a.section).localeCompare(String(b.section), 'bn') || a.roll - b.roll);
+            }
+            function renderPromotionList() {
+                const from = document.getElementById('promo-from').value;
+                const list = promoStudents();
+                const ranked = {}; getClassRankedResults(from).forEach(r => { ranked[r.student.id] = r; });
+                const anyMarks = list.some(s => promoHasMarks(s.id));
+                document.getElementById('promo-list').innerHTML = list.length ? list.map(s => {
+                    const r = ranked[s.id], has = promoHasMarks(s.id);
+                    const passed = has && r && r.status === 'পাশ';
+                    const checked = anyMarks ? (!has || passed) : true;
+                    const badge = !has ? '<span class="text-[11px] font-semibold text-slate-500">নম্বর নেই</span>' : passed ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800">উত্তীর্ণ</span>' : '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-700">অনুত্তীর্ণ</span>';
+                    return `<tr class="hover:bg-purple-50/40"><td class="py-1.5 px-3 text-center"><input type="checkbox" class="promo-chk w-4 h-4 accent-purple-700" data-id="${s.id}" data-pass="${passed ? 1 : 0}" data-has="${has ? 1 : 0}" ${checked ? 'checked' : ''} onchange="promoUpdateSummary()"></td><td class="py-1.5 px-2 text-center font-bold">${toBn(s.roll)}</td><td class="py-1.5 px-3 font-semibold">${escA(s.nameBn)}</td><td class="py-1.5 px-2">${escA(s.section)}</td><td class="py-1.5 px-2 text-center">${has && r ? toBn(r.gpa.toFixed(2)) : '-'}</td><td class="py-1.5 px-3 text-center">${badge}</td></tr>`;
+                }).join('') : '<tr><td colspan="6" class="py-8 text-center text-slate-400">এই শ্রেণিতে কোনো শিক্ষার্থী নেই।</td></tr>';
+                promoUpdateSummary();
+            }
+            function promoChecked() { return Array.from(document.querySelectorAll('.promo-chk:checked')).map(c => c.dataset.id); }
+            function promoSelectAll(on) { document.querySelectorAll('.promo-chk').forEach(c => { c.checked = on; }); promoUpdateSummary(); }
+            function promoSelectPassed() { document.querySelectorAll('.promo-chk').forEach(c => { c.checked = c.dataset.has === '0' || c.dataset.pass === '1'; }); promoUpdateSummary(); }
+            function promoUpdateSummary() {
+                const from = document.getElementById('promo-from').value, to = document.getElementById('promo-to').value;
+                const n = promoChecked().length, total = document.querySelectorAll('.promo-chk').length;
+                const warn = document.getElementById('promo-warn');
+                if (from === '১০ম') {
+                    document.getElementById('promo-summary').textContent = `১০ম → প্রাক্তন: ${toBn(n)} জন পাশ আউট হবে, ${toBn(total - n)} জন থেকে যাবে`;
+                    warn.classList.add('hidden');
+                    return;
+                }
+                document.getElementById('promo-summary').textContent = `${from} → ${to}: ${toBn(n)} জন প্রোমোশন পাবে, ${toBn(total - n)} জন থেকে যাবে`;
+                const msgs = [];
+                if (from === to) msgs.push('বর্তমান ও নতুন শ্রেণি একই — আলাদা শ্রেণি বাছাই করুন।');
+                const existing = db.students.filter(s => s.className === to && !promoChecked().includes(s.id)).length;
+                if (existing && from !== to) msgs.push(`${to} শ্রেণিতে এখন ${toBn(existing)} জন শিক্ষার্থী আছে। আগে ওই শ্রেণি প্রোমোট না করলে নতুন রোল তাদের পরের নম্বর থেকে শুরু হবে।`);
+                warn.classList.toggle('hidden', !msgs.length);
+                warn.innerHTML = msgs.join('<br>');
+            }
+            function confirmPromotion() {
+                const from = document.getElementById('promo-from').value, to = document.getElementById('promo-to').value;
+                const ids = promoChecked();
+                if (from === '১০ম') {
+                    if (!ids.length) { showToast('পাশ আউটের জন্য অন্তত একজন শিক্ষার্থী বাছাই করুন।', 'error'); return; }
+                    openConfirm('১০ম শ্রেণি খালি করুন', `${toBn(ids.length)} জন শিক্ষার্থীকে প্রাক্তন শিক্ষার্থী তালিকায় সরানো হবে এবং তারা ১০ম শ্রেণির তালিকা থেকে বাদ যাবে। পরে প্রয়োজনে ফিরিয়ে আনা যাবে।`, () => runPassout());
+                    return;
+                }
+                if (from === to) { showToast('বর্তমান ও নতুন শ্রেণি আলাদা হতে হবে।', 'error'); return; }
+                if (!ids.length) { showToast('প্রোমোশনের জন্য অন্তত একজন শিক্ষার্থী বাছাই করুন।', 'error'); return; }
+                openConfirm('শ্রেণি প্রোমোশন নিশ্চিত করুন', `${toBn(ids.length)} জন শিক্ষার্থীকে ${from} থেকে ${to} শ্রেণিতে প্রোমোশন দেওয়া হবে। পরে প্রয়োজনে "শেষ প্রোমোশন বাতিল" দিয়ে ফিরিয়ে আনা যাবে।`, () => runPromotion());
+            }
+            function runPromotion() {
+                const from = document.getElementById('promo-from').value, to = document.getElementById('promo-to').value;
+                const targetSec = document.getElementById('promo-target-sec').value, mode = document.getElementById('promo-roll-mode').value;
+                const ids = new Set(promoChecked());
+                const movers = db.students.filter(s => ids.has(s.id));
+                if (!movers.length || from === to) return;
+                // 1) keep a copy of the result before marks are cleared
+                let archived = false;
+                if (document.getElementById('promo-archive').checked && movers.some(s => promoHasMarks(s.id))) {
+                    const info = db.schoolInfo, name = info.examName || `${info.examType || 'পরীক্ষা'} ${info.examYear || ''}`.trim();
+                    if (!getArchive().some(a => a.name === name)) { archiveCurrentResults(); archived = true; }
+                }
+                // 2) log for undo
+                db.promotionLog = { at: new Date().toISOString(), from, to, moves: movers.map(s => ({ id: s.id, c: s.className, s: s.section, r: s.roll, m: db.marks[s.id] ? JSON.parse(JSON.stringify(db.marks[s.id])) : null })) };
+                // 3) merit order (before class changes)
+                const merit = {}; getClassRankedResults(from).forEach(r => { merit[r.student.id] = r.merit; });
+                // 4) group by new section and assign rolls
+                const groups = {};
+                movers.forEach(s => { const sec = targetSec === 'keep' ? s.section : targetSec; (groups[sec] = groups[sec] || []).push(s); });
+                Object.entries(groups).forEach(([sec, arr]) => {
+                    if (mode !== 'keep') {
+                        const base = Math.max(0, ...db.students.filter(x => x.className === to && x.section === sec && !ids.has(x.id)).map(x => Number(x.roll) || 0));
+                        const ordered = arr.slice().sort((a, b) => mode === 'merit' ? ((merit[a.id] || 9999) - (merit[b.id] || 9999)) || a.roll - b.roll
+                            : mode === 'name' ? String(a.nameBn).localeCompare(String(b.nameBn), 'bn') : a.roll - b.roll);
+                        ordered.forEach((s, i) => { s.roll = base + i + 1; });
+                    }
+                    arr.forEach(s => { s.className = to; s.section = sec; });
+                });
+                if (document.getElementById('promo-clear').checked) movers.forEach(s => { delete db.marks[s.id]; });
+                recordAuditLog(`শ্রেণি প্রোমোশন: ${from} → ${to} (${movers.length} জন)`);
+                saveDatabase();
+                closeModal('promotion-modal');
+                const f = document.getElementById('st-filter-class'); if (f) f.value = to;
+                renderStudentsTable(); renderDashboard();
+                showToast(`${toBn(movers.length)} জন শিক্ষার্থীকে ${from} থেকে ${to} শ্রেণিতে প্রোমোশন দেওয়া হয়েছে।${archived ? ' (আগের ফলাফল আর্কাইভে রাখা হয়েছে)' : ''}`);
+            }
+            function runPassout() {
+                const ids = new Set(promoChecked());
+                const movers = db.students.filter(s => s.className === '১০ম' && ids.has(s.id));
+                if (!movers.length) return;
+                let archived = false;
+                if (document.getElementById('promo-archive').checked && movers.some(s => promoHasMarks(s.id))) {
+                    const info = db.schoolInfo, name = info.examName || `${info.examType || 'পরীক্ষা'} ${info.examYear || ''}`.trim();
+                    if (!getArchive().some(a => a.name === name)) { archiveCurrentResults(); archived = true; }
+                }
+                const year = (document.getElementById('promo-year').value || '').trim() || String(new Date().getFullYear());
+                if (!Array.isArray(db.alumni)) db.alumni = [];
+                db.promotionLog = { kind: 'alumni', at: new Date().toISOString(), from: '১০ম', to: 'প্রাক্তন', moves: movers.map(s => ({ s: JSON.parse(JSON.stringify(s)), m: db.marks[s.id] ? JSON.parse(JSON.stringify(db.marks[s.id])) : null })) };
+                movers.forEach(s => {
+                    db.alumni.push({ id: s.id, y: year, at: new Date().toISOString().split('T')[0], s: JSON.parse(JSON.stringify(s)) });
+                });
+                db.students = db.students.filter(s => !ids.has(s.id) || s.className !== '১০ম');
+                movers.forEach(s => { delete db.marks[s.id]; });
+                recordAuditLog(`১০ম শ্রেণি পাশ আউট: ${movers.length} জন (${year})`);
+                saveDatabase();
+                closeModal('promotion-modal');
+                renderStudentsTable(); renderDashboard();
+                showToast(`${toBn(movers.length)} জন শিক্ষার্থীকে প্রাক্তন শিক্ষার্থী তালিকায় সরানো হয়েছে।${archived ? ' (ফলাফল আর্কাইভে রাখা হয়েছে)' : ''}`);
+            }
+            function openAlumniModal() {
+                renderAlumniList();
+                document.getElementById('alumni-modal').classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+            function alumniFiltered() {
+                const q = (document.getElementById('alumni-search')?.value || '').trim().toLowerCase();
+                return (db.alumni || []).filter(a => !q || String(a.s.nameBn).toLowerCase().includes(q) || String(a.s.code).toLowerCase().includes(q) || String(a.y).includes(q)).slice().sort((a, b) => String(b.y).localeCompare(String(a.y)) || a.s.roll - b.s.roll);
+            }
+            function renderAlumniList() {
+                const list = alumniFiltered();
+                const cnt = document.getElementById('alumni-bulk-count'); if (cnt) cnt.textContent = toBn(list.length);
+                document.getElementById('alumni-list').innerHTML = list.length ? list.map(a => `<tr class="hover:bg-slate-50"><td class="py-2 px-3 font-mono text-xs font-bold text-emerald-800">${escA(a.s.code)}</td><td class="py-2 px-3 font-semibold">${escA(a.s.nameBn)}</td><td class="py-2 px-3 text-xs">${escA(a.s.father || '-')}</td><td class="py-2 px-3 text-center text-xs font-bold">${escA(a.y)}</td><td class="py-2 px-3 text-right whitespace-nowrap"><button type="button" onclick="printAlumniTestimonial('${a.id}')" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-emerald-950"><i class="fas fa-certificate mr-1"></i> প্রশংসাপত্র</button> <button type="button" onclick="restoreAlumni('${a.id}')" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300">ফিরিয়ে আনুন</button> <button type="button" onclick="deleteAlumni('${a.id}')" class="text-xs font-bold px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300" title="স্থায়ীভাবে মুছুন"><i class="fas fa-trash"></i></button></td></tr>`).join('')
+                    : '<tr><td colspan="5" class="py-8 text-center text-slate-400">কোনো প্রাক্তন শিক্ষার্থী নেই।</td></tr>';
+            }
+            function alumniTestimonialOpts(a) { return { sessionYear: a.y, dob: a.s.dob || '' }; }
+            function printAlumniTestimonial(id) {
+                const a = (db.alumni || []).find(x => x.id === id); if (!a) return;
+                openPrintModal(`শিক্ষার্থীর প্রশংসাপত্র - ${a.s.nameBn}`, buildTestimonialHTML(a.s, alumniTestimonialOpts(a)));
+            }
+            function printAlumniTestimonialsBulk() {
+                const list = alumniFiltered();
+                if (!list.length) { showToast('প্রিন্ট করার মতো প্রাক্তন শিক্ষার্থী নেই।', 'error'); return; }
+                const pages = list.map((a, i) => `<div style="${i < list.length - 1 ? 'page-break-after:always; break-after:page;' : ''}">${buildTestimonialHTML(a.s, alumniTestimonialOpts(a))}</div>`).join('');
+                openPrintModal(`প্রশংসাপত্র - প্রাক্তন শিক্ষার্থী (${toBn(list.length)} জন)`, pages);
+            }
+            function restoreAlumni(id) {
+                const a = (db.alumni || []).find(x => x.id === id); if (!a) return;
+                const s = JSON.parse(JSON.stringify(a.s));
+                s.className = '১০ম';
+                const used = db.students.some(x => x.className === '১০ম' && x.section === s.section && Number(x.roll) === Number(s.roll));
+                if (used) s.roll = Math.max(0, ...db.students.filter(x => x.className === '১০ম' && x.section === s.section).map(x => Number(x.roll) || 0)) + 1;
+                db.students.push(s);
+                db.alumni = db.alumni.filter(x => x.id !== id);
+                recordAuditLog(`প্রাক্তন শিক্ষার্থী ফিরিয়ে আনা: ${s.nameBn}`);
+                saveDatabase(); renderAlumniList(); renderStudentsTable(); renderDashboard();
+                showToast(`${s.nameBn}-কে ১০ম শ্রেণিতে ফিরিয়ে আনা হয়েছে।`);
+            }
+            function deleteAlumni(id) {
+                const a = (db.alumni || []).find(x => x.id === id); if (!a) return;
+                openConfirm('প্রাক্তন শিক্ষার্থী মুছুন', `"${a.s.nameBn}"-এর তথ্য স্থায়ীভাবে মুছে ফেলা হবে। এটি আর ফেরানো যাবে না।`, () => {
+                    db.alumni = db.alumni.filter(x => x.id !== id);
+                    recordAuditLog(`প্রাক্তন শিক্ষার্থীর তথ্য মোছা হয়েছে: ${a.s.nameBn}`);
+                    saveDatabase(); renderAlumniList(); showToast('তথ্য মুছে ফেলা হয়েছে।', 'info');
+                });
+            }
+
+            function undoLastPromotion() {
+                const log = db.promotionLog;
+                if (!log || !log.moves || !log.moves.length) { showToast('বাতিল করার মতো কোনো প্রোমোশন নেই।', 'info'); return; }
+                openConfirm('শেষ প্রোমোশন বাতিল', `${log.from} → ${log.to} প্রোমোশন (${toBn(log.moves.length)} জন) বাতিল করে আগের শ্রেণি, শাখা, রোল ও নম্বর ফিরিয়ে আনা হবে।`, () => {
+                    let n = 0;
+                    if (log.kind === 'alumni') {
+                        log.moves.forEach(mv => {
+                            if (!db.students.some(x => x.id === mv.s.id)) { db.students.push(mv.s); if (mv.m) db.marks[mv.s.id] = mv.m; n++; }
+                            db.alumni = (db.alumni || []).filter(a => a.id !== mv.s.id);
+                        });
+                        recordAuditLog(`পাশ আউট বাতিল: ১০ম (${n} জন ফিরিয়ে আনা হয়েছে)`);
+                        db.promotionLog = null; saveDatabase(); closeModal('promotion-modal');
+                        renderStudentsTable(); renderDashboard();
+                        showToast(`${toBn(n)} জন শিক্ষার্থীকে ১০ম শ্রেণিতে ফিরিয়ে আনা হয়েছে।`);
+                        return;
+                    }
+                    log.moves.forEach(mv => {
+                        const s = db.students.find(x => x.id === mv.id); if (!s) return;
+                        s.className = mv.c; s.section = mv.s; s.roll = mv.r;
+                        if (mv.m) db.marks[s.id] = mv.m;
+                        n++;
+                    });
+                    recordAuditLog(`শ্রেণি প্রোমোশন বাতিল: ${log.from} → ${log.to} (${n} জন)`);
+                    db.promotionLog = null;
+                    saveDatabase();
+                    closeModal('promotion-modal');
+                    renderStudentsTable(); renderDashboard();
+                    showToast(`${toBn(n)} জন শিক্ষার্থীকে আগের শ্রেণিতে ফিরিয়ে আনা হয়েছে।`);
+                });
+            }
+
             function deleteStudent(id, name) {
                 openConfirm('শিক্ষার্থী মুছে ফেলুন', `আপনি কি নিশ্চিতভাবে "${name}"-এর সকল তথ্য মুছে ফেলতে চান?`, () => {
                     db.students = db.students.filter(s => s.id !== id);
@@ -4609,6 +4913,23 @@
                 openPrintModal(`শিক্ষার্থী আইডি কার্ড - ${s.nameBn}`, html);
             }
 
+            // student photos may still be an "img:code" reference (public visitors) -> fetch the real image
+            async function resolvePhoto(v) {
+                if (!v) return '';
+                if (String(v).startsWith('img:')) {
+                    if (typeof window.__resolveImage !== 'function') return '';
+                    try { return await window.__resolveImage(v); } catch (e) { return ''; }
+                }
+                return v;
+            }
+            function marksheetPhotoHTML(src, name) {
+                const safe = String(src || '').replace(/"/g, '&quot;');
+                const box = 'width:20mm; height:24mm; border-radius:1.5mm; flex-direction:column; align-items:center; justify-content:center; background:#f1f5f9;';
+                return src
+                    ? `<img src="${safe}" alt="${escA(name || '')}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" style="width:20mm; height:24mm; object-fit:cover; border:0.5mm solid #065f46; border-radius:1.5mm; display:block;"><div style="${box} display:none; border:0.4mm solid #065f46;" class="text-emerald-800"><i class="fas fa-user-graduate text-2xl"></i><span class="text-[9px] font-bold mt-1">ছবি</span></div>`
+                    : `<div style="${box} display:flex; border:0.4mm dashed #065f46;" class="text-emerald-800"><i class="fas fa-user-graduate text-2xl"></i><span class="text-[9px] font-bold mt-1 text-slate-600">শিক্ষার্থীর ছবি</span></div>`;
+            }
+
             window.superSignImg = function(heightMm) {
                 const i = (typeof db !== 'undefined' && db.schoolInfo) ? db.schoolInfo : {};
                 if (!i.superPhoto || i.superAuto === false) return '';
@@ -4741,8 +5062,11 @@
             }
 
             function printStudentTestimonial(studentId, customOpts = {}) {
-                const s = db.students.find(x => x.id === studentId);
+                const s = db.students.find(x => x.id === studentId) || ((db.alumni || []).find(a => a.id === studentId) || {}).s;
                 if (!s) return;
+                openPrintModal(`শিক্ষার্থীর প্রশংসাপত্র - ${s.nameBn}`, buildTestimonialHTML(s, customOpts));
+            }
+            function buildTestimonialHTML(s, customOpts = {}) {
                 const info = db.schoolInfo;
                 const todayBn = toBn(new Date().toLocaleDateString('bn-BD'));
                 const serialNo = `প্রশংসা/${toBn(info.year || '২০২৬')}/${toBn(Math.floor(100 + Math.random() * 899))}`;
@@ -4752,6 +5076,13 @@
                 if (!gpaText && db.marks[s.id]) {
                     const ev = evaluateStudentMarks(s.id);
                     if (ev.status === 'পাশ') gpaText = `GPA ${toBn(ev.gpa.toFixed(2))}`;
+                } else if (!gpaText) {
+                    // no live marks (e.g. alumni): use the newest saved result of this student
+                    const arcs = getArchive().slice().sort((a, b) => String(b.savedAt).localeCompare(String(a.savedAt)));
+                    for (const a of arcs) {
+                        const row = (a.rows || []).find(r => r.i === s.id);
+                        if (row) { if (row.u === 'পাশ') gpaText = `GPA ${toBn(Number(row.p).toFixed(2))}`; break; }
+                    }
                 }
                 const resultClause = gpaText
                     ? ` এবং <strong>${gpaText}</strong> ফলাফল অর্জন করিয়াছে।`
@@ -4809,64 +5140,58 @@
                         </div>
                     </div>
                 `;
-                openPrintModal(`শিক্ষার্থীর প্রশংসাপত্র - ${s.nameBn}`, html);
+                return html;
             }
 
-           function buildSingleAdmitCardHTML(s, opts = {}) {
-    const info = db.schoolInfo;
-    const examType = opts.examType || document.getElementById('res-exam-type')?.value || info.examType || 'বার্ষিক পরীক্ষা';
-    const examYear = opts.examYear || document.getElementById('res-exam-year')?.value || info.examYear || info.year || '২০২৬';
-    const examTitle = `${examType} ${examYear}`.trim();
-    const startDate = opts.startDate || '০২ ডিসেম্বর ২০২৬';
-    const roomInfo = opts.roomInfo || `${info.name} একাডেমিক ভবন`;
-
-    return `
-        <div class="border-2 border-emerald-950 rounded-xl p-3 bg-white break-inside-avoid">
-            <!-- Header with Student Photo -->
-            <div class="flex items-center justify-between gap-3 border-b border-emerald-900 pb-2 mb-2">
-                <div class="text-left min-w-0 flex-1">
-                    <h2 class="text-sm sm:text-base font-bold text-emerald-950 leading-tight truncate">${info.name}</h2>
-                    <p class="text-[10px] text-slate-600">${info.address} | স্থাপিত: ১৯৯৫ খ্রিঃ | EIIN: ${info.eiin}</p>
-                    <div class="mt-1 inline-flex items-center gap-1.5">
-                        <span class="bg-emerald-900 text-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full">পরীক্ষার প্রবেশপত্র</span>
-                        <span class="text-[11px] font-bold text-slate-800">${examTitle}</span>
-                    </div>
-                </div>
-                <div class="shrink-0 text-center">
-                    ${s.photo
-                        ? `<img src="${s.photo}" onerror="this.outerHTML='<div class=\\'w-16 h-20 rounded-lg bg-slate-100 border-2 border-emerald-800 flex flex-col items-center justify-center text-emerald-800 p-1\\'><i class=\\'fas fa-user-graduate text-xl\\'></i><span class=\\'text-[8px] font-bold mt-0.5\\'>ছবি</span></div>'" alt="${s.nameBn}" class="w-16 h-20 rounded-lg object-cover border-2 border-emerald-800 shadow-2xs">`
-                        : `<div class="w-16 h-20 rounded-lg bg-slate-100 border-2 border-dashed border-emerald-800 flex flex-col items-center justify-center text-emerald-800 p-1"><i class="fas fa-user-graduate text-xl"></i><span class="text-[8px] font-bold mt-0.5 text-slate-600">শিক্ষার্থীর ছবি</span></div>`
-                    }
+            function buildSingleAdmitCardHTML(s, opts = {}) {
+                const info = db.schoolInfo;
+                const examType = opts.examType || document.getElementById('res-exam-type')?.value || info.examType || 'বার্ষিক পরীক্ষা';
+                const examYear = opts.examYear || document.getElementById('res-exam-year')?.value || info.examYear || info.year || '২০২৬';
+                const examTitle = `${examType} ${examYear}`.trim();
+                const startDate = opts.startDate || '০২ ডিসেম্বর ২০২৬';
+                const roomInfo = opts.roomInfo || `${info.name} একাডেমিক ভবন`;
+                const pc = '-webkit-print-color-adjust:exact; print-color-adjust:exact;';
+                const field = (label, val, span2) => `<div style="display:grid; grid-template-columns:22mm 3mm 1fr; align-items:baseline; padding:1mm 0 0.8mm; border-bottom:0.25mm dotted #94a3b8;${span2 ? ' grid-column:span 2;' : ''}" class="text-[11px] leading-snug"><span class="text-slate-600">${label}</span><span class="text-slate-500">:</span><strong class="text-slate-950 break-words min-w-0">${val}</strong></div>`;
+                const photoBox = s.photo
+                    ? `<img src="${s.photo}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" alt="${s.nameBn}" style="width:25mm; height:30mm; object-fit:cover; border:0.5mm solid #065f46; border-radius:1.5mm; display:block;"><div style="width:25mm; height:30mm; display:none; border:0.4mm dashed #065f46; border-radius:1.5mm; flex-direction:column; align-items:center; justify-content:center; background:#f1f5f9;" class="text-emerald-800"><i class="fas fa-user-graduate text-xl"></i><span class="text-[8px] font-bold mt-0.5 text-slate-600">ছবি</span></div>`
+                    : `<div style="width:25mm; height:30mm; display:flex; border:0.4mm dashed #065f46; border-radius:1.5mm; flex-direction:column; align-items:center; justify-content:center; background:#f1f5f9;" class="text-emerald-800"><i class="fas fa-user-graduate text-xl"></i><span class="text-[8px] font-bold mt-0.5 text-slate-600">শিক্ষার্থীর ছবি</span></div>`;
+                return `
+        <div class="break-inside-avoid" style="border:0.6mm solid #064e3b; border-radius:3mm; overflow:hidden; background:#fff; ${pc}">
+            <div style="background:#064e3b; color:#fff; text-align:center; padding:2.2mm 4mm 2.4mm; ${pc}">
+                <h2 class="text-[15px] font-bold leading-tight">${info.name}</h2>
+                <p class="text-[9.5px] text-emerald-100 leading-snug mt-0.5">${info.address} | স্থাপিত: ১৯৯৫ খ্রিঃ | EIIN: ${info.eiin}</p>
+                <div style="display:inline-flex; align-items:center; gap:2.5mm; margin-top:1.2mm;">
+                    <span style="display:inline-flex; align-items:center; background:#fbbf24; color:#052e16; line-height:1.6; padding:0.3mm 3.2mm 0.5mm; border-radius:999px; ${pc}" class="text-[10.5px] font-bold">পরীক্ষার প্রবেশপত্র</span>
+                    <span class="text-[11px] font-bold text-amber-200">${examTitle}</span>
                 </div>
             </div>
+            <div style="height:0.8mm; background:#fbbf24; ${pc}"></div>
 
-            <!-- Student Details Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[11px] bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 mb-1.5">
-                <div class="flex justify-between"><span class="text-slate-600">পরীক্ষার্থীর নাম:</span><strong class="text-slate-950">${s.nameBn}</strong></div>
-                <div class="flex justify-between"><span class="text-slate-600">রোল নম্বর:</span><strong class="text-emerald-900">${toBn(s.roll)}</strong></div>
-                <div class="flex justify-between"><span class="text-slate-600">পিতার নাম:</span><strong>${s.father}</strong></div>
-                <div class="flex justify-between"><span class="text-slate-600">আইডি / শ্রেণি:</span><strong class="font-mono">${s.code} • ${s.className} (${s.section})</strong></div>
-                <div class="flex justify-between"><span class="text-slate-600">মাতার নাম:</span><strong>${s.mother}</strong></div>
-                <div class="flex justify-between"><span class="text-slate-600">কেন্দ্র ও শুরু:</span><strong>${roomInfo} | ${startDate}</strong></div>
+            <div style="display:grid; grid-template-columns:1fr 25mm; gap:5mm; padding:2.5mm 4.5mm 2mm; align-items:start;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; column-gap:6mm;">
+                    ${field('পরীক্ষার্থীর নাম', s.nameBn, true)}
+                    ${field('পিতার নাম', s.father)}
+                    ${field('মাতার নাম', s.mother)}
+                    ${field('শ্রেণি', `${s.className} (${s.section})`)}
+                    ${field('রোল নম্বর', `<span class="text-emerald-900 text-[12px]">${toBn(s.roll)}</span>`)}
+                    ${field('আইডি', `<span class="font-mono">${s.code}</span>`)}
+                    ${field('পরীক্ষা শুরু', startDate)}
+                    ${field('পরীক্ষা কেন্দ্র', roomInfo, true)}
+                </div>
+                <div style="text-align:center;">${photoBox}</div>
             </div>
 
-            <!-- Instructions -->
-            <div class="text-[10px] text-slate-700 bg-amber-50/70 border border-amber-200 rounded px-2 py-1 mb-2">
-                <strong>নির্দেশাবলী:</strong> পরীক্ষা শুরুর ১৫ মিনিট পূর্বে আসন গ্রহণ করতে হবে; প্রবেশপত্র ছাড়া প্রবেশ নিষিদ্ধ ও মোবাইল ফোন সম্পূর্ণ নিষিদ্ধ।
+            <div style="margin:0 4.5mm; padding:1.2mm 2.5mm; background:#fffbeb; border:0.3mm solid #fcd34d; border-radius:1.5mm; ${pc}" class="text-[9.5px] leading-snug text-slate-700">
+                <strong class="text-amber-900">নির্দেশাবলী:</strong> ১) পরীক্ষা শুরুর ১৫ মিনিট পূর্বে আসন গ্রহণ করতে হবে। ২) প্রবেশপত্র ছাড়া প্রবেশ নিষিদ্ধ। ৩) মোবাইল ফোন সম্পূর্ণ নিষিদ্ধ।
             </div>
 
-            <!-- Signatures -->
-            <div class="flex justify-between items-end pt-2 text-[10px] font-bold text-slate-800">
-                <div class="text-center">
-                    <div class="border-t border-slate-700 px-3 pt-0.5">শ্রেণি শিক্ষকের স্বাক্ষর</div>
-                </div>
-                <div class="text-center">
-                    <div class="border-t border-slate-800 px-4 pt-0.5 text-emerald-950">${info.headmaster} (সুপারিন্টেন্ডেন্ট)</div>
-                </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14mm; padding:1.5mm 9mm 3mm; align-items:end; text-align:center;" class="text-[10px] font-bold text-slate-800">
+                <div><div style="height:9mm;"></div><div style="border-top:0.3mm solid #334155; padding-top:0.6mm;">শ্রেণি শিক্ষকের স্বাক্ষর</div></div>
+                <div>${superSignImg(9) || '<div style="height:9mm;"></div>'}<div style="border-top:0.3mm solid #334155; padding-top:0.6mm;" class="text-emerald-950">${info.headmaster} (সুপারিন্টেন্ডেন্ট)</div></div>
             </div>
         </div>
     `;
-}
+            }
 
             function printStudentAdmitCard(studentId, customOpts = {}) {
                 const s = db.students.find(x => x.id === studentId);
@@ -5292,13 +5617,14 @@
             /* ================= ট্যাব ================= */
             function switchAttTab(tab) {
                 flushAttendanceDraft(); flushStaffDraft();
-                ['daily', 'monthly', 'student', 'absent', 'staff'].forEach(t => {
+                ['daily', 'monthly', 'holiday', 'student', 'absent', 'staff'].forEach(t => {
                     elx('att-view-' + t).classList.toggle('hidden', t !== tab);
                     const b = elx('att-tab-' + t);
                     b.className = 'shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ' + (t === tab ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100');
                 });
                 if (tab === 'daily') loadAttendanceSheet();
                 if (tab === 'monthly') initMonthlyReport();
+                if (tab === 'holiday') initHolidayTab();
                 if (tab === 'student') initStudentHistory();
                 if (tab === 'absent') initAbsentList();
                 if (tab === 'staff') loadStaffSheet();
@@ -5317,8 +5643,14 @@
             function attDateLabel(date) { const [, m, d] = date.split('-').map(Number); return `${toBn(d)} ${FEE_MONTHS[m - 1]}`; }
             function attDow(date) { const [y, m, d] = date.split('-').map(Number); return new Date(y, m - 1, d).getDay(); }
 
+            const ATT_FIXED_DAYS = [['02-21', 'শহীদ ও আন্তর্জাতিক মাতৃভাষা দিবস'], ['03-17', 'জাতির পিতার জন্মদিন ও জাতীয় শিশু দিবস'], ['03-26', 'মহান স্বাধীনতা ও জাতীয় দিবস'], ['04-14', 'পহেলা বৈশাখ'], ['05-01', 'মে দিবস'], ['12-16', 'মহান বিজয় দিবস'], ['12-25', 'বড়দিন']];
+            function initHolidayTab() {
+                const m = elx('att-hol-month');
+                if (!m.value) m.value = todayLocal().slice(0, 7);
+                renderHolidayPanel();
+            }
             function renderHolidayPanel() {
-                const ymEl = elx('att-m-month'); if (!ymEl || !ymEl.value) return;
+                const ymEl = elx('att-hol-month'); if (!ymEl || !ymEl.value) return;
                 const ym = ymEl.value, wk = attWeeklyOff();
                 elx('att-hol-wk').innerHTML = [5, 6, 0, 1, 2, 3, 4].map(i => `<label class="flex items-center gap-1 text-xs font-semibold text-slate-700 cursor-pointer"><input type="checkbox" ${wk.includes(i) ? 'checked' : ''} onchange="toggleWeeklyOff(${i}, this.checked)" class="w-4 h-4 accent-emerald-700"> ${ATT_DOW[i]}</label>`).join('');
                 const first = `${ym}-01`, last = `${ym}-${attPad(attDaysInMonth(ym))}`;
@@ -5327,14 +5659,23 @@
                 const en = elx('att-hol-end'); if (en.value && en.value.slice(0, 7) !== ym) en.value = '';
                 const hols = attHolidays();
                 const keys = Object.keys(hols).filter(k => k.startsWith(ym + '-')).sort();
-                elx('att-hol-list').innerHTML = keys.length ? keys.map(k => `<span class="inline-flex items-center gap-1.5 bg-white border border-amber-300 text-amber-900 text-xs font-bold rounded-full pl-3 pr-1.5 py-1">${attDateLabel(k)} (${ATT_DOW[attDow(k)]}) — ${escA(hols[k])}<button type="button" onclick="removeMonthlyHoliday('${k}')" class="w-5 h-5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px]" title="মুছুন"><i class="fas fa-times"></i></button></span>`).join('')
+                elx('att-hol-list').innerHTML = keys.length ? keys.map(k => `<span class="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold rounded-full pl-3 pr-1.5 py-1">${attDateLabel(k)} (${ATT_DOW[attDow(k)]}) — ${escA(hols[k])}<button type="button" onclick="removeMonthlyHoliday('${k}')" class="w-5 h-5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px]" title="মুছুন"><i class="fas fa-times"></i></button></span>`).join('')
                     : '<span class="text-xs text-slate-500">এই মাসে কোনো বিশেষ ছুটির দিবস যোগ করা হয়নি।</span>';
+                const mm = ym.slice(5);
+                const sug = ATT_FIXED_DAYS.filter(([md]) => md.startsWith(mm + '-') && !hols[`${ym.slice(0, 4)}-${md}`]);
+                elx('att-hol-suggest').innerHTML = sug.map(([md, nm]) => `<button type="button" onclick="addSuggestedHoliday('${ym.slice(0, 4)}-${md}', this.dataset.n)" data-n="${escA(nm)}" class="text-[11px] font-bold bg-white border border-dashed border-amber-400 text-amber-800 hover:bg-amber-50 rounded-full px-3 py-1"><i class="fas fa-plus mr-1"></i> ${attDateLabel(ym.slice(0, 4) + '-' + md)} — ${escA(nm)}</button>`).join('');
             }
+            function refreshHolidayDependents() {
+                renderHolidayPanel();
+                try { if (elx('att-m-class').options.length && elx('att-m-month').value) renderMonthlyReport(); } catch (e) {}
+                try { if (elx('staff-m-month').value) renderStaffMonthly(); } catch (e) {}
+            }
+            function addSuggestedHoliday(date, name) { attHolidays()[date] = name; saveDatabase(); refreshHolidayDependents(); }
             function addMonthlyHoliday() {
                 const start = elx('att-hol-date').value, end = elx('att-hol-end').value || start;
-                if (!start) return;
+                if (!start) { showToast('ছুটির তারিখ নির্বাচন করুন।', 'error'); return; }
+                if (end < start) { showToast('শেষ তারিখ শুরুর তারিখের আগে হতে পারে না।', 'error'); return; }
                 const name = (elx('att-hol-name').value || '').trim() || 'ছুটি';
-                if (end < start) return;
                 const hols = attHolidays();
                 const [y, m, d] = start.split('-').map(Number);
                 let n = 0;
@@ -5347,13 +5688,14 @@
                 elx('att-hol-name').value = ''; elx('att-hol-end').value = '';
                 saveDatabase();
                 if (typeof recordAuditLog === 'function') recordAuditLog(`ছুটির দিবস যোগ: ${name} (${attDateLabel(start)}${end !== start ? ' – ' + attDateLabel(end) : ''}, ${toBn(n)} দিন)`);
-                renderMonthlyReport();
+                showToast(`"${name}" — ${toBn(n)} দিনের ছুটি যোগ হয়েছে।`);
+                refreshHolidayDependents();
             }
-            function removeMonthlyHoliday(date) { delete attHolidays()[date]; saveDatabase(); renderMonthlyReport(); }
+            function removeMonthlyHoliday(date) { delete attHolidays()[date]; saveDatabase(); refreshHolidayDependents(); }
             function toggleWeeklyOff(dow, on) {
                 const wk = attWeeklyOff(), i = wk.indexOf(dow);
                 if (on && i < 0) wk.push(dow); else if (!on && i >= 0) wk.splice(i, 1);
-                saveDatabase(); renderMonthlyReport();
+                saveDatabase(); refreshHolidayDependents();
             }
 
             function computeMonthlyReport(cls, sec, ym) {
@@ -5425,7 +5767,6 @@
             async function renderMonthlyReport() {
                 const cls = elx('att-m-class').value, sec = elx('att-m-section').value, ym = elx('att-m-month').value;
                 if (!ym) return;
-                renderHolidayPanel();
                 elx('att-m-out').innerHTML = '<div class="py-8 text-center text-slate-400 text-sm">লোড হচ্ছে...</div>';
                 await ensureAttMonths([ym], true);
                 elx('att-m-out').innerHTML = monthlyReportHTML(cls, sec, ym, false);
@@ -5692,20 +6033,35 @@
             function staffMonthlyHTML(ym, forPrint) {
                 if (!db.teachers.length) return '';
                 const nDays = attDaysInMonth(ym);
-                const days = Array.from({ length: nDays }, (_, i) => { const date = `${ym}-${attPad(i + 1)}`; return { d: i + 1, e: db.staffAttendance[date] || null }; });
+                const hols = attHolidays(), wk = attWeeklyOff();
+                const days = Array.from({ length: nDays }, (_, i) => {
+                    const date = `${ym}-${attPad(i + 1)}`, dow = attDow(date), hol = hols[date] || null, weekly = wk.includes(dow);
+                    return { d: i + 1, date, dow, hol, weekly, off: !!hol || weekly, e: db.staffAttendance[date] || null };
+                });
                 const bd = forPrint ? 'border border-slate-500' : 'border border-slate-200';
+                const pc = '-webkit-print-color-adjust:exact; print-color-adjust:exact;';
+                const offBg = (forPrint ? 'background:#d1d5db;' : 'background:#e2e8f0;') + pc;
                 const cell = (s) => s === 'present' ? '<span class="text-emerald-700 font-bold">উ</span>' : s === 'absent' ? '<span class="text-rose-600 font-bold">অ</span>' : s === 'leave' ? '<span class="text-amber-600 font-bold">ছু</span>' : '';
                 const rows = db.teachers.map(t => {
                     let p = 0, a = 0, l = 0;
                     const marks = days.map(dy => { const s = attStatusOf(dy.e, t.id); if (s === 'present') p++; else if (s === 'absent') a++; else if (s === 'leave') l++; return s; });
                     const total = p + a + l;
-                    return `<tr><td class="${bd} py-1 px-2 whitespace-nowrap font-semibold">${escA(t.name)}</td>${marks.map(m => `<td class="${bd} py-1 px-0.5 text-center">${cell(m)}</td>`).join('')}
+                    return `<tr><td class="${bd} py-1 px-2 whitespace-nowrap font-semibold">${escA(t.name)}</td>${marks.map((m, i) => `<td class="${bd} py-1 px-0.5 text-center" style="${days[i].off ? offBg : ''}">${cell(m)}</td>`).join('')}
                         <td class="${bd} py-1 px-1 text-center font-bold text-emerald-700">${toBn(p)}</td><td class="${bd} py-1 px-1 text-center font-bold text-rose-600">${toBn(a)}</td><td class="${bd} py-1 px-1 text-center font-bold text-amber-600">${toBn(l)}</td>
                         <td class="${bd} py-1 px-1.5 text-center font-bold">${total ? toBn(Math.round((p / total) * 1000) / 10) + '%' : '-'}</td></tr>`;
                 }).join('');
-                return `<div class="overflow-x-auto"><table class="border-collapse ${forPrint ? 'text-[8px]' : 'text-[11px]'} w-full"><thead><tr class="${forPrint ? 'bg-slate-200' : 'bg-slate-800 text-white'}">
-                    <th class="${bd} py-1 px-2 text-left">নাম</th>${days.map(d => `<th class="${bd} py-1 px-0.5 text-center ${d.e ? '' : 'opacity-50'}" style="min-width:1.2rem">${toBn(d.d)}</th>`).join('')}
-                    <th class="${bd} py-1 px-1">উ</th><th class="${bd} py-1 px-1">অ</th><th class="${bd} py-1 px-1">ছু</th><th class="${bd} py-1 px-1.5">হার</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+                const hb = forPrint ? 'bg-slate-200' : 'bg-slate-800 text-white', sb = forPrint ? 'bg-slate-100' : 'bg-slate-100 text-slate-800';
+                const head = `<tr class="${hb}"><th class="${bd} py-1 px-2 text-left whitespace-nowrap">নাম / তারিখ</th>${days.map(d => `<th class="${bd} py-1 px-0.5 text-center ${d.e || d.off ? '' : 'opacity-50'}" style="min-width:1.2rem;${d.off ? offBg + (forPrint ? '' : 'color:#0f172a;') : ''}">${toBn(d.d)}</th>`).join('')}
+                    <th rowspan="3" class="${bd} py-1 px-1">উ</th><th rowspan="3" class="${bd} py-1 px-1">অ</th><th rowspan="3" class="${bd} py-1 px-1">ছু</th><th rowspan="3" class="${bd} py-1 px-1.5">হার</th></tr>
+                    <tr class="${sb}"><th class="${bd} py-0.5 px-2 text-right">বার</th>${days.map(d => `<th class="${bd} py-0.5 px-0.5 text-center font-semibold ${d.off ? 'text-rose-700' : ''}" style="${d.off ? offBg : ''}">${ATT_DOW[d.dow]}</th>`).join('')}</tr>
+                    <tr class="${sb}"><th class="${bd} py-0.5 px-2 text-right whitespace-nowrap">ছুটির দিবস</th>${days.map(d => d.off
+                        ? `<th class="${bd} px-0 py-1 text-center align-top" style="${offBg}"><div style="writing-mode:vertical-rl; margin:0 auto; max-height:26mm; overflow:hidden; line-height:1.15; font-weight:700; color:#9f1239;">${escA(d.hol || 'ছুটি')}</div></th>`
+                        : `<th class="${bd}" style="height:3mm;"></th>`).join('')}</tr>`;
+                const holList = days.filter(d => d.hol).map(d => `${attDateLabel(d.date)} (${ATT_DOW[d.dow]}) — ${escA(d.hol)}`);
+                const wkNames = wk.slice().sort((a, b) => a - b).map(i => ATT_DOW[i]).join(', ');
+                const tc = forPrint ? 'text-slate-800' : 'text-slate-600';
+                const note = `<div class="text-xs font-semibold mt-2 ${tc}"><span class="font-bold">ছুটির দিবস:</span> ${holList.length ? holList.join(' ; ') : 'কোনো বিশেষ দিবস নেই'}${wkNames ? ` &nbsp;|&nbsp; <span class="font-bold">সাপ্তাহিক ছুটি:</span> ${wkNames}` : ''} &nbsp;|&nbsp; ছুটি: ${toBn(days.filter(d => d.off).length)} দিন, কর্মদিবস: ${toBn(days.filter(d => !d.off).length)} দিন</div>`;
+                return `<div class="overflow-x-auto"><table class="border-collapse ${forPrint ? 'text-[8px]' : 'text-[11px]'} w-full"><thead>${head}</thead><tbody>${rows}</tbody></table></div>${note}`;
             }
             async function renderStaffMonthly() {
                 const ym = elx('staff-m-month').value;
@@ -5976,7 +6332,7 @@
                 return t ? { pct: Math.round((p / t) * 100), date: latest } : null;
             }
             function refreshAttendanceTab() {
-                const t = ['daily', 'monthly', 'student', 'absent', 'staff'].find(x => !elx('att-view-' + x).classList.contains('hidden')) || 'daily';
+                const t = ['daily', 'monthly', 'holiday', 'student', 'absent', 'staff'].find(x => !elx('att-view-' + x).classList.contains('hidden')) || 'daily';
                 switchAttTab(t);
             }
 
@@ -6618,9 +6974,10 @@
                 downloadFile(csv, `Result_${cls}.csv`, 'text/csv;charset=utf-8;');
             }
 
-           function printMarksheet(studentId) {
+           async function printMarksheet(studentId) {
     const st = db.students.find(s => s.id === studentId);
     if (!st) return;
+    const photoSrc = await resolvePhoto(st.photo);
     const ranked = getClassRankedResults(st.className);
     const res = ranked.find(r => r.student.id === studentId);
     const info = db.schoolInfo;
@@ -6647,10 +7004,7 @@
                     <p class="text-sm font-bold text-slate-800 mt-1">${info.examName}</p>
                 </div>
                 <div class="w-24 shrink-0 flex justify-end">
-                    ${st.photo
-                        ? `<img src="${st.photo}" onerror="this.outerHTML='<div class=\\'w-20 h-24 rounded-lg bg-slate-100 border-2 border-emerald-800 flex flex-col items-center justify-center text-emerald-800 p-1\\'><i class=\\'fas fa-user-graduate text-2xl\\'></i><span class=\\'text-[9px] font-bold mt-1\\'>ছবি</span></div>'" alt="${st.nameBn}" class="w-20 h-24 rounded-lg object-cover border-2 border-emerald-800 shadow-xs">`
-                        : `<div class="w-20 h-24 rounded-lg bg-slate-100 border-2 border-dashed border-emerald-800 flex flex-col items-center justify-center text-emerald-800 p-1"><i class="fas fa-user-graduate text-2xl"></i><span class="text-[9px] font-bold mt-1 text-slate-600">শিক্ষার্থীর ছবি</span></div>`
-                    }
+                    ${marksheetPhotoHTML(photoSrc, st.nameBn)}
                 </div>
             </div>
             <div class="grid grid-cols-12 gap-4 mb-5 text-xs">
@@ -7268,22 +7622,24 @@
                     </div>`;
                 openPrintModal(`ফলাফল তালিকা - ${entry.name}`, html);
             }
-            function printArchiveMarksheet(entryId, studentId) {
+            async function printArchiveMarksheet(entryId, studentId) {
                 const entry = getArchive().find(a => a.id === entryId);
                 const r = entry && entry.rows ? entry.rows.find(x => x.i === studentId) : null;
                 if (!entry || !r) return;
                 const info = db.schoolInfo;
+                const stNow = (db.students || []).find(x => x.id === r.i);
+                const photoSrc = await resolvePhoto(stNow && stNow.photo);
                 const classRows = entry.rows.filter(x => x.k === r.k);
                 const highest = entry.subjects.map((s, i) => Math.max(0, ...classRows.map(x => x.v[i] || 0)));
                 const totalFull = entry.subjects.reduce((acc, s) => acc + Number(s.fullMarks || 0), 0);
                 const html = `
                     <div class="border-4 border-double border-emerald-950 p-5 sm:p-7">
-                        <div class="text-center border-b-2 border-emerald-900 pb-3 mb-4">
+                        <div class="flex items-start justify-between gap-4 border-b-2 border-emerald-900 pb-3 mb-4"><div class="w-24 shrink-0"></div><div class="flex-1 text-center">
                             <h1 class="text-2xl font-bold text-emerald-950">${escA(info.name)}</h1>
                             <p class="text-xs text-slate-700">${escA(info.address)} | EIIN: ${escA(info.eiin)}</p>
                             <div class="inline-block bg-emerald-900 text-white text-xs font-bold px-4 py-1 rounded-full mt-2">একাডেমিক ট্রান্সক্রিপ্ট / নম্বরপত্র (ACADEMIC TRANSCRIPT)</div>
                             <p class="text-sm font-bold text-slate-800 mt-1">${escA(entry.name)}</p>
-                        </div>
+                        </div><div class="w-24 shrink-0 flex justify-end">${marksheetPhotoHTML(photoSrc, r.n)}</div></div>
                         <div class="bg-slate-50 border border-slate-300 rounded-lg p-3 flex flex-col divide-y divide-slate-200 text-xs mb-5">
                             <div style="display:grid; grid-template-columns: 6.5rem 0.8rem 1fr; align-items:baseline; padding:3px 0;"><span class="text-slate-600">শিক্ষার্থীর নাম</span><span class="text-slate-500">:</span><strong class="text-sm">${escA(r.n)}</strong></div>
                             <div style="display:grid; grid-template-columns: 6.5rem 0.8rem 1fr; align-items:baseline; padding:3px 0;"><span class="text-slate-600">পিতার নাম</span><span class="text-slate-500">:</span><strong>${escA(r.f || '-')}</strong></div>
@@ -8041,6 +8397,29 @@
             window.refreshAttendanceTab = refreshAttendanceTab;
             window.renderMonthlyReport = renderMonthlyReport;
             window.printMonthlyReport = printMonthlyReport;
+            window.openPromotionModal = openPromotionModal;
+            window.promoFromChanged = promoFromChanged;
+            window.renderPromotionList = renderPromotionList;
+            window.promoSelectAll = promoSelectAll;
+            window.promoSelectPassed = promoSelectPassed;
+            window.promoUpdateSummary = promoUpdateSummary;
+            window.confirmPromotion = confirmPromotion;
+            window.runPromotion = runPromotion;
+            window.undoLastPromotion = undoLastPromotion;
+            window.runPassout = runPassout;
+            window.openAlumniModal = openAlumniModal;
+            window.renderAlumniList = renderAlumniList;
+            window.restoreAlumni = restoreAlumni;
+            window.deleteAlumni = deleteAlumni;
+            window.printAlumniTestimonial = printAlumniTestimonial;
+            window.printAlumniTestimonialsBulk = printAlumniTestimonialsBulk;
+            window.printAllClassesMonthly = printAllClassesMonthly;
+            window.addMonthlyHoliday = addMonthlyHoliday;
+            window.removeMonthlyHoliday = removeMonthlyHoliday;
+            window.toggleWeeklyOff = toggleWeeklyOff;
+            window.addSuggestedHoliday = addSuggestedHoliday;
+            window.renderHolidayPanel = renderHolidayPanel;
+            window.initHolidayTab = initHolidayTab;
             window.fillHistoryStudents = fillHistoryStudents;
             window.renderStudentHistory = renderStudentHistory;
             window.printStudentHistory = printStudentHistory;
@@ -8363,6 +8742,7 @@
             };
             (obj.students || []).forEach(o => visit(o, "photo"));
             (obj.teachers || []).forEach(o => visit(o, "photo"));
+            (obj.alumni || []).forEach(a => visit(a.s, "photo"));
             if (obj.schoolInfo) visit(obj.schoolInfo, "presidentPhoto");
             if (obj.schoolInfo) visit(obj.schoolInfo, "superPhoto");
             (obj.galleryPhotos || []).forEach(o => visit(o, "url"));
@@ -8428,6 +8808,7 @@
             (obj.galleryPhotos || []).forEach(o => fix(o, "url"));
             if (all) {
                 (obj.students || []).forEach(o => fix(o, "photo"));
+                (obj.alumni || []).forEach(a => fix(a.s, "photo"));
                 (obj.resultArchive || []).forEach(e => {
                     if (e && e.remote && !Array.isArray(e.rows)) {
                         tasks.push(async () => { const full = await getArchiveEntry(e.id); if (full) Object.assign(e, full); });
@@ -8531,6 +8912,11 @@
         }
 
         // used by the website result search & the admin archive tab
+        window.__resolveImage = async function(v) {
+            if (typeof v !== "string" || !v) return "";
+            if (!v.startsWith("img:")) return v;
+            return (await getImage(v.slice(4))) || "";
+        };
         window.__ensureArchiveRows = async function(id) {
             const d = typeof window.__getCurrentDb === "function" ? window.__getCurrentDb() : null;
             const entry = d && (d.resultArchive || []).find(e => e.id === id);
@@ -9127,7 +9513,7 @@
         };
     }
     const EDIT = {
-        students: ['saveStudent', 'deleteStudent'],
+        students: ['saveStudent', 'deleteStudent', 'confirmPromotion', 'runPromotion', 'undoLastPromotion', 'runPassout', 'restoreAlumni', 'deleteAlumni'],
         teachers: ['saveTeacher', 'deleteTeacher'],
         attendance: ['setStudentAttendance', 'markAllAttendance', 'updateAttendanceNote', 'saveAttendanceSheet', 'setStaffAttendance', 'markAllStaffAttendance', 'saveStaffAttendance', 'updateStaffNote', 'openAttendanceScanner', 'undoLastScan', 'addMonthlyHoliday', 'removeMonthlyHoliday', 'toggleWeeklyOff'],
         results: ['archiveCurrentResults', 'saveStudentMarks', 'addExamSubject', 'removeExamSubject', 'setMarksEntryMode', 'updateExamName', 'syncExamTitleFromControls'],
