@@ -5819,7 +5819,7 @@
                     <tr class="${forPrint ? 'bg-slate-100' : 'bg-slate-100 text-slate-800'}">
                     <th colspan="2" class="${bd} py-0.5 px-2 text-right whitespace-nowrap">ছুটির দিবস</th>
                     ${r.days.map((d, i) => merged[i]
-                        ? `<th rowspan="${r.rows.length + 1}" class="${bd} px-0 text-center align-middle" style="${offBg}"><div style="writing-mode:vertical-rl; margin:0 auto; line-height:1.2; font-weight:700; color:#9f1239; white-space:nowrap;">${escA(d.hol || 'ছুটি')}</div></th>`
+                        ? `<th rowspan="${r.rows.length + 1}" class="${bd} text-center" style="${offBg} position:relative; padding:0; width:1.2rem; min-width:1.2rem;"><div style="position:absolute; top:1mm; bottom:1mm; left:0; right:0; display:flex; align-items:center; justify-content:center; overflow:hidden;"><span style="writing-mode:vertical-rl; max-height:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.2; font-weight:700; font-size:0.92em; color:#9f1239;">${escA(d.hol || 'ছুটি')}</span></div></th>`
                         : `<th class="${bd}" style="height:3mm;${d.off ? offBg : ''}"></th>`).join('')}</tr>`;
                 const body = r.rows.map(x => `<tr>
                     <td class="${bd} py-1 px-1.5 text-center font-semibold">${toBn(x.st.roll)}</td>
@@ -6133,7 +6133,7 @@
                     <th rowspan="3" class="${bd} py-1 px-1">উ</th><th rowspan="3" class="${bd} py-1 px-1">অ</th><th rowspan="3" class="${bd} py-1 px-1">ছু</th><th rowspan="3" class="${bd} py-1 px-1.5">হার</th></tr>
                     <tr class="${sb}"><th class="${bd} py-0.5 px-2 text-right">বার</th>${days.map(d => `<th class="${bd} py-0.5 px-0.5 text-center font-semibold ${d.off ? 'text-rose-700' : ''}" style="${d.off ? offBg : ''}">${ATT_DOW[d.dow]}</th>`).join('')}</tr>
                     <tr class="${sb}"><th class="${bd} py-0.5 px-2 text-right whitespace-nowrap">ছুটির দিবস</th>${days.map((d, i) => merged[i]
-                        ? `<th rowspan="${data.length + 1}" class="${bd} px-0 text-center align-middle" style="${offBg}"><div style="writing-mode:vertical-rl; margin:0 auto; line-height:1.2; font-weight:700; color:#9f1239; white-space:nowrap;">${escA(d.hol || 'ছুটি')}</div></th>`
+                        ? `<th rowspan="${data.length + 1}" class="${bd} text-center" style="${offBg} position:relative; padding:0; width:1.2rem; min-width:1.2rem;"><div style="position:absolute; top:1mm; bottom:1mm; left:0; right:0; display:flex; align-items:center; justify-content:center; overflow:hidden;"><span style="writing-mode:vertical-rl; max-height:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.2; font-weight:700; font-size:0.92em; color:#9f1239;">${escA(d.hol || 'ছুটি')}</span></div></th>`
                         : `<th class="${bd}" style="height:3mm;${d.off ? offBg : ''}"></th>`).join('')}</tr>`;
                 const holList = days.filter(d => d.hol).map(d => `${attDateLabel(d.date)} (${ATT_DOW[d.dow]}) — ${escA(d.hol)}`);
                 const wkNames = wk.slice().sort((a, b) => a - b).map(i => ATT_DOW[i]).join(', ');
