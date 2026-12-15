@@ -4930,6 +4930,7 @@
                     : `<div style="${box} display:flex; border:0.4mm dashed #065f46;" class="text-emerald-800"><i class="fas fa-user-graduate text-2xl"></i><span class="text-[9px] font-bold mt-1 text-slate-600">শিক্ষার্থীর ছবি</span></div>`;
             }
 
+            window.isPublicSite = function() { const w = document.getElementById('public-website-view'); return !!w && !w.classList.contains('hidden'); };
             window.superSignImg = function(heightMm) {
                 const i = (typeof db !== 'undefined' && db.schoolInfo) ? db.schoolInfo : {};
                 if (!i.superPhoto || i.superAuto === false) return '';
@@ -5735,6 +5736,7 @@
                 const pc = '-webkit-print-color-adjust:exact; print-color-adjust:exact;';
                 const offBg = (forPrint ? 'background:#d1d5db;' : 'background:#e2e8f0;') + pc;
                 const hbg = forPrint ? 'bg-slate-200' : 'bg-slate-800 text-white';
+                const merged = r.days.map((d, i) => d.off && r.rows.every(x => !x.marks[i]));
                 const head = `<tr class="${hbg}">
                     <th class="${bd} py-1 px-1.5 text-center">রোল</th><th class="${bd} py-1 px-2 text-left whitespace-nowrap">নাম / তারিখ</th>
                     ${r.days.map(d => `<th class="${bd} py-1 px-0.5 text-center ${d.taken || d.off ? '' : 'opacity-50'}" style="min-width:1.2rem;${d.off ? offBg + (forPrint ? '' : 'color:#0f172a;') : ''}">${toBn(d.d)}</th>`).join('')}
@@ -5744,13 +5746,13 @@
                     ${r.days.map(d => `<th class="${bd} py-0.5 px-0.5 text-center font-semibold ${d.off ? 'text-rose-700' : ''}" style="${d.off ? offBg : ''}">${ATT_DOW[d.dow]}</th>`).join('')}</tr>
                     <tr class="${forPrint ? 'bg-slate-100' : 'bg-slate-100 text-slate-800'}">
                     <th colspan="2" class="${bd} py-0.5 px-2 text-right whitespace-nowrap">ছুটির দিবস</th>
-                    ${r.days.map(d => d.off
-                        ? `<th class="${bd} px-0 py-1 text-center align-top" style="${offBg}"><div style="writing-mode:vertical-rl; margin:0 auto; max-height:26mm; overflow:hidden; line-height:1.15; font-weight:700; color:#9f1239;">${escA(d.hol || 'ছুটি')}</div></th>`
-                        : `<th class="${bd}" style="height:3mm;"></th>`).join('')}</tr>`;
+                    ${r.days.map((d, i) => merged[i]
+                        ? `<th rowspan="${r.rows.length + 1}" class="${bd} px-0 text-center align-middle" style="${offBg}"><div style="writing-mode:vertical-rl; margin:0 auto; line-height:1.2; font-weight:700; color:#9f1239; white-space:nowrap;">${escA(d.hol || 'ছুটি')}</div></th>`
+                        : `<th class="${bd}" style="height:3mm;${d.off ? offBg : ''}"></th>`).join('')}</tr>`;
                 const body = r.rows.map(x => `<tr>
                     <td class="${bd} py-1 px-1.5 text-center font-semibold">${toBn(x.st.roll)}</td>
                     <td class="${bd} py-1 px-2 whitespace-nowrap font-semibold">${escA(x.st.nameBn)}${sec === 'all' ? ` <span class="text-slate-400">(${escA(x.st.section)})</span>` : ''}</td>
-                    ${x.marks.map((m, i) => `<td class="${bd} py-1 px-0.5 text-center" style="${r.days[i].off ? offBg : ''}">${cell(m)}</td>`).join('')}
+                    ${x.marks.map((m, i) => merged[i] ? '' : `<td class="${bd} py-1 px-0.5 text-center" style="${r.days[i].off ? offBg : ''}">${cell(m)}</td>`).join('')}
                     <td class="${bd} py-1 px-1 text-center font-bold text-emerald-700">${toBn(x.p)}</td><td class="${bd} py-1 px-1 text-center font-bold text-rose-600">${toBn(x.a)}</td><td class="${bd} py-1 px-1 text-center font-bold text-amber-600">${toBn(x.l)}</td>
                     <td class="${bd} py-1 px-1.5 text-center font-bold">${x.pct === null ? '-' : toBn(x.pct) + '%'}</td></tr>`).join('');
                 const avg = r.rows.filter(x => x.pct !== null);
@@ -6042,21 +6044,25 @@
                 const pc = '-webkit-print-color-adjust:exact; print-color-adjust:exact;';
                 const offBg = (forPrint ? 'background:#d1d5db;' : 'background:#e2e8f0;') + pc;
                 const cell = (s) => s === 'present' ? '<span class="text-emerald-700 font-bold">উ</span>' : s === 'absent' ? '<span class="text-rose-600 font-bold">অ</span>' : s === 'leave' ? '<span class="text-amber-600 font-bold">ছু</span>' : '';
-                const rows = db.teachers.map(t => {
+                const data = db.teachers.map(t => {
                     let p = 0, a = 0, l = 0;
                     const marks = days.map(dy => { const s = attStatusOf(dy.e, t.id); if (s === 'present') p++; else if (s === 'absent') a++; else if (s === 'leave') l++; return s; });
-                    const total = p + a + l;
-                    return `<tr><td class="${bd} py-1 px-2 whitespace-nowrap font-semibold">${escA(t.name)}</td>${marks.map((m, i) => `<td class="${bd} py-1 px-0.5 text-center" style="${days[i].off ? offBg : ''}">${cell(m)}</td>`).join('')}
-                        <td class="${bd} py-1 px-1 text-center font-bold text-emerald-700">${toBn(p)}</td><td class="${bd} py-1 px-1 text-center font-bold text-rose-600">${toBn(a)}</td><td class="${bd} py-1 px-1 text-center font-bold text-amber-600">${toBn(l)}</td>
-                        <td class="${bd} py-1 px-1.5 text-center font-bold">${total ? toBn(Math.round((p / total) * 1000) / 10) + '%' : '-'}</td></tr>`;
+                    return { t, marks, p, a, l };
+                });
+                const merged = days.map((d, i) => d.off && data.every(x => !x.marks[i]));
+                const rows = data.map(x => {
+                    const total = x.p + x.a + x.l;
+                    return `<tr><td class="${bd} py-1 px-2 whitespace-nowrap font-semibold">${escA(x.t.name)}</td>${x.marks.map((m, i) => merged[i] ? '' : `<td class="${bd} py-1 px-0.5 text-center" style="${days[i].off ? offBg : ''}">${cell(m)}</td>`).join('')}
+                        <td class="${bd} py-1 px-1 text-center font-bold text-emerald-700">${toBn(x.p)}</td><td class="${bd} py-1 px-1 text-center font-bold text-rose-600">${toBn(x.a)}</td><td class="${bd} py-1 px-1 text-center font-bold text-amber-600">${toBn(x.l)}</td>
+                        <td class="${bd} py-1 px-1.5 text-center font-bold">${total ? toBn(Math.round((x.p / total) * 1000) / 10) + '%' : '-'}</td></tr>`;
                 }).join('');
                 const hb = forPrint ? 'bg-slate-200' : 'bg-slate-800 text-white', sb = forPrint ? 'bg-slate-100' : 'bg-slate-100 text-slate-800';
                 const head = `<tr class="${hb}"><th class="${bd} py-1 px-2 text-left whitespace-nowrap">নাম / তারিখ</th>${days.map(d => `<th class="${bd} py-1 px-0.5 text-center ${d.e || d.off ? '' : 'opacity-50'}" style="min-width:1.2rem;${d.off ? offBg + (forPrint ? '' : 'color:#0f172a;') : ''}">${toBn(d.d)}</th>`).join('')}
                     <th rowspan="3" class="${bd} py-1 px-1">উ</th><th rowspan="3" class="${bd} py-1 px-1">অ</th><th rowspan="3" class="${bd} py-1 px-1">ছু</th><th rowspan="3" class="${bd} py-1 px-1.5">হার</th></tr>
                     <tr class="${sb}"><th class="${bd} py-0.5 px-2 text-right">বার</th>${days.map(d => `<th class="${bd} py-0.5 px-0.5 text-center font-semibold ${d.off ? 'text-rose-700' : ''}" style="${d.off ? offBg : ''}">${ATT_DOW[d.dow]}</th>`).join('')}</tr>
-                    <tr class="${sb}"><th class="${bd} py-0.5 px-2 text-right whitespace-nowrap">ছুটির দিবস</th>${days.map(d => d.off
-                        ? `<th class="${bd} px-0 py-1 text-center align-top" style="${offBg}"><div style="writing-mode:vertical-rl; margin:0 auto; max-height:26mm; overflow:hidden; line-height:1.15; font-weight:700; color:#9f1239;">${escA(d.hol || 'ছুটি')}</div></th>`
-                        : `<th class="${bd}" style="height:3mm;"></th>`).join('')}</tr>`;
+                    <tr class="${sb}"><th class="${bd} py-0.5 px-2 text-right whitespace-nowrap">ছুটির দিবস</th>${days.map((d, i) => merged[i]
+                        ? `<th rowspan="${data.length + 1}" class="${bd} px-0 text-center align-middle" style="${offBg}"><div style="writing-mode:vertical-rl; margin:0 auto; line-height:1.2; font-weight:700; color:#9f1239; white-space:nowrap;">${escA(d.hol || 'ছুটি')}</div></th>`
+                        : `<th class="${bd}" style="height:3mm;${d.off ? offBg : ''}"></th>`).join('')}</tr>`;
                 const holList = days.filter(d => d.hol).map(d => `${attDateLabel(d.date)} (${ATT_DOW[d.dow]}) — ${escA(d.hol)}`);
                 const wkNames = wk.slice().sort((a, b) => a - b).map(i => ATT_DOW[i]).join(', ');
                 const tc = forPrint ? 'text-slate-800' : 'text-slate-600';
@@ -7067,7 +7073,7 @@
             <div class="grid grid-cols-3 gap-6 pt-6 items-end text-center text-xs font-bold text-slate-800">
                 <div><div class="border-t border-slate-600 pt-1">অভিভাবকের স্বাক্ষর</div></div>
                 <div><div class="border-t border-slate-600 pt-1">শ্রেণি শিক্ষকের স্বাক্ষর</div></div>
-                <div>${superSignImg(13)}<div class="border-t border-slate-600 pt-1">সুপারিন্টেন্ডেন্টের স্বাক্ষর</div></div>
+                <div>${isPublicSite() ? '<div style="height:13mm"></div>' : superSignImg(13)}<div class="border-t border-slate-600 pt-1">সুপারিন্টেন্ডেন্টের স্বাক্ষর</div></div>
             </div>
         </div>
     `;
@@ -7676,7 +7682,7 @@
                         <div class="grid grid-cols-3 gap-6 pt-6 items-end text-center text-xs font-bold text-slate-800">
                             <div><div class="border-t border-slate-600 pt-1">অভিভাবকের স্বাক্ষর</div></div>
                             <div><div class="border-t border-slate-600 pt-1">শ্রেণি শিক্ষকের স্বাক্ষর</div></div>
-                            <div>${superSignImg(13)}<div class="border-t border-slate-600 pt-1">সুপারিন্টেন্ডেন্টের স্বাক্ষর</div></div>
+                            <div>${isPublicSite() ? '<div style="height:13mm"></div>' : superSignImg(13)}<div class="border-t border-slate-600 pt-1">সুপারিন্টেন্ডেন্টের স্বাক্ষর</div></div>
                         </div>
                     </div>`;
                 openPrintModal(`একাডেমিক ট্রান্সক্রিপ্ট - ${r.n}`, html);
