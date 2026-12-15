@@ -910,9 +910,14 @@
                             <h3 class="font-bold text-slate-800">শিক্ষক ও কর্মচারী তালিকা</h3>
                             <p class="text-xs text-slate-500">বিদ্যালয়ের কর্মরত শিক্ষক-শিক্ষিকা ও অফিস স্টাফদের তথ্য</p>
                         </div>
-                        <button onclick="openTeacherModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-4 py-2 rounded-xl text-sm shadow-xs transition flex items-center gap-1.5">
-                            <i class="fas fa-user-plus"></i> নতুন শিক্ষক/স্টাফ যোগ করুন
-                        </button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="printAllTeacherIDCards()" class="bg-amber-400 hover:bg-amber-500 text-emerald-950 font-bold px-4 py-2 rounded-xl text-sm shadow-xs transition flex items-center gap-1.5">
+                                <i class="fas fa-id-card"></i> সকলের আইডি কার্ড (QR সহ)
+                            </button>
+                            <button onclick="openTeacherModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-4 py-2 rounded-xl text-sm shadow-xs transition flex items-center gap-1.5">
+                                <i class="fas fa-user-plus"></i> নতুন শিক্ষক/স্টাফ যোগ করুন
+                            </button>
+                        </div>
                     </div>
 
                     <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -4815,6 +4820,7 @@
                             <div class="pt-2.5 flex items-center justify-between">
                                 <span class="font-bold text-emerald-800">বেতন: ৳ ${toBn(t.salary || 0)}</span>
                                 <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="printTeacherIDCard('${escA(t.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-400 text-amber-900 font-semibold transition"><i class="fas fa-id-card mr-1"></i> আইডি কার্ড</button>
                                     <button type="button" onclick="openTeacherModal('${escA(t.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-500 hover:text-white text-slate-700 font-semibold transition"><i class="fas fa-edit mr-1"></i> এডিট</button>
                                     <button type="button" onclick="deleteTeacher('${escA(t.id)}', '${escA(String(t.name).replace(/['\\]/g, ''))}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-600 hover:text-white text-slate-700 font-semibold transition"><i class="fas fa-trash"></i></button>
                                 </div>
@@ -4976,6 +4982,72 @@
                         </div>
                     </div>
                 `;
+            }
+
+            // ====================================================
+            // শিক্ষক-স্টাফ আইডি কার্ড (QR সহ) — QR: "T:<id>", যা হাজিরা স্ক্যানারে সরাসরি চলে
+            // ====================================================
+            function teacherCode(t) {
+                const d = String(t.id || '').replace(/\D/g, '').slice(-5);
+                const idx = db.teachers.findIndex(x => x.id === t.id);
+                return 'T-' + (d || String(idx + 1).padStart(3, '0'));
+            }
+            function buildTeacherIDCardHTML(tc) {
+                const info = db.schoolInfo;
+                const row = (label, val) => `<div style="display:grid; grid-template-columns: 10.5mm 1.6mm 1fr; align-items:start; column-gap:0;" class="py-[0.4px]"><span class="text-slate-600">${label}</span><span class="text-slate-500">:</span><strong class="break-words min-w-0">${val}</strong></div>`;
+                const joined = tc.joining ? toBn(String(tc.joining).split('-').reverse().join('/')) : '-';
+                const photo = tc.photo
+                    ? `<img src="${escA(tc.photo)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" alt="${escA(tc.name)}" style="width: 12mm; height: 12mm;" class="mx-auto rounded-full object-cover border border-emerald-700 mb-0.5 shrink-0"><div style="width: 12mm; height: 12mm; display: none;" class="mx-auto rounded-full bg-slate-100 border border-emerald-700 items-center justify-center text-sm text-emerald-800 mb-0.5 shrink-0"><i class="fas fa-user-tie"></i></div>`
+                    : `<div style="width: 12mm; height: 12mm;" class="mx-auto rounded-full bg-slate-100 border border-emerald-700 flex items-center justify-center text-sm text-emerald-800 mb-0.5 shrink-0"><i class="fas fa-user-tie"></i></div>`;
+                return `
+                    <div style="width: 54mm; height: 86mm; box-sizing: border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact;" class="border-2 border-emerald-900 rounded-lg overflow-hidden shadow-sm bg-white break-inside-avoid flex flex-col justify-between">
+                        <div class="bg-gradient-to-r from-emerald-900 to-teal-800 text-white px-1.5 py-1.5 text-center shrink-0">
+                            <h2 class="font-bold text-[10px] leading-tight truncate">${info.name}</h2>
+                            <p class="text-[7.5px] text-emerald-100 leading-tight truncate">${info.address} | EIIN: ${info.eiin}</p>
+                            <div style="display:inline-flex; align-items:center; justify-content:center; line-height:1.6; padding:0.3mm 2.6mm 0.5mm;" class="mt-0.5 bg-amber-400 text-emerald-950 text-[7.5px] font-bold rounded-full whitespace-nowrap">শিক্ষক / স্টাফ পরিচয়পত্র</div>
+                        </div>
+                        <div class="px-2 py-1 text-center flex-1 flex flex-col justify-between min-h-0">
+                            <div class="flex flex-col items-center">
+                                ${photo}
+                                <h3 class="font-bold text-[10.5px] text-slate-900 leading-tight w-full break-words">${escA(tc.name)}</h3>
+                                <p class="text-[8px] text-emerald-800 font-bold leading-tight w-full break-words">${escA(tc.designation || '')}</p>
+                            </div>
+                            <div class="text-left text-[8px] leading-snug bg-slate-50 px-1.5 py-1 rounded border border-slate-200 w-full divide-y divide-slate-200">
+                                ${row('আইডি', `<span class="text-emerald-900">${teacherCode(tc)}</span>`)}
+                                ${row('বিষয়', escA(tc.subject || '-'))}
+                                ${row('যোগ্যতা', escA(tc.qualification || '-'))}
+                                ${row('যোগদান', joined)}
+                                ${row('মোবাইল', tc.phone ? toBn(tc.phone) : '-')}
+                            </div>
+                            <div class="pt-1 flex justify-between items-stretch gap-1.5 text-[7.5px] leading-none text-slate-600 w-full shrink-0">
+                                <div class="shrink-0 flex flex-col items-center">${QRGen.svg('T:' + tc.id, '19mm')}<span class="text-[6.5px] mt-px text-slate-500">স্ক্যান করুন</span></div>
+                                <div class="flex-1 min-w-0 flex flex-col justify-between items-end text-right pb-2.5">
+                                    <span class="font-semibold">সেশন: ${info.year}</span>
+                                    <div class="flex flex-col items-stretch w-full">${superSignImg(8)}<div class="border-t border-slate-700 px-1.5 pt-0.5 font-bold text-slate-800 text-center">সুপারিন্টেন্ডেন্ট</div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            function printTeacherIDCard(id) {
+                const tc = db.teachers.find(x => x.id === id);
+                if (!tc) return;
+                openPrintModal(`আইডি কার্ড - ${tc.name}`, `<div class="flex justify-center py-6">${buildTeacherIDCardHTML(tc)}</div>`);
+            }
+            function printAllTeacherIDCards() {
+                const q = ((document.getElementById('teacher-search') || {}).value || '').trim().toLowerCase();
+                const des = (document.getElementById('teacher-des-filter') || {}).value || 'all';
+                const list = db.teachers.filter(x => teacherMatches(x, q, des));
+                if (!list.length) { showToast('আইডি কার্ড তৈরির জন্য কোনো শিক্ষক বা স্টাফ পাওয়া যায়নি।', 'error'); return; }
+                openPrintModal(`শিক্ষক-স্টাফ আইডি কার্ড (${toBn(list.length)}টি)`, `
+                    <div class="space-y-3">
+                        <div class="text-center border-b border-slate-200 pb-2 no-print">
+                            <h3 class="font-bold text-base text-slate-900">${db.schoolInfo.name} — শিক্ষক ও স্টাফ আইডি কার্ড</h3>
+                            <p class="text-xs text-slate-500">মাপ: ৫৪ মি.মি. × ৮৬ মি.মি. • মোট ${toBn(list.length)}টি • QR স্ক্যান করলে হাজিরা নেওয়া যাবে</p>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-3">${list.map(buildTeacherIDCardHTML).join('')}</div>
+                    </div>`);
             }
 
             function printBulkClassIDCards(classNameOverride = null) {
@@ -8419,6 +8491,8 @@
             window.deleteAlumni = deleteAlumni;
             window.printAlumniTestimonial = printAlumniTestimonial;
             window.printAlumniTestimonialsBulk = printAlumniTestimonialsBulk;
+            window.printTeacherIDCard = printTeacherIDCard;
+            window.printAllTeacherIDCards = printAllTeacherIDCards;
             window.printAllClassesMonthly = printAllClassesMonthly;
             window.addMonthlyHoliday = addMonthlyHoliday;
             window.removeMonthlyHoliday = removeMonthlyHoliday;
