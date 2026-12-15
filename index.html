@@ -5836,7 +5836,7 @@
                     <span>মোট দিন: ${toBn(r.days.length)}</span><span>ছুটি: ${toBn(r.offDays)} দিন</span><span>কর্মদিবস: ${toBn(r.schoolDays)} দিন</span><span>হাজিরা নেওয়া হয়েছে: ${toBn(r.workingDays)} দিন</span><span>শিক্ষার্থী: ${toBn(r.students.length)} জন</span>
                     <span>গড় উপস্থিতি: ${avgPct === null ? '-' : toBn(avgPct) + '%'}</span><span>উ = উপস্থিত, অ = অনুপস্থিত, ছু = ছুটি</span></div>
                     <div class="text-xs font-semibold mt-1.5 ${tc}"><span class="font-bold">ছুটির দিবস:</span> ${holList.length ? holList.join(' ; ') : 'কোনো বিশেষ দিবস নেই'}${wkNames ? ` &nbsp;|&nbsp; <span class="font-bold">সাপ্তাহিক ছুটি:</span> ${wkNames}` : ''}</div>`;
-                return `<div class="overflow-x-auto"><table class="border-collapse ${fs} w-full"><thead>${head}</thead><tbody>${body}</tbody></table></div>${footer}`;
+                return `<div class="overflow-x-auto"><table class="border-collapse ${fs} w-full" style="table-layout:auto;"><tbody>${head}${body}</tbody></table></div>${footer}`;
             }
             async function renderMonthlyReport() {
                 const cls = elx('att-m-class').value, sec = elx('att-m-section').value, ym = elx('att-m-month').value;
@@ -6139,7 +6139,7 @@
                 const wkNames = wk.slice().sort((a, b) => a - b).map(i => ATT_DOW[i]).join(', ');
                 const tc = forPrint ? 'text-slate-800' : 'text-slate-600';
                 const note = `<div class="text-xs font-semibold mt-2 ${tc}"><span class="font-bold">ছুটির দিবস:</span> ${holList.length ? holList.join(' ; ') : 'কোনো বিশেষ দিবস নেই'}${wkNames ? ` &nbsp;|&nbsp; <span class="font-bold">সাপ্তাহিক ছুটি:</span> ${wkNames}` : ''} &nbsp;|&nbsp; ছুটি: ${toBn(days.filter(d => d.off).length)} দিন, কর্মদিবস: ${toBn(days.filter(d => !d.off).length)} দিন</div>`;
-                return `<div class="overflow-x-auto"><table class="border-collapse ${forPrint ? 'text-[8px]' : 'text-[11px]'} w-full"><thead>${head}</thead><tbody>${rows}</tbody></table></div>${note}`;
+                return `<div class="overflow-x-auto"><table class="border-collapse ${forPrint ? 'text-[8px]' : 'text-[11px]'} w-full" style="table-layout:auto;"><tbody>${head}${rows}</tbody></table></div>${note}`;
             }
             async function renderStaffMonthly() {
                 const ym = elx('staff-m-month').value;
