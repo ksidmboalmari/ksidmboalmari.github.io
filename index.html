@@ -1453,9 +1453,10 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="button" onclick="printArchiveList()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-xl"><i class="fas fa-print mr-1"></i> তালিকা প্রিন্ট</button>
-                            <button type="button" onclick="archiveCurrentResults()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-xl"><i class="fas fa-archive mr-1"></i> বর্তমান পরীক্ষার ফলাফল আর্কাইভে সংরক্ষণ</button>
+                            <button type="button" onclick="archiveCurrentResults()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-xl"><i class="fas fa-archive mr-1"></i> এক ক্লিকে সব শ্রেণির বর্তমান ফলাফল আর্কাইভ করুন</button>
                             <button type="button" id="arc-del-btn" onclick="deleteArchiveEntry()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-xl"><i class="fas fa-trash mr-1"></i> এই আর্কাইভ মুছুন</button>
                         </div>
+                        <p class="text-[11px] text-slate-500"><i class="fas fa-info-circle mr-1"></i> উপরের সবুজ বাটন একবার চাপলেই সব শ্রেণির (যাদের নম্বর এন্ট্রি আছে) ফলাফল একসাথে আর্কাইভ হয়। আর্কাইভের নাম সেটিংসের পরীক্ষার নাম/সাল থেকে আসে।</p>
                         <p id="arc-info" class="text-xs font-semibold text-slate-600"></p>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -2691,6 +2692,10 @@
                 <div class="flex items-center justify-between gap-2">
                     <button type="button" onclick="switchScanCamera()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold"><i class="fas fa-sync-alt mr-1"></i> বদলান: <span id="scan-cam-label">পেছনের ক্যামেরা</span></button>
                     <span class="text-[11px] font-semibold text-slate-500">স্ক্যান হলেই নিজে থেকে উপস্থিত বসে</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="scan-device" onchange="changeScanDevice(this.value)" class="hidden flex-1 min-w-0 px-2 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold"></select>
+                    <button type="button" onclick="startScanCamera()" class="shrink-0 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-emerald-950 text-xs font-bold"><i class="fas fa-redo mr-1"></i> ক্যামেরা আবার চালু করুন</button>
                 </div>
                 <div id="scan-preview" class="hidden rounded-xl border border-emerald-300 bg-emerald-50/60 p-3"></div>
                 <div id="scan-result" class="rounded-xl p-3 text-sm font-bold text-center bg-emerald-100 text-emerald-900">ক্যামেরা চালু হচ্ছে...</div>
@@ -6340,26 +6345,73 @@
                 } catch (e) {}
                 scanBusy = false;
             }
+            let scanDeviceId = (function() { try { return localStorage.getItem('att_cam_dev') || ''; } catch (e) { return ''; } })();
+            function camErrorMessage(e) {
+                const n = (e && e.name) || '';
+                if (n === 'NotAllowedError' || n === 'PermissionDeniedError' || n === 'SecurityError')
+                    return 'ক্যামেরার অনুমতি বন্ধ আছে। ব্রাউজারের ঠিকানা-বারের বাম পাশের তালা/ক্যামেরা আইকনে ক্লিক করে "ক্যামেরা" অনুমতি দিন, তারপর "ক্যামেরা আবার চালু করুন" চাপুন। (Windows-এ Settings → Privacy → Camera-ও চালু থাকতে হবে।)';
+                if (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError')
+                    return 'কোনো ক্যামেরা পাওয়া যায়নি। ল্যাপটপের ক্যামেরা চালু/সংযুক্ত আছে কি না দেখুন (কিছু ল্যাপটপে ক্যামেরার শাটার বা ফাংশন কী থাকে), তারপর আবার চেষ্টা করুন।';
+                if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError')
+                    return 'ক্যামেরাটি অন্য কোনো অ্যাপে (Zoom, Teams, Meet বা অন্য ট্যাবে) ব্যবহৃত হচ্ছে। সেগুলো বন্ধ করে "ক্যামেরা আবার চালু করুন" চাপুন।';
+                return 'ক্যামেরা চালু করা যায়নি' + (n ? ' (' + n + ')' : '') + '। "ক্যামেরা আবার চালু করুন" চাপুন, অথবা নিচের ঘরে কোড লিখুন।';
+            }
+            async function refreshScanDevices(activeId) {
+                const sel = elx('scan-device'); if (!sel) return;
+                try {
+                    const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+                    if (devs.length < 2) { sel.classList.add('hidden'); return; }
+                    sel.innerHTML = devs.map((d, i) => `<option value="${escA(d.deviceId)}">${escA(d.label || 'ক্যামেরা ' + toBn(i + 1))}</option>`).join('');
+                    if (activeId && devs.some(d => d.deviceId === activeId)) sel.value = activeId;
+                    sel.classList.remove('hidden');
+                } catch (e) { sel.classList.add('hidden'); }
+            }
+            function changeScanDevice(id) {
+                scanDeviceId = id || '';
+                try { localStorage.setItem('att_cam_dev', scanDeviceId); } catch (e) {}
+                startScanCamera();
+            }
             async function startScanCamera() {
                 clearInterval(scanTimer); scanTimer = null;
                 if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
                 const video = elx('scan-video');
                 elx('scan-cam-label').textContent = scanFacing === 'user' ? 'সামনের ক্যামেরা' : 'পেছনের ক্যামেরা';
-                video.style.transform = scanFacing === 'user' ? 'scaleX(-1)' : '';
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    scanFeedback(window.isSecureContext === false
+                        ? 'এই পেজটি নিরাপদ (https) নয় বলে ব্রাউজার ক্যামেরা চালু করতে দিচ্ছে না। https:// লিংকে বা localhost-এ খুলুন; নিচের ঘরে কোড লিখেও হাজিরা দেওয়া যাবে।'
+                        : 'এই ব্রাউজারে ক্যামেরা সুবিধা নেই। Chrome বা Edge-এর নতুন সংস্করণ ব্যবহার করুন, অথবা নিচের ঘরে কোড লিখুন।', false);
+                    return;
+                }
+                scanFeedback('ক্যামেরা চালু হচ্ছে...', true);
+                const attempts = [];
+                if (scanDeviceId) attempts.push({ video: { deviceId: { exact: scanDeviceId } }, audio: false });
+                attempts.push({ video: { facingMode: { ideal: scanFacing } }, audio: false });
+                attempts.push({ video: true, audio: false });
+                let lastErr = null;
+                for (const c of attempts) {
+                    try { scanStream = await navigator.mediaDevices.getUserMedia(c); lastErr = null; break; }
+                    catch (e) { lastErr = e; if (['NotAllowedError', 'PermissionDeniedError', 'SecurityError', 'NotReadableError'].includes(e && e.name)) break; }
+                }
+                if (!scanStream) { scanFeedback(camErrorMessage(lastErr), false); return; }
                 try {
-                    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: scanFacing } }, audio: false });
+                    const track = scanStream.getVideoTracks()[0];
+                    const st = (track && track.getSettings) ? track.getSettings() : {};
+                    const rear = st.facingMode === 'environment';
+                    video.style.transform = rear ? '' : 'scaleX(-1)';
                     video.srcObject = scanStream; video.setAttribute('playsinline', 'true');
                     await video.play();
+                    refreshScanDevices(st.deviceId);
                     const ok = await setupScanDetector();
                     if (!ok) { scanFeedback('স্ক্যান লাইব্রেরি লোড হয়নি (ইন্টারনেট দেখুন)। নিচের ঘরে কোড লিখুন।', false); return; }
                     scanFeedback('QR কোডটি ক্যামেরার সামনে ধরুন', true);
                     scanTimer = setInterval(scanLoop, 250);
                 } catch (e) {
-                    scanFeedback('ক্যামেরার অনুমতি পাওয়া যায়নি। ব্রাউজারের সেটিংস থেকে ক্যামেরা চালু করুন, অথবা নিচের ঘরে কোড লিখুন।', false);
+                    scanFeedback(camErrorMessage(e), false);
                 }
             }
             function switchScanCamera() {
                 scanFacing = scanFacing === 'user' ? 'environment' : 'user';
+                scanDeviceId = ''; try { localStorage.removeItem('att_cam_dev'); } catch (e) {}
                 try { localStorage.setItem('att_cam', scanFacing); } catch (e) {}
                 if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { elx('scan-cam-label').textContent = scanFacing === 'user' ? 'সামনের ক্যামেরা' : 'পেছনের ক্যামেরা'; return; }
                 startScanCamera();
@@ -6372,11 +6424,6 @@
                 scanFeedback('ক্যামেরা চালু হচ্ছে...', true);
                 const md = elx('att-scan-modal'); md.classList.remove('hidden'); md.classList.add('flex');
                 await ensureAttMonths([todayLocal().slice(0, 7)], true);
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    elx('scan-cam-label').textContent = scanFacing === 'user' ? 'সামনের ক্যামেরা' : 'পেছনের ক্যামেরা';
-                    scanFeedback('এই ব্রাউজারে ক্যামেরা পাওয়া যায়নি। নিচের ঘরে কোড লিখুন বা স্ক্যানার ব্যবহার করুন।', false);
-                    return;
-                }
                 await startScanCamera();
             }
             function closeAttendanceScanner() {
@@ -8466,6 +8513,7 @@
             window.printMarksheet = printMarksheet;
             window.undoLastScan = undoLastScan;
             window.switchScanCamera = switchScanCamera;
+            window.startScanCamera = startScanCamera;
             window.resetTeacherList = resetTeacherList;
             window.showMoreTeachers = showMoreTeachers;
             window.setPublicTeacherFilter = setPublicTeacherFilter;
@@ -8492,6 +8540,7 @@
             window.printAlumniTestimonial = printAlumniTestimonial;
             window.printAlumniTestimonialsBulk = printAlumniTestimonialsBulk;
             window.printTeacherIDCard = printTeacherIDCard;
+            window.changeScanDevice = changeScanDevice;
             window.printAllTeacherIDCards = printAllTeacherIDCards;
             window.printAllClassesMonthly = printAllClassesMonthly;
             window.addMonthlyHoliday = addMonthlyHoliday;
