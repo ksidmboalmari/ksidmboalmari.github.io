@@ -845,7 +845,7 @@
                                     <i class="fas fa-level-up-alt"></i> শ্রেণি প্রোমোশন
                                 </button>
                                 <button type="button" onclick="exportStudentsCSV()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm border border-slate-300 transition flex items-center gap-1.5">
-                                    <i class="fas fa-file-csv text-emerald-700"></i> CSV এক্সপোর্ট
+                                    <i class="fas fa-file-excel text-emerald-700"></i> Excel ডাউনলোড
                                 </button>
                                 <button type="button" onclick="openStudentModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm shadow-xs transition flex items-center gap-1.5">
                                     <i class="fas fa-user-plus"></i> নতুন শিক্ষার্থী ভর্তি
@@ -1397,7 +1397,7 @@
                                     <i class="fas fa-id-badge"></i> শ্রেণির সকল প্রবেশপত্র প্রিন্ট
                                 </button>
                                 <button onclick="exportResultCSV()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5">
-                                    <i class="fas fa-file-excel"></i> রেজাল্ট CSV ডাউনলোড
+                                    <i class="fas fa-file-excel"></i> রেজাল্ট Excel ডাউনলোড
                                 </button>
                             </div>
                         </div>
@@ -1956,6 +1956,23 @@
                                         <i class="fas fa-rotate-left"></i> ডিফল্ট ডেমো ডাটা রিসেট করুন
                                     </button>
                                 </div>
+                            </div>
+
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3.5">
+                                <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2 border-b border-slate-100 pb-3">
+                                    <i class="fas fa-box-archive text-emerald-700"></i> বার্ষিক ডকুমেন্ট আর্কাইভ
+                                </h3>
+                                <p class="text-xs text-slate-500 leading-relaxed">ফি রশিদ, ব্যয়, হাজিরা, ছুটি, নোটিশ ও প্রাক্তন শিক্ষার্থীর রেকর্ড বছর অনুযায়ী আলাদা করে রাখুন। শিক্ষার্থী, শিক্ষক ও চলমান পরীক্ষার নম্বর অপরিবর্তিত থাকে।</p>
+                                <p id="ya-size" class="text-xs font-bold text-slate-600"></p>
+                                <div class="flex flex-wrap gap-2">
+                                    <select id="ya-year" aria-label="আর্কাইভের বছর" onchange="renderYearArchive()" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold"></select>
+                                    <button type="button" onclick="archiveYear()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">আর্কাইভ করুন</button>
+                                </div>
+                                <p id="ya-preview" class="text-xs text-slate-500"></p>
+                                <div id="ya-list" class="space-y-2"></div>
+                                <label class="inline-block cursor-pointer text-xs font-bold text-sky-700 hover:underline">আর্কাইভ ফাইল থেকে ফিরিয়ে আনুন
+                                    <input type="file" accept=".json,application/json" onchange="importYearArchive(event)" class="hidden">
+                                </label>
                             </div>
 
                             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3.5">
@@ -4756,13 +4773,62 @@
                 });
             }
 
-            function exportStudentsCSV() {
-                let csv = '\uFEFFআইডি,রোল,নাম (বাংলা),নাম (ইংরেজি),শ্রেণি,শাখা,বিভাগ,পিতার নাম,মাতার নাম,মোবাইল,ঠিকানা\n';
-                db.students.forEach(s => {
-                    csv += `"${s.code}",${s.roll},"${s.nameBn}","${s.nameEn}","${s.className}","${s.section}","${s.group}","${s.father}","${s.mother}","${s.phone}","${s.address}"\n`;
+            function loadExcelJS() {
+                if (window.ExcelJS) return Promise.resolve();
+                return new Promise((ok, no) => {
+                    const sc = document.createElement('script');
+                    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+                    sc.onload = ok;
+                    sc.onerror = () => { sc.remove(); no(new Error('load')); };
+                    document.head.appendChild(sc);
                 });
-                downloadFile(csv, 'Students_List.csv', 'text/csv;charset=utf-8;');
             }
+            async function downloadExcelTable(title, head, rows, filename) {
+                try {
+                    await loadExcelJS();
+                    const wb = new window.ExcelJS.Workbook();
+                    const ws = wb.addWorksheet('তালিকা', {
+                        pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
+                        views: [{ state: 'frozen', ySplit: 3 }]
+                    });
+                    [db.schoolInfo.name, title].forEach((text, i) => {
+                        ws.addRow([text]);
+                        ws.mergeCells(i + 1, 1, i + 1, head.length);
+                        const c = ws.getCell(i + 1, 1);
+                        c.font = { name: 'Nirmala UI', size: i ? 12 : 16, bold: true };
+                        c.alignment = { horizontal: 'center', vertical: 'middle' };
+                        ws.getRow(i + 1).height = i ? 22 : 28;
+                    });
+                    ws.addRow(head);
+                    rows.forEach(r => ws.addRow(r));
+                    const side = { style: 'thin', color: { argb: 'FF808080' } };
+                    ws.eachRow((row, n) => {
+                        if (n < 3) return;
+                        row.eachCell({ includeEmpty: true }, c => {
+                            c.font = { name: 'Nirmala UI', size: 11, bold: n === 3, color: { argb: n === 3 ? 'FFFFFFFF' : 'FF000000' } };
+                            c.border = { top: side, left: side, bottom: side, right: side };
+                            c.alignment = { vertical: 'middle', wrapText: true, horizontal: n === 3 ? 'center' : undefined };
+                            if (n === 3) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF065F46' } };
+                            else if (n % 2) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+                        });
+                    });
+                    head.forEach((h, i) => {
+                        const longest = Math.max(String(h).length, ...rows.map(r => String(r[i] ?? '').length));
+                        ws.getColumn(i + 1).width = Math.min(40, Math.max(8, longest + 4));
+                    });
+                    ws.pageSetup.printTitlesRow = '3:3';
+                    downloadFile(await wb.xlsx.writeBuffer(), filename, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+                } catch (e) {
+                    showToast('Excel ফাইল তৈরি করা যায়নি। ইন্টারনেট সংযোগ দেখুন।', 'error');
+                }
+            }
+
+            function exportStudentsCSV() {
+                const head = ['আইডি', 'রোল', 'নাম (বাংলা)', 'নাম (ইংরেজি)', 'শ্রেণি', 'শাখা', 'বিভাগ', 'পিতার নাম', 'মাতার নাম', 'মোবাইল', 'ঠিকানা'];
+                const rows = db.students.map(s => [s.code, s.roll, s.nameBn, s.nameEn, s.className, s.section, s.group, s.father, s.mother, String(s.phone || ''), s.address]);
+                downloadExcelTable('শিক্ষার্থী তালিকা', head, rows, 'Students_List.xlsx');
+            }
+
 
             let teacherLimit = 10;
             const TEACHER_PAGE = 10;
@@ -6694,7 +6760,7 @@
 
                 const primaryType = selectedItems.length === 1 ? selectedItems[0].type : 'একাধিক ফি';
                 const receipt = {
-                    id: 'REC-' + (1001 + db.feeReceipts.length),
+                    id: 'REC-' + (db.receiptSeq = Math.max(db.receiptSeq || 0, 1000 + db.feeReceipts.length, ...db.feeReceipts.map(r => Number(String(r.id).replace(/\D/g, '')) || 0)) + 1),
                     studentId: document.getElementById('fee-student-select').value,
                     type: primaryType,
                     otherLabel: selectedItems.length === 1 && selectedItems[0].type === 'অন্যান্য' ? otherLabel : '',
@@ -7091,13 +7157,11 @@
 
             function exportResultCSV() {
                 const cls = document.getElementById('res-class-filter').value;
-                const ranked = getClassRankedResults(cls);
-                let csv = '\uFEFFরোল,নাম,' + db.subjects.map(s => s.name).join(',') + ',মোট নম্বর,জিপিএ,ফলাফল,মেধাক্রম\n';
-                ranked.forEach(r => {
-                    csv += `${r.student.roll},"${r.student.nameBn}",` + db.subjects.map(s => r.subjectResults[s.id].obtained).join(',') + `,${r.totalMarks},${r.gpa.toFixed(2)},"${r.status}",${r.merit || '-'}\n`;
-                });
-                downloadFile(csv, `Result_${cls}.csv`, 'text/csv;charset=utf-8;');
+                const head = ['রোল', 'নাম', ...db.subjects.map(s => s.name), 'মোট নম্বর', 'জিপিএ', 'ফলাফল', 'মেধাক্রম'];
+                const rows = getClassRankedResults(cls).map(r => [r.student.roll, r.student.nameBn, ...db.subjects.map(s => r.subjectResults[s.id].obtained), r.totalMarks, r.gpa.toFixed(2), r.status, r.merit || '-']);
+                downloadExcelTable(`${db.schoolInfo.examName || 'পরীক্ষার ফলাফল'} - ${cls} শ্রেণি`, head, rows, `Result_${cls}.xlsx`);
             }
+
 
            async function printMarksheet(studentId) {
     const st = db.students.find(s => s.id === studentId);
@@ -8302,6 +8366,7 @@
             }
 
             function loadSettingsForm() {
+                renderYearArchive();
                 const info = db.schoolInfo;
                 document.getElementById('set-school-name').value = info.name;
                 document.getElementById('set-eiin').value = info.eiin;
@@ -8429,6 +8494,7 @@
 
             function refreshCurrentActiveView() {
                 syncBranding();
+                renderYearArchive();
                 renderPublicWebsite();
                 const examTypeEl = document.getElementById('res-exam-type');
                 const examYearEl = document.getElementById('res-exam-year');
@@ -8667,6 +8733,158 @@
                     closeConfirmDialog();
                 };
             }
+
+            /* ---------- বার্ষিক ডকুমেন্ট আর্কাইভ ---------- */
+            const YA_LISTS = ['feeReceipts', 'expenses', 'alumni', 'notices'];
+            const YA_MAPS = ['attendance', 'staffAttendance', 'holidays'];
+            const YA_LABELS = { feeReceipts: 'ফি রশিদ', expenses: 'ব্যয়', alumni: 'প্রাক্তন শিক্ষার্থী', notices: 'নোটিশ', attendance: 'হাজিরা শিট', staffAttendance: 'শিক্ষক হাজিরা', holidays: 'ছুটি', results: 'ফলাফল (কপি)' };
+            let yaBusy = false;
+
+            function yaYear(v) { const m = normalizePinInput(String(v || '')).match(/(19|20)\d{2}/); return m ? m[0] : ''; }
+            function yaItemYear(type, x) { return type === 'alumni' ? yaYear(x.y || x.at) : yaYear(x.date); }
+            function yaCollect(year) {
+                const data = {};
+                YA_LISTS.forEach(t => { data[t] = (db[t] || []).filter(x => yaItemYear(t, x) === year); });
+                YA_MAPS.forEach(t => { data[t] = Object.fromEntries(Object.entries(db[t] || {}).filter(([k]) => k.slice(0, 4) === year)); });
+                return data;
+            }
+            function yaCount(v) { return Array.isArray(v) ? v.length : Object.keys(v || {}).length; }
+            function yaSummary(data) { return Object.keys(YA_LABELS).filter(t => yaCount(data[t])).map(t => `${YA_LABELS[t]}: ${toBn(yaCount(data[t]))}`).join(', '); }
+            function yaMerge(oldData, newData) {
+                const out = {};
+                [...YA_LISTS, 'results'].forEach(t => {
+                    const map = new Map();
+                    [...((oldData || {})[t] || []), ...(newData[t] || [])].forEach(x => map.set(x.id, x));
+                    out[t] = Array.from(map.values());
+                });
+                YA_MAPS.forEach(t => { out[t] = { ...((oldData || {})[t] || {}), ...(newData[t] || {}) }; });
+                return out;
+            }
+            function yaIndex() { if (!Array.isArray(db.yearArchives)) db.yearArchives = []; return db.yearArchives; }
+            async function yaLoad(year) {
+                const meta = yaIndex().find(a => a.year === year);
+                if (!meta) return null;
+                if (!window.__yearStore) throw new Error('offline');
+                return JSON.parse(await window.__yearStore.load(meta));
+            }
+            function yaDownload(pack) { downloadFile(JSON.stringify(pack), `Archive_${pack.year}.json`, 'application/json;charset=utf-8;'); }
+
+            function archiveYear() {
+                const year = document.getElementById('ya-year').value;
+                if (!year || yaBusy) return;
+                const note = year >= String(new Date().getFullYear())
+                    ? ' সতর্কতা: এটি চলতি বছর। আর্কাইভ করলে এ বছরের পরিশোধিত ফি আবার বকেয়া দেখাতে পারে।' : '';
+                openConfirm(`${toBn(year)} সাল আর্কাইভ`, `এই বছরের রেকর্ড ক্লাউডে আলাদা করে সংরক্ষণ ও ফাইল ডাউনলোড হবে, তারপর মূল ডাটা থেকে সরানো হবে।${note}`, () => runArchiveYear(year));
+            }
+            async function runArchiveYear(year) {
+                if (yaBusy) return;
+                if (!window.__yearStore || navigator.onLine === false) { showToast('ইন্টারনেট/ক্লাউড সংযোগ নেই, তাই কিছুই সরানো হয়নি।', 'error'); return; }
+                yaBusy = true;
+                showToast('আর্কাইভ হচ্ছে, পেজ বন্ধ করবেন না...', 'info');
+                try {
+                    if (window.__attendanceStore) await window.__attendanceStore.loadAll();
+                    const results = [];
+                    for (const e of getArchive().filter(a => arcYear(a) === year)) {
+                        if (!Array.isArray(e.rows) && !(window.__ensureArchiveRows && await window.__ensureArchiveRows(e.id))) throw new Error('results');
+                        results.push(getArchive().find(a => a.id === e.id));
+                    }
+                    const fresh = JSON.parse(JSON.stringify({ ...yaCollect(year), results }));
+                    const previous = await yaLoad(year);
+                    const data = yaMerge(previous && previous.data, fresh);
+                    const pack = { kind: 'year-archive', year, savedAt: new Date().toISOString(), data };
+                    const meta = await window.__yearStore.save(year, JSON.stringify(pack));
+                    meta.summary = yaSummary(data);
+                    yaDownload(pack);
+                    // শুধু যেগুলো আর্কাইভে গেছে সেগুলোই সরানো হয়; এর মধ্যে বদলে যাওয়া রেকর্ড থেকে যায়
+                    YA_LISTS.forEach(t => {
+                        const saved = new Set(fresh[t].map(x => JSON.stringify(x)));
+                        db[t] = (db[t] || []).filter(x => !saved.has(JSON.stringify(x)));
+                    });
+                    YA_MAPS.forEach(t => Object.entries(fresh[t]).forEach(([k, v]) => {
+                        if (db[t] && JSON.stringify(db[t][k]) === JSON.stringify(v)) delete db[t][k];
+                    }));
+                    db.yearArchives = [meta, ...yaIndex().filter(a => a.year !== year)];
+                    recordAuditLog(`${toBn(year)} সালের ডকুমেন্ট আর্কাইভ করা হয়েছে`);
+                    saveDatabase();
+                    refreshCurrentActiveView();
+                    renderYearArchive();
+                    showToast(`${toBn(year)} সাল আর্কাইভ হয়েছে।`);
+                } catch (err) {
+                    showToast('আর্কাইভ সম্পন্ন হয়নি, কোনো ডাটা সরানো হয়নি।', 'error');
+                } finally { yaBusy = false; }
+            }
+            function yaRestoreData(data) {
+                YA_LISTS.forEach(t => {
+                    const have = new Set((db[t] || []).map(x => x.id));
+                    db[t] = [...(db[t] || []), ...(data[t] || []).filter(x => !have.has(x.id))];
+                });
+                YA_MAPS.forEach(t => { db[t] = { ...(data[t] || {}), ...(db[t] || {}) }; });
+            }
+            function restoreYearPack(pack) {
+                if (!pack || pack.kind !== 'year-archive' || !pack.data) { showToast('এটি বার্ষিক আর্কাইভ ফাইল নয়।', 'error'); return; }
+                openConfirm('আর্কাইভ ফিরিয়ে আনা', `${toBn(pack.year)} সালের রেকর্ড আবার মূল ডাটায় যুক্ত হবে।`, () => {
+                    yaRestoreData(pack.data);
+                    recordAuditLog(`${toBn(pack.year)} সালের আর্কাইভ ফিরিয়ে আনা হয়েছে`);
+                    saveDatabase();
+                    refreshCurrentActiveView();
+                    renderYearArchive();
+                    showToast('রেকর্ড ফিরিয়ে আনা হয়েছে।');
+                });
+            }
+            function importYearArchive(event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    let pack = null;
+                    try { pack = JSON.parse(ev.target.result); } catch (e) {}
+                    restoreYearPack(pack);
+                };
+                reader.readAsText(file);
+                event.target.value = '';
+            }
+            function yaReportHTML(data) {
+                const name = id => {
+                    const s = db.students.find(x => x.id === id) || ((data.alumni || []).find(a => a.id === id) || (db.alumni || []).find(a => a.id === id) || {}).s;
+                    return s ? s.nameBn : id;
+                };
+                const table = (title, head, rows) => rows.length ? `<h3 style="margin:14px 0 6px;font-weight:700">${title}</h3><table style="width:100%;border-collapse:collapse;font-size:12px"><tr>${head.map(h => `<th style="border:1px solid #999;padding:4px">${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td style="border:1px solid #999;padding:4px">${escA(c)}</td>`).join('')}</tr>`).join('')}</table>` : '';
+                return `<p>${yaSummary(data)}</p>`
+                    + table('ফি রশিদ', ['রশিদ', 'তারিখ', 'শিক্ষার্থী', 'ধরন', 'টাকা'], (data.feeReceipts || []).map(r => [r.id, r.date, name(r.studentId), r.type, toBn(r.amount)]))
+                    + table('ব্যয়', ['তারিখ', 'বিবরণ', 'টাকা'], (data.expenses || []).map(x => [x.date, x.title, toBn(x.amount)]))
+                    + table('প্রাক্তন শিক্ষার্থী', ['নাম', 'আইডি', 'সাল'], (data.alumni || []).map(a => [a.s.nameBn, a.s.code, a.y]))
+                    + table('নোটিশ', ['তারিখ', 'শিরোনাম', 'বিবরণ'], (data.notices || []).map(n => [n.date, n.title, n.body]));
+            }
+            async function openYearArchive(year, action) {
+                try {
+                    const pack = await yaLoad(year);
+                    if (!pack) return;
+                    if (action === 'download') yaDownload(pack);
+                    else if (action === 'restore') restoreYearPack(pack);
+                    else openPrintModal(`আর্কাইভ ${toBn(year)}`, yaReportHTML(pack.data));
+                } catch (e) { showToast('আর্কাইভ পড়া যায়নি। ইন্টারনেট সংযোগ দেখুন।', 'error'); }
+            }
+            function renderYearArchive() {
+                const sel = document.getElementById('ya-year');
+                if (!sel) return;
+                const years = new Set();
+                YA_LISTS.forEach(t => (db[t] || []).forEach(x => years.add(yaItemYear(t, x))));
+                YA_MAPS.forEach(t => Object.keys(db[t] || {}).forEach(k => years.add(yaYear(k.slice(0, 4)))));
+                years.delete('');
+                const list = Array.from(years).sort();
+                const keep = sel.value;
+                sel.innerHTML = list.length ? list.map(y => `<option value="${y}">${toBn(y)}</option>`).join('') : '<option value="">আর্কাইভ করার মতো রেকর্ড নেই</option>';
+                if (list.includes(keep)) sel.value = keep;
+                document.getElementById('ya-preview').textContent = sel.value ? yaSummary(yaCollect(sel.value)) : '';
+                const size = new Blob([JSON.stringify({ ...db, attendance: {}, staffAttendance: {} })]).size;
+                document.getElementById('ya-size').textContent = `এই ডিভাইসের মূল ডাটা: প্রায় ${toBn(Math.ceil(size / 1024))} KB (হাজিরা ছাড়া)`;
+                const btn = (y, a, label) => `<button type="button" onclick="openYearArchive('${y}','${a}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">${label}</button>`;
+                document.getElementById('ya-list').innerHTML = yaIndex().map(a => { const y = yaYear(a.year); return `<div class="border border-slate-200 rounded-xl p-3 space-y-2"><div class="text-sm font-bold text-slate-800">${toBn(y)} সাল</div><div class="text-xs text-slate-500">${escA(a.summary || '')}</div><div class="flex flex-wrap gap-2">${btn(y, 'view', 'দেখুন / প্রিন্ট')}${btn(y, 'download', 'ডাউনলোড')}${btn(y, 'restore', 'ফিরিয়ে আনুন')}</div></div>`; }).join('');
+            }
+            window.archiveYear = archiveYear;
+            window.importYearArchive = importYearArchive;
+            window.openYearArchive = openYearArchive;
+            window.renderYearArchive = renderYearArchive;
 
             function initApp() {
                 const attDate = document.getElementById('att-date');
@@ -9059,6 +9277,27 @@
         window.__archiveRemoveRemote = async function(id) {
             arcUploaded.delete(id);
             try { await deleteDoc(doc(firestore, ARC_COL, id)); } catch (e) {}
+        };
+        window.__yearStore = {
+            async save(year, text) {
+                const id = "yr_" + year + "_" + Date.now();
+                const SIZE = 250000; // Firestore-এর ১ MB সীমার নিচে
+                const parts = Math.ceil(text.length / SIZE);
+                const limit = (p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 30000))]);
+                for (let i = 0; i < parts; i++) await limit(setDoc(doc(firestore, ARC_COL, id + "_" + i), { d: text.slice(i * SIZE, (i + 1) * SIZE) }));
+                const meta = { year, id, parts, at: new Date().toISOString() };
+                if (await this.load(meta) !== text) throw new Error("verify-failed");
+                return meta;
+            },
+            async load(meta) {
+                let text = "";
+                for (let i = 0; i < meta.parts; i++) {
+                    const snap = await getDoc(doc(firestore, ARC_COL, meta.id + "_" + i));
+                    if (!snap.exists()) throw new Error("missing-part");
+                    text += snap.data().d;
+                }
+                return text;
+            }
         };
         window.__imgStore = { hydrate };
 
