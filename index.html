@@ -93,7 +93,7 @@
                 <div class="flex flex-wrap items-center gap-4">
                     <span><i class="fas fa-id-badge text-amber-400 mr-1"></i> EIIN: <strong id="web-top-eiin">১০৮৭০৫</strong></span>
                     <span><i class="fas fa-map-marker-alt text-amber-400 mr-1"></i> <span id="web-top-address">বোয়ালমারী, ফরিদপুর</span></span>
-                    <span class="hidden sm:inline"><i class="fas fa-phone-alt text-amber-400 mr-1"></i> <span id="web-top-phone">০১৭১০-৯২৮৭৪৭</span></span>
+                    <span class="hidden sm:inline"><i class="fas fa-phone-alt text-amber-400 mr-1"></i> <span id="web-top-phone">০১৭১১-০০১১২২</span></span>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="bg-amber-400 text-emerald-950 font-bold px-2.5 py-0.5 rounded-full text-[11px]">ভর্তি চলছে <span id="web-top-year">২০২৬</span></span>
@@ -1393,6 +1393,9 @@
                                 ফলাফল তালিকা ও মেধাক্রম (GPA 5.00 স্কেল ও ৪র্থ বিষয় সমন্বিত)
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
+                                <span id="res-publish-status" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-700">ওয়েবসাইটে: বন্ধ</span>
+                                <button type="button" onclick="setResultPublished(true)" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3 py-1.5 rounded-lg text-xs"><i class="fas fa-globe mr-1"></i>পাবলিশ করুন</button>
+                                <button type="button" onclick="setResultPublished(false)" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs"><i class="fas fa-eye-slash mr-1"></i>বন্ধ করুন</button>
                                 <button type="button" onclick="printBulkClassAdmitCards()" class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5">
                                     <i class="fas fa-id-badge"></i> শ্রেণির সকল প্রবেশপত্র প্রিন্ট
                                 </button>
@@ -3952,6 +3955,29 @@
                 }, 4500);
             }
 
+            /* ---------- ফলাফল পাবলিশ / বন্ধ ---------- */
+            function isResultPublished() { return !!db.publishedExam && db.publishedExam === db.schoolInfo.examName; }
+            function renderPublishStatus() {
+                const el = document.getElementById('res-publish-status');
+                if (!el) return;
+                const on = isResultPublished();
+                el.textContent = on ? 'ওয়েবসাইটে: প্রকাশিত' : 'ওয়েবসাইটে: বন্ধ';
+                el.className = 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (on ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700');
+            }
+            function setResultPublished(on) {
+                const exam = db.schoolInfo.examName;
+                openConfirm(on ? 'ফলাফল পাবলিশ' : 'ফলাফল বন্ধ', on ? `"${exam}"-এর ফলাফল ওয়েবসাইটে সবাই দেখতে পাবে।` : `"${exam}"-এর ফলাফল ওয়েবসাইটে আর দেখা যাবে না।`, () => {
+                    db.publishedExam = on ? exam : '';
+                    recordAuditLog(`${exam}: ফলাফল ${on ? 'পাবলিশ' : 'বন্ধ'} করা হয়েছে`);
+                    saveDatabase();
+                    renderPublishStatus();
+                    const out = document.getElementById('web-result-output');
+                    if (out) { out.innerHTML = ''; out.classList.add('hidden'); }
+                    showToast(on ? 'ফলাফল পাবলিশ হয়েছে।' : 'ফলাফল বন্ধ করা হয়েছে।');
+                });
+            }
+            window.setResultPublished = setResultPublished;
+
             function searchPublicResult(e) {
                 if (e && typeof e.preventDefault === 'function') e.preventDefault();
                 const cls = document.getElementById('web-res-class').value;
@@ -3960,6 +3986,13 @@
                 const examVal = (document.getElementById('web-res-exam') || {}).value || 'current';
                 if (examVal.startsWith('arc:')) {
                     searchPublicArchivedResult(examVal.slice(4), cls, qRaw, qEng);
+                    return;
+                }
+
+                if (!isResultPublished()) {
+                    const box = document.getElementById('web-result-output');
+                    box.classList.remove('hidden');
+                    box.innerHTML = '<p class="text-center py-6 font-bold text-slate-700">ফলাফল এখনো প্রকাশ করা হয়নি।</p>';
                     return;
                 }
 
@@ -6874,6 +6907,7 @@
             }
 
             function switchResultSubTab(sub) {
+                renderPublishStatus();
                 ['tabulation', 'entry', 'subjects', 'archive'].forEach(t => {
                     document.getElementById(`res-view-${t}`).classList.add('hidden');
                     document.getElementById(`res-tab-${t}`).className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 transition';
@@ -7882,6 +7916,13 @@
                 sel.value = Array.from(sel.options).some(o => o.value === cur) ? cur : 'current';
             }
             async function searchPublicArchivedResult(entryId, cls, qRaw, qEng) {
+                const held = getArchive().find(a => a.id === entryId);
+                if (held && held.name === db.schoolInfo.examName && !isResultPublished()) {
+                    const box = document.getElementById('web-result-output');
+                    box.classList.remove('hidden');
+                    box.innerHTML = '<p class="text-center py-6 font-bold text-slate-700">ফলাফল এখনো প্রকাশ করা হয়নি।</p>';
+                    return;
+                }
                 const entry = getArchive().find(a => a.id === entryId);
                 const outBox = document.getElementById('web-result-output');
                 outBox.classList.remove('hidden');
@@ -8493,6 +8534,7 @@
             }
 
             function refreshCurrentActiveView() {
+                renderPublishStatus();
                 syncBranding();
                 renderYearArchive();
                 renderPublicWebsite();
@@ -8954,6 +8996,7 @@
     <!-- ==================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, getDoc, deleteDoc, onSnapshot, collection, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // For Firebase JS SDK v7.20.0 and later, measurementId is optional
@@ -8976,6 +9019,64 @@
         const ATT_COL = "school_attendance";
 
         let isApplyingRemoteState = false;
+
+        /* পুরো ডাটা থাকে school_private/main-এ, শুধু লগইন করা স্টাফের জন্য */
+        const privRef = doc(firestore, "school_private", "main");
+        const auth = getAuth(app);
+        let privReady = false, lastPriv = "", privUnsub = null, privVersion = 0;
+        // পাবলিক ডকুমেন্টে শুধু এই তালিকার তথ্য যায়; বাকি সব স্টাফের জন্য
+        function publicView(full) {
+            const on = !!full.publishedExam && full.publishedExam === full.schoolInfo.examName;
+            const pick = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
+            const out = pick(full, ['schoolInfo', 'notices', 'galleryPhotos', 'subjects', 'resultArchive', 'publishedExam']);
+            out.teachers = (full.teachers || []).map(t => pick(t, ['id', 'name', 'designation', 'subject', 'qualification', 'phone', 'photo']));
+            out.students = (full.students || []).map((s, i) => on
+                ? pick(s, ['id', 'code', 'roll', 'nameBn', 'nameEn', 'className', 'section', 'group', 'father', 'mother'])
+                : { id: 'x' + i, code: '', nameBn: '', roll: 0, className: '', section: '' });
+            out.marks = on ? full.marks : {};
+            ['feeReceipts', 'expenses', 'alumni', 'feeTypes', 'routine', 'yearArchives'].forEach(k => { out[k] = []; });
+            ['attendance', 'staffAttendance', 'holidays'].forEach(k => { out[k] = {}; });
+            return out;
+        }
+        async function migrateResults() {
+            await runTransaction(firestore, async (tx) => {
+                if ((await tx.get(privRef)).exists()) return;
+                const main = await tx.get(fsDocRef);
+                if (!main.exists()) return;
+                const full = JSON.parse(main.data().data);
+                const old = await tx.get(doc(firestore, "school_private", "results"));
+                if (old.exists()) Object.assign(full, JSON.parse(old.data().data));
+                tx.set(privRef, { data: JSON.stringify(full), updatedAt: Date.now() });
+                tx.set(fsDocRef, { data: JSON.stringify(publicView(full)), updatedAt: Date.now() });
+            });
+        }
+        async function applyPrivate(text) {
+            const full = JSON.parse(text);
+            const live = typeof window.__getCurrentDb === "function" ? window.__getCurrentDb() : null;
+            if (live) {
+                full.attendance = Object.assign({}, full.attendance || {}, live.attendance || {});
+                full.staffAttendance = Object.assign({}, full.staffAttendance || {}, live.staffAttendance || {});
+            }
+            const v = ++privVersion;
+            await internalize(full, true);
+            if (v !== privVersion || !auth.currentUser) return;
+            isApplyingRemoteState = true;
+            try { window.__applyCloudDb(full); } finally { isApplyingRemoteState = false; }
+            privReady = true;
+        }
+        onAuthStateChanged(auth, async (user) => {
+            if (privUnsub) { privUnsub(); privUnsub = null; }
+            privReady = false; lastPriv = ""; privVersion++;
+            if (!user) return;
+            try { await migrateResults(); } catch (e) { return; }
+            privUnsub = onSnapshot(privRef, (snap) => {
+                if (!snap.exists() || snap.metadata.hasPendingWrites) return;
+                const text = snap.data().data;
+                if (text === lastPriv) return;
+                lastPriv = text;
+                applyPrivate(text).catch(() => {});
+            }, () => {});
+        });
         let lastSerializedPush = "";
 
         /* ---------------------------------------------------------- */
@@ -9078,6 +9179,9 @@
 
         // local DB (full data) -> cloud copy (codes + archive index); uploads what is missing first
         async function externalize(obj) {
+            // নম্বর লোড হওয়ার আগের সেভ দিয়ে আসল নম্বর যেন মুছে না যায়
+            if (!obj._priv || !privReady) throw { code: "results-not-loaded" };
+            delete obj._priv;
             const uploads = [];
             const visit = (o, k) => {
                 const v = o && o[k];
@@ -9137,7 +9241,12 @@
             let failed = null;
             await runPool(uploads.concat(arcJobs).concat(attJobs).map(fn => async () => { try { await fn(); } catch (err) { failed = failed || err; } }), 6);
             if (failed) throw failed;
-            return obj;
+            const text = JSON.stringify(obj);
+            if (text !== lastPriv) {
+                await setDoc(privRef, { data: text, updatedAt: Date.now() });
+                lastPriv = text;
+            }
+            return publicView(obj);
         }
 
         // cloud copy -> local DB; staff get everything, public visitors only what the website shows
@@ -9229,7 +9338,7 @@
             const data = JSON.stringify(obj);
             if (data === lastSerializedPush) return;
             lastSerializedPush = data;
-            try { await setDoc(fsDocRef, { data, updatedAt: Date.now() }, { merge: true }); pruneOldAttendance(); }
+            try { await setDoc(fsDocRef, { data, updatedAt: Date.now() }); pruneOldAttendance(); }
             catch (err) {
                 lastSerializedPush = "";
                 window.dispatchEvent(new CustomEvent("cloud-push-failed", { detail: (err && err.code) || "unknown" }));
@@ -9307,7 +9416,7 @@
             window.__bindCloudSync(
                 (currentDb) => {
                     if (isApplyingRemoteState) return;
-                    schedulePush(JSON.stringify(currentDb));
+                    schedulePush(JSON.stringify({ ...currentDb, _priv: privReady }));
                 },
                 (initialDb) => {
                     let pullVersion = 0;
@@ -9326,6 +9435,7 @@
                         const myVersion = ++pullVersion;
                         await internalize(parsed, window.__isAdminLoggedIn === true);
                         if (myVersion !== pullVersion) return;
+                        if (privReady) return;
                         lastSerializedPush = rawStr;
                         isApplyingRemoteState = true;
                         try {
@@ -9335,7 +9445,7 @@
 
                     onSnapshot(fsDocRef, (snap) => {
                         if (!snap.exists()) {
-                            if (initialDb) schedulePush(JSON.stringify(initialDb));
+                            if (initialDb) schedulePush(JSON.stringify({ ...initialDb, _priv: privReady }));
                             return;
                         }
                         const docData = snap.data();
