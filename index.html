@@ -9023,7 +9023,7 @@
         /* পুরো ডাটা থাকে school_private/main-এ, শুধু লগইন করা স্টাফের জন্য */
         const privRef = doc(firestore, "school_private", "main");
         const auth = getAuth(app);
-        let privReady = false, lastPriv = "", privUnsub = null, privVersion = 0;
+        let privReady = false, lastPriv = "", privUnsub = null, privVersion = 0, authAt = 0;
         // পাবলিক ডকুমেন্টে শুধু এই তালিকার তথ্য যায়; বাকি সব স্টাফের জন্য
         function publicView(full) {
             const on = !!full.publishedExam && full.publishedExam === full.schoolInfo.examName;
@@ -9071,7 +9071,7 @@
         }
         onAuthStateChanged(auth, async (user) => {
             if (privUnsub) { privUnsub(); privUnsub = null; }
-            privReady = false; lastPriv = ""; privVersion++;
+            privReady = false; lastPriv = ""; privVersion++; authAt = Date.now();
             if (!user) return;
             try { await migrateResults(); } catch (e) {
                 const code = (e && e.code) || String(e);
@@ -9342,6 +9342,8 @@
             let obj;
             try { obj = await externalize(JSON.parse(raw)); }
             catch (err) {
+                // লগইনের পরের প্রথম কয়েক সেকেন্ড ডাটা লোড হচ্ছে; তখনকার স্বয়ংক্রিয় সেভে বার্তা দেখাবো না
+                if (err && err.code === "results-not-loaded" && auth.currentUser && Date.now() - authAt < 25000) return;
                 window.dispatchEvent(new CustomEvent("cloud-push-failed", { detail: (err && err.code) || "upload-failed" }));
                 return;
             }
@@ -10437,6 +10439,12 @@
         if (!window.__isAdminLoggedIn || Date.now() - lastPushWarn < 30000) return;
         lastPushWarn = Date.now();
         const c = ev.detail;
+        if (c === 'results-not-loaded') {
+            toast(auth.currentUser
+                ? 'স্টাফ ডাটা এখনো লোড হচ্ছে। ১০ সেকেন্ড পরে আবার চেষ্টা করুন, না হলে পেজ রিফ্রেশ করুন।'
+                : 'ক্লাউডে সেভ হয়নি: আপনি আইডি/পিন দিয়ে ঢুকেছেন। লগআউট করে "ইমেইল" ট্যাব থেকে ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।', 'error');
+            return;
+        }
         toast(c === 'permission-denied'
             ? 'ক্লাউডে সংরক্ষণ হয়নি: ইমেইল দিয়ে লগইন না থাকলে বা অনুমতি না থাকলে পরিবর্তন শুধু এই ডিভাইসে থাকে। “ইউজার লগইন” ট্যাব থেকে লগইন করুন।'
             : (c === 'invalid-argument' || c === 'resource-exhausted')
