@@ -9060,9 +9060,14 @@
             const v = ++privVersion;
             await internalize(full, true);
             if (v !== privVersion || !auth.currentUser) return;
+            const before = live;
             isApplyingRemoteState = true;
-            try { window.__applyCloudDb(full); } finally { isApplyingRemoteState = false; }
-            privReady = true;
+            try { window.__applyCloudDb(full); }
+            catch (e) { console.error("apply-private", e); }
+            finally { isApplyingRemoteState = false; }
+            // ডাটা বসে গেলে (পর্দা আঁকতে সমস্যা হলেও) সেভ চালু হবে
+            if (window.__getCurrentDb() !== before) privReady = true;
+            else alert("স্টাফ ডাটা বসানো যায়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।");
         }
         onAuthStateChanged(auth, async (user) => {
             if (privUnsub) { privUnsub(); privUnsub = null; }
@@ -9079,8 +9084,8 @@
                 const text = snap.data().data;
                 if (text === lastPriv) return;
                 lastPriv = text;
-                applyPrivate(text).catch(() => {});
-            }, (e) => { console.error('private-listen', e); });
+                applyPrivate(text).catch((e) => { console.error("apply-private", e); alert("স্টাফ ডাটা লোড হয়নি: " + ((e && (e.code || e.message)) || e)); });
+            }, (e) => { console.error('private-listen', e); alert("স্টাফ ডাটা পড়া যায়নি: " + (e && e.code) + "। Firebase Rules Publish করা হয়েছে কি না দেখুন।"); });
         });
         let lastSerializedPush = "";
 
