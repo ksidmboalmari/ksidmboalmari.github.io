@@ -9068,14 +9068,19 @@
             if (privUnsub) { privUnsub(); privUnsub = null; }
             privReady = false; lastPriv = ""; privVersion++;
             if (!user) return;
-            try { await migrateResults(); } catch (e) { return; }
+            try { await migrateResults(); } catch (e) {
+                const code = (e && e.code) || String(e);
+                console.error("private-data", e);
+                alert("স্টাফ ডাটা লোড হয়নি (" + code + ")। " + (String(code).includes("permission") ? "Firebase Rules-এ school_private-এর অনুমতি যোগ করে Publish করুন, তারপর পেজ রিফ্রেশ করুন।" : "ইন্টারনেট দেখে পেজ রিফ্রেশ করুন।"));
+                return;
+            }
             privUnsub = onSnapshot(privRef, (snap) => {
                 if (!snap.exists() || snap.metadata.hasPendingWrites) return;
                 const text = snap.data().data;
                 if (text === lastPriv) return;
                 lastPriv = text;
                 applyPrivate(text).catch(() => {});
-            }, () => {});
+            }, (e) => { console.error('private-listen', e); });
         });
         let lastSerializedPush = "";
 
