@@ -5337,14 +5337,17 @@
                     <div class="border-8 border-double border-emerald-950 p-6 sm:p-10 bg-white relative">
                         <div class="border-2 border-amber-500/70 p-5 sm:p-8">
                             <!-- Header -->
-                            <div class="text-center border-b-2 border-emerald-900 pb-4 mb-6">
+                            <div class="border-b-2 border-emerald-900 pb-4 mb-6" style="display:flex; align-items:center; gap:4mm;">
+                                <div style="width:26mm; flex-shrink:0;">${logoHTML(26)}</div>
+                                <div class="text-center" style="flex:1; min-width:0;">
                                 <p class="text-xs font-bold text-emerald-800 tracking-wide">বিসমিল্লাহির রাহমানির রাহিম</p>
-                                ${logoHTML(24, 'margin:2mm auto 0;')}
                                 <h1 class="text-2xl sm:text-3xl font-bold text-emerald-950 mt-1">${info.name}</h1>
                                 <p class="text-xs sm:text-sm text-slate-700 mt-0.5">${info.address} | স্থাপিত: ১৯৯৫ খ্রিঃ | EIIN: ${info.eiin}</p>
                                 <div class="inline-block bg-emerald-900 text-amber-300 text-sm sm:text-base font-bold px-6 py-1.5 rounded-full mt-3 tracking-wider shadow-xs">
                                     প্রশংসাপত্র (TESTIMONIAL)
                                 </div>
+                                </div>
+                                <div style="width:26mm; flex-shrink:0;"></div>
                             </div>
 
                             <!-- Serial & Date -->
@@ -5402,13 +5405,13 @@
                     : `<div style="width:25mm; height:30mm; display:flex; border:0.4mm dashed #065f46; border-radius:1.5mm; flex-direction:column; align-items:center; justify-content:center; background:#f1f5f9;" class="text-emerald-800"><i class="fas fa-user-graduate text-xl"></i><span class="text-[8px] font-bold mt-0.5 text-slate-600">শিক্ষার্থীর ছবি</span></div>`;
                 return `
         <div class="break-inside-avoid" style="border:0.6mm solid #064e3b; border-radius:3mm; overflow:hidden; background:#fff; ${pc}">
-            <div style="position:relative; background:#064e3b; color:#fff; text-align:center; padding:2.2mm ${info.logo ? '17mm' : '4mm'} 2.4mm; ${pc}">
-                ${info.logo ? logoHTML(13, 'position:absolute; left:3mm; top:50%; transform:translateY(-50%); background:#fff; border-radius:50%; padding:0.6mm; box-sizing:border-box;') : ''}
+            <div style="position:relative; background:#fff; color:#064e3b; text-align:center; padding:2.2mm ${info.logo ? '17mm' : '4mm'} 2.4mm; ${pc}">
+                ${info.logo ? logoHTML(13, 'position:absolute; left:3mm; top:50%; transform:translateY(-50%); mix-blend-mode:multiply;') : ''}
                 <h2 class="text-[15px] font-bold leading-tight">${info.name}</h2>
-                <p class="text-[9.5px] text-emerald-100 leading-snug mt-0.5">${info.address} | স্থাপিত: ১৯৯৫ খ্রিঃ | EIIN: ${info.eiin}</p>
+                <p class="text-[9.5px] text-slate-600 leading-snug mt-0.5">${info.address} | স্থাপিত: ১৯৯৫ খ্রিঃ | EIIN: ${info.eiin}</p>
                 <div style="display:inline-flex; align-items:center; gap:2.5mm; margin-top:1.2mm;">
                     <span style="display:inline-flex; align-items:center; background:#fbbf24; color:#052e16; line-height:1.6; padding:0.3mm 3.2mm 0.5mm; border-radius:999px; ${pc}" class="text-[10.5px] font-bold">পরীক্ষার প্রবেশপত্র</span>
-                    <span class="text-[11px] font-bold text-amber-200">${examTitle}</span>
+                    <span class="text-[11px] font-bold text-emerald-900">${examTitle}</span>
                 </div>
             </div>
             <div style="height:0.8mm; background:#fbbf24; ${pc}"></div>
@@ -7289,7 +7292,7 @@
     const html = `
         <div class="border-4 border-double border-emerald-950 p-5 sm:p-7">
             <div class="flex items-start justify-between gap-4 border-b-2 border-emerald-900 pb-3 mb-4">
-                <div class="w-24 shrink-0">${logoHTML(20)}</div>
+                <div class="w-24 shrink-0">${logoHTML(20, 'mix-blend-mode:multiply;')}</div>
                 <div class="flex-1 text-center">
                     <h1 class="text-2xl font-bold text-emerald-950">${info.name}</h1>
                     <p class="text-xs text-slate-700">${info.address} | স্থাপিত: ১৯৯৫ খ্রিঃ | EIIN: ${info.eiin}</p>
