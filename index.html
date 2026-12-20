@@ -108,7 +108,7 @@
         <header class="bg-white/95 backdrop-blur-md sticky top-0 z-30 border-b border-slate-200 shadow-xs">
             <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
                 <a href="#web-hero" class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-800 to-teal-900 text-amber-400 flex items-center justify-center text-2xl shadow">
+                    <div id="web-logo-box" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-800 to-teal-900 text-amber-400 flex items-center justify-center text-2xl shadow">
                         <i class="fas fa-school"></i>
                     </div>
                     <div>
@@ -1818,6 +1818,20 @@
                                 <i class="fas fa-school text-emerald-700"></i> প্রতিষ্ঠানের মৌলিক তথ্য ও পরিচিতি
                             </h3>
                             <form onsubmit="event.preventDefault(); saveSchoolInfo(event);" class="space-y-3.5">
+                                <div class="flex items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                                    <img id="set-logo-preview" src="" alt="লোগো" class="hidden w-16 h-16 object-contain bg-white border border-slate-300 rounded-xl shrink-0">
+                                    <div class="flex-1 min-w-0">
+                                        <div class="text-xs font-bold text-slate-700 mb-1">প্রতিষ্ঠানের লোগো</div>
+                                        <p class="text-[11px] text-slate-500 mb-2">মার্কশীট, প্রশংসাপত্র, প্রবেশপত্র ও রশিদে ছাপা হবে। বর্গাকার ছবি ভালো।</p>
+                                        <input type="hidden" id="set-logo">
+                                        <div class="flex gap-2">
+                                            <label class="cursor-pointer bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg"><i class="fas fa-upload mr-1"></i>লোগো আপলোড
+                                                <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
+                                            </label>
+                                            <button type="button" onclick="clearLogo()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg">মুছুন</button>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
                                         <label class="block text-xs font-bold text-slate-700 mb-1">প্রতিষ্ঠানের নাম *</label>
@@ -3307,6 +3321,7 @@
             function saveSchoolInfo(e) {
                 if (e && typeof e.preventDefault === 'function') e.preventDefault();
                 db.schoolInfo.name = document.getElementById('set-school-name').value.trim();
+                db.schoolInfo.logo = document.getElementById('set-logo').value;
                 db.schoolInfo.eiin = document.getElementById('set-eiin').value.trim();
                 db.schoolInfo.year = document.getElementById('set-year').value.trim();
                 db.schoolInfo.address = document.getElementById('set-address').value.trim();
@@ -3455,6 +3470,46 @@
                 }
                 if (modalEl) modalEl.classList.remove('hidden');
             }
+
+            function logoHTML(mm, extra) {
+                const src = db.schoolInfo && db.schoolInfo.logo;
+                if (!src) return '';
+                return `<img src="${src}" alt="লোগো" style="width:${mm}mm; height:${mm}mm; object-fit:contain; display:block; flex-shrink:0; ${extra || ''}">`;
+            }
+            function handleLogoUpload(event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+                if (!file.type.startsWith('image/')) { showToast('দয়া করে একটি ছবি নির্বাচন করুন।', 'error'); return; }
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const im = new Image();
+                    im.onload = () => {
+                        let out = '';
+                        for (const dim of [360, 300, 240, 180]) {
+                            const k = Math.min(1, dim / Math.max(im.width, im.height));
+                            const c = document.createElement('canvas');
+                            c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+                            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+                            out = c.toDataURL('image/png');
+                            if (out.length > 150000) out = c.toDataURL('image/webp', 0.85);
+                            if (out.length <= 150000) break;
+                        }
+                        document.getElementById('set-logo').value = out;
+                        syncImagePreviewInput('set-logo', 'set-logo-preview');
+                        showToast('লোগো প্রস্তুত। নিচে "সংরক্ষণ" চাপুন।');
+                    };
+                    im.onerror = () => showToast('ছবিটি পড়া যায়নি।', 'error');
+                    im.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+                event.target.value = '';
+            }
+            function clearLogo() {
+                document.getElementById('set-logo').value = '';
+                syncImagePreviewInput('set-logo', 'set-logo-preview');
+            }
+            window.handleLogoUpload = handleLogoUpload;
+            window.clearLogo = clearLogo;
 
             function openPrintModal(title, htmlContent) {
                 lastPrintTitle = title || 'ডকুমেন্ট';
@@ -3756,6 +3811,16 @@
                 const sbName = document.getElementById('sidebar-school-name');
                 const sbEiin = document.getElementById('sidebar-eiin');
                 if (sbName) sbName.textContent = db.schoolInfo.name;
+                const logoBox = document.getElementById('web-logo-box');
+                if (logoBox) {
+                    if (db.schoolInfo.logo) {
+                        logoBox.className = 'w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0';
+                        logoBox.innerHTML = `<img src="${db.schoolInfo.logo}" alt="লোগো" class="w-full h-full object-contain p-0.5">`;
+                    } else {
+                        logoBox.className = 'w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-800 to-teal-900 text-amber-400 flex items-center justify-center text-2xl shadow';
+                        logoBox.innerHTML = '<i class="fas fa-school"></i>';
+                    }
+                }
                 if (sbEiin) sbEiin.textContent = `EIIN: ${db.schoolInfo.eiin} | শিক্ষাবর্ষ: ${db.schoolInfo.year}`;
                 const adm = db.adminConfig || defaultDatabase.adminConfig;
                 const badgeLabel = document.getElementById('header-admin-label');
@@ -5052,7 +5117,8 @@
                 const info = db.schoolInfo;
                 return `
                     <div style="width: 54mm; height: 86mm; box-sizing: border-box;" class="border-2 border-emerald-900 rounded-lg overflow-hidden shadow-sm bg-white break-inside-avoid flex flex-col justify-between">
-                        <div class="bg-gradient-to-r from-emerald-900 to-teal-800 text-white px-1.5 py-1.5 text-center shrink-0">
+                        <div style="position:relative; ${info.logo ? 'padding-left:10.5mm; padding-right:2mm;' : ''}" class="bg-gradient-to-r from-emerald-900 to-teal-800 text-white px-1.5 py-1.5 text-center shrink-0">
+                            ${info.logo ? logoHTML(8, 'position:absolute; left:1.5mm; top:50%; transform:translateY(-50%); background:#fff; border-radius:50%; padding:0.4mm; box-sizing:border-box;') : ''}
                             <h2 class="font-bold text-[10px] leading-tight truncate">${info.name}</h2>
                             <p class="text-[7.5px] text-emerald-100 leading-tight truncate">${info.address} | EIIN: ${info.eiin}</p>
                             <div style="display:inline-flex; align-items:center; justify-content:center; line-height:1.6; padding:0.3mm 2.6mm 0.5mm;" class="mt-0.5 bg-amber-400 text-emerald-950 text-[7.5px] font-bold rounded-full whitespace-nowrap">
@@ -5105,7 +5171,8 @@
                     : `<div style="width: 12mm; height: 12mm;" class="mx-auto rounded-full bg-slate-100 border border-emerald-700 flex items-center justify-center text-sm text-emerald-800 mb-0.5 shrink-0"><i class="fas fa-user-tie"></i></div>`;
                 return `
                     <div style="width: 54mm; height: 86mm; box-sizing: border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact;" class="border-2 border-emerald-900 rounded-lg overflow-hidden shadow-sm bg-white break-inside-avoid flex flex-col justify-between">
-                        <div class="bg-gradient-to-r from-emerald-900 to-teal-800 text-white px-1.5 py-1.5 text-center shrink-0">
+                        <div style="position:relative; ${info.logo ? 'padding-left:10.5mm; padding-right:2mm;' : ''}" class="bg-gradient-to-r from-emerald-900 to-teal-800 text-white px-1.5 py-1.5 text-center shrink-0">
+                            ${info.logo ? logoHTML(8, 'position:absolute; left:1.5mm; top:50%; transform:translateY(-50%); background:#fff; border-radius:50%; padding:0.4mm; box-sizing:border-box;') : ''}
                             <h2 class="font-bold text-[10px] leading-tight truncate">${info.name}</h2>
                             <p class="text-[7.5px] text-emerald-100 leading-tight truncate">${info.address} | EIIN: ${info.eiin}</p>
                             <div style="display:inline-flex; align-items:center; justify-content:center; line-height:1.6; padding:0.3mm 2.6mm 0.5mm;" class="mt-0.5 bg-amber-400 text-emerald-950 text-[7.5px] font-bold rounded-full whitespace-nowrap">শিক্ষক / স্টাফ পরিচয়পত্র</div>
@@ -5272,6 +5339,7 @@
                             <!-- Header -->
                             <div class="text-center border-b-2 border-emerald-900 pb-4 mb-6">
                                 <p class="text-xs font-bold text-emerald-800 tracking-wide">বিসমিল্লাহির রাহমানির রাহিম</p>
+                                ${logoHTML(24, 'margin:2mm auto 0;')}
                                 <h1 class="text-2xl sm:text-3xl font-bold text-emerald-950 mt-1">${info.name}</h1>
                                 <p class="text-xs sm:text-sm text-slate-700 mt-0.5">${info.address} | স্থাপিত: ১৯৯৫ খ্রিঃ | EIIN: ${info.eiin}</p>
                                 <div class="inline-block bg-emerald-900 text-amber-300 text-sm sm:text-base font-bold px-6 py-1.5 rounded-full mt-3 tracking-wider shadow-xs">
@@ -5334,7 +5402,8 @@
                     : `<div style="width:25mm; height:30mm; display:flex; border:0.4mm dashed #065f46; border-radius:1.5mm; flex-direction:column; align-items:center; justify-content:center; background:#f1f5f9;" class="text-emerald-800"><i class="fas fa-user-graduate text-xl"></i><span class="text-[8px] font-bold mt-0.5 text-slate-600">শিক্ষার্থীর ছবি</span></div>`;
                 return `
         <div class="break-inside-avoid" style="border:0.6mm solid #064e3b; border-radius:3mm; overflow:hidden; background:#fff; ${pc}">
-            <div style="background:#064e3b; color:#fff; text-align:center; padding:2.2mm 4mm 2.4mm; ${pc}">
+            <div style="position:relative; background:#064e3b; color:#fff; text-align:center; padding:2.2mm ${info.logo ? '17mm' : '4mm'} 2.4mm; ${pc}">
+                ${info.logo ? logoHTML(13, 'position:absolute; left:3mm; top:50%; transform:translateY(-50%); background:#fff; border-radius:50%; padding:0.6mm; box-sizing:border-box;') : ''}
                 <h2 class="text-[15px] font-bold leading-tight">${info.name}</h2>
                 <p class="text-[9.5px] text-emerald-100 leading-snug mt-0.5">${info.address} | স্থাপিত: ১৯৯৫ খ্রিঃ | EIIN: ${info.eiin}</p>
                 <div style="display:inline-flex; align-items:center; gap:2.5mm; margin-top:1.2mm;">
@@ -6852,9 +6921,12 @@
                         <div class="border-2 border-slate-800 p-3.5 rounded-xl bg-white flex flex-col justify-between">
                             <div>
                                 <div class="flex items-center justify-between gap-1.5 border-b border-dashed border-slate-400 pb-2 mb-2">
-                                    <div class="min-w-0">
-                                        <h2 class="text-sm font-bold text-emerald-950 leading-tight truncate">${info.name}</h2>
-                                        <p class="text-[10px] text-slate-600 truncate">${info.address} | EIIN: ${info.eiin}</p>
+                                    <div class="min-w-0 flex items-center gap-1.5">
+                                        ${logoHTML(11)}
+                                        <div class="min-w-0">
+                                            <h2 class="text-sm font-bold text-emerald-950 leading-tight truncate">${info.name}</h2>
+                                            <p class="text-[10px] text-slate-600 truncate">${info.address} | EIIN: ${info.eiin}</p>
+                                        </div>
                                     </div>
                                     <span class="px-2 py-0.5 ${badgeBgClass} text-white text-[10px] font-bold rounded-full shrink-0">
                                         ${copyTitle}
@@ -7217,7 +7289,7 @@
     const html = `
         <div class="border-4 border-double border-emerald-950 p-5 sm:p-7">
             <div class="flex items-start justify-between gap-4 border-b-2 border-emerald-900 pb-3 mb-4">
-                <div class="w-24 shrink-0"></div>
+                <div class="w-24 shrink-0">${logoHTML(20)}</div>
                 <div class="flex-1 text-center">
                     <h1 class="text-2xl font-bold text-emerald-950">${info.name}</h1>
                     <p class="text-xs text-slate-700">${info.address} | স্থাপিত: ১৯৯৫ খ্রিঃ | EIIN: ${info.eiin}</p>
@@ -8058,6 +8130,7 @@
                 const html = `
                     <div class="p-6 sm:p-10 border border-slate-300">
                         <div class="text-center border-b-2 border-slate-800 pb-4 mb-6">
+                            ${logoHTML(20, 'margin:0 auto 2mm;')}
                             <h1 class="text-2xl font-bold text-slate-900">${info.name}</h1>
                             <p class="text-sm text-slate-600">${info.address} | EIIN: ${info.eiin}</p>
                         </div>
@@ -8410,6 +8483,8 @@
                 renderYearArchive();
                 const info = db.schoolInfo;
                 document.getElementById('set-school-name').value = info.name;
+                document.getElementById('set-logo').value = info.logo || '';
+                syncImagePreviewInput('set-logo', 'set-logo-preview');
                 document.getElementById('set-eiin').value = info.eiin;
                 document.getElementById('set-year').value = info.year;
                 document.getElementById('set-address').value = info.address;
@@ -9205,6 +9280,7 @@
             (obj.teachers || []).forEach(o => visit(o, "photo"));
             (obj.alumni || []).forEach(a => visit(a.s, "photo"));
             if (obj.schoolInfo) visit(obj.schoolInfo, "presidentPhoto");
+            if (obj.schoolInfo) visit(obj.schoolInfo, "logo");
             if (obj.schoolInfo) visit(obj.schoolInfo, "superPhoto");
             (obj.galleryPhotos || []).forEach(o => visit(o, "url"));
 
@@ -9270,6 +9346,7 @@
             };
             (obj.teachers || []).forEach(o => fix(o, "photo"));
             if (obj.schoolInfo) fix(obj.schoolInfo, "presidentPhoto");
+            if (obj.schoolInfo) fix(obj.schoolInfo, "logo");
             if (obj.schoolInfo) fix(obj.schoolInfo, "superPhoto");
             (obj.galleryPhotos || []).forEach(o => fix(o, "url"));
             if (all) {
