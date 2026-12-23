@@ -7255,14 +7255,15 @@
                 const rows = orderedResults(cls);
                 if (!rows.length) return '';
                 const PER = 22;
-                const th = 'border:1px solid #475569; padding:3px 2px; background:#064e3b; color:#fff; font-size:9.5px; text-align:center; vertical-align:middle;';
-                const td = 'border:1px solid #94a3b8; padding:3px 3px; font-size:10.5px; text-align:center; vertical-align:middle;';
-                const head = `<tr><th style="${th}">মেধা</th><th style="${th}">রোল</th><th style="${th} min-width:34mm;">নাম</th>${db.subjects.map(s => `<th style="${th}">${escA(s.name)}</th>`).join('')}<th style="${th}">মোট</th><th style="${th}">জিপিএ</th><th style="${th}">ফলাফল</th></tr>`;
+                const pad = forPdf ? '1px 3px 5px' : '3px 3px';
+                const th = `border:1px solid #475569; padding:${forPdf ? '1px 2px 5px' : '3px 2px'}; background:#064e3b; color:#fff; font-size:9.5px; line-height:1.3; text-align:center; vertical-align:middle;`;
+                const td = `border:1px solid #94a3b8; padding:${pad}; font-size:10.5px; line-height:1.3; text-align:center; vertical-align:middle;`;
+                const head = `<tr><th style="${th}">মেধা</th><th style="${th}">রোল</th><th style="${th} min-width:34mm; text-align:left; padding-left:2mm;">নাম</th>${db.subjects.map(s => `<th style="${th}">${escA(s.name)}</th>`).join('')}<th style="${th}">মোট</th><th style="${th}">জিপিএ</th><th style="${th}">ফলাফল</th></tr>`;
                 const pages = [];
                 for (let i = 0; i < rows.length; i += PER) pages.push(rows.slice(i, i + PER));
                 return pages.map((chunk, pi) => {
                     const last = pi === pages.length - 1;
-                    const body = chunk.map((r, k) => `<tr style="background:${k % 2 ? '#f1f5f9' : '#fff'};"><td style="${td}">${r.merit ? toBn(r.merit) : '-'}</td><td style="${td}">${toBn(r.student.roll)}</td><td style="${td}">${escA(r.student.nameBn)}</td>${db.subjects.map(s => `<td style="${td}">${toBn(r.subjectResults[s.id].obtained)}</td>`).join('')}<td style="${td} font-weight:bold;">${toBn(r.totalMarks)}</td><td style="${td} font-weight:bold;">${toBn(r.gpa.toFixed(2))}</td><td style="${td}">${escA(r.status)}</td></tr>`).join('');
+                    const body = chunk.map((r, k) => `<tr style="background:${k % 2 ? '#f1f5f9' : '#fff'};"><td style="${td}">${r.merit ? toBn(r.merit) : '-'}</td><td style="${td}">${toBn(r.student.roll)}</td><td style="${td} text-align:left; padding-left:2mm;">${escA(r.student.nameBn)}</td>${db.subjects.map(s => `<td style="${td}">${toBn(r.subjectResults[s.id].obtained)}</td>`).join('')}<td style="${td} font-weight:bold;">${toBn(r.totalMarks)}</td><td style="${td} font-weight:bold;">${toBn(r.gpa.toFixed(2))}</td><td style="${td}">${escA(r.status)}</td></tr>`).join('');
                     const sign = last ? `<div style="display:flex; justify-content:space-between; margin-top:${chunk.length > 20 ? 4 : 14}mm; font-size:11px; font-weight:bold;"><div style="border-top:1px solid #000; padding-top:1mm; width:50mm; text-align:center;">পরীক্ষা নিয়ন্ত্রক</div><div style="border-top:1px solid #000; padding-top:1mm; width:50mm; text-align:center;">শ্রেণি শিক্ষক</div><div style="border-top:1px solid #000; padding-top:1mm; width:50mm; text-align:center;">প্রধান শিক্ষক / সুপার</div></div>` : '';
                     const box = forPdf
                         ? 'width:297mm; height:205mm; padding:8mm; box-sizing:border-box; background:#fff; overflow:hidden;'
