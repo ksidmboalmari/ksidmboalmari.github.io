@@ -1404,10 +1404,7 @@
                                     <option value="roll">ক্রম: রোল</option>
                                 </select>
                                 <button type="button" onclick="printResultReport()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5">
-                                    <i class="fas fa-print"></i> রেজাল্ট রিপোর্ট প্রিন্ট (A4)
-                                </button>
-                                <button type="button" onclick="downloadResultPDF()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5">
-                                    <i class="fas fa-file-pdf"></i> রেজাল্ট PDF ডাউনলোড
+                                    <i class="fas fa-print"></i> রেজাল্ট রিপোর্ট প্রিন্ট / PDF (A4)
                                 </button>
                                 <button onclick="exportResultCSV()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5">
                                     <i class="fas fa-file-excel"></i> রেজাল্ট Excel ডাউনলোড
@@ -7264,10 +7261,10 @@
                 return pages.map((chunk, pi) => {
                     const last = pi === pages.length - 1;
                     const body = chunk.map((r, k) => `<tr style="background:${k % 2 ? '#f1f5f9' : '#fff'};"><td style="${td}">${r.merit ? toBn(r.merit) : '-'}</td><td style="${td}">${toBn(r.student.roll)}</td><td style="${td} text-align:left; padding-left:2mm;">${escA(r.student.nameBn)}</td>${db.subjects.map(s => `<td style="${td}">${toBn(r.subjectResults[s.id].obtained)}</td>`).join('')}<td style="${td} font-weight:bold;">${toBn(r.totalMarks)}</td><td style="${td} font-weight:bold;">${toBn(r.gpa.toFixed(2))}</td><td style="${td}">${escA(r.status)}</td></tr>`).join('');
-                    const sign = last ? `<div style="display:flex; justify-content:space-between; margin-top:${chunk.length > 20 ? 4 : 14}mm; font-size:11px; font-weight:bold;"><div style="border-top:1px solid #000; padding-top:1mm; width:50mm; text-align:center;">পরীক্ষা নিয়ন্ত্রক</div><div style="border-top:1px solid #000; padding-top:1mm; width:50mm; text-align:center;">শ্রেণি শিক্ষক</div><div style="border-top:1px solid #000; padding-top:1mm; width:50mm; text-align:center;">প্রধান শিক্ষক / সুপার</div></div>` : '';
+                    const sign = last ? `<div style="display:flex; justify-content:space-between; margin-top:auto; padding-top:14mm; font-size:11px; font-weight:bold;"><div style="border-top:1px solid #000; padding-top:1mm; width:50mm; text-align:center;">পরীক্ষা নিয়ন্ত্রক</div><div style="border-top:1px solid #000; padding-top:1mm; width:50mm; text-align:center;">শ্রেণি শিক্ষক</div><div style="border-top:1px solid #000; padding-top:1mm; width:50mm; text-align:center;">প্রধান শিক্ষক / সুপার</div></div>` : '';
                     const box = forPdf
                         ? 'width:297mm; height:205mm; padding:8mm; box-sizing:border-box; background:#fff; overflow:hidden;'
-                        : 'break-inside:avoid; page-break-inside:avoid;' + (last ? '' : ' page-break-after:always; break-after:page;');
+                        : 'display:flex; flex-direction:column; height:190mm; overflow:hidden; box-sizing:border-box; break-inside:avoid; page-break-inside:avoid;' + (last ? '' : ' page-break-after:always; break-after:page;');
                     return `<div class="resrep" style="${box} color:#000; font-family:inherit;">
                         <div style="display:flex; align-items:center; gap:4mm; border-bottom:2px solid #064e3b; padding-bottom:2mm; margin-bottom:2mm;">
                             <div style="width:18mm; flex-shrink:0;">${logoHTML(16, 'mix-blend-mode:multiply;')}</div>
@@ -7289,42 +7286,7 @@
                 if (!html) { showToast('এই শ্রেণির কোনো ফলাফল নেই।', 'error'); return; }
                 openPrintModal(`ফলাফল রিপোর্ট - ${cls} শ্রেণি (A4)`, `<style>@page { size: A4 landscape; margin: 8mm; }</style>` + html);
             }
-            function loadScriptOnce(src, test) {
-                if (test()) return Promise.resolve();
-                return new Promise((ok, no) => {
-                    const sc = document.createElement('script');
-                    sc.src = src; sc.onload = ok; sc.onerror = () => { sc.remove(); no(new Error('load')); };
-                    document.head.appendChild(sc);
-                });
-            }
-            async function downloadResultPDF() {
-                const cls = document.getElementById('res-class-filter').value;
-                const html = resultReportPages(cls, true);
-                if (!html) { showToast('এই শ্রেণির কোনো ফলাফল নেই।', 'error'); return; }
-                showToast('PDF তৈরি হচ্ছে, কয়েক সেকেন্ড অপেক্ষা করুন...', 'info');
-                const holder = document.createElement('div');
-                holder.style.cssText = 'position:fixed; left:0; top:0; z-index:-1; width:297mm; background:#fff; pointer-events:none;';
-                holder.innerHTML = html;
-                document.body.appendChild(holder);
-                try {
-                    await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', () => window.html2canvas);
-                    await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => window.jspdf);
-                    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-                    await new Promise(r => setTimeout(r, 300));
-                    const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-                    const pages = Array.from(holder.querySelectorAll('.resrep'));
-                    for (let i = 0; i < pages.length; i++) {
-                        const canvas = await window.html2canvas(pages[i], { scale: 2, backgroundColor: '#ffffff', useCORS: true, scrollX: 0, scrollY: 0 });
-                        if (i) pdf.addPage('a4', 'landscape');
-                        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 297, Math.min(210, 297 * canvas.height / canvas.width));
-                    }
-                    pdf.save(`Result_${cls}.pdf`);
-                } catch (e) {
-                    showToast('PDF তৈরি করা যায়নি। ইন্টারনেট দেখুন, অথবা "প্রিন্ট" চেপে PDF হিসেবে সেভ করুন।', 'error');
-                } finally { holder.remove(); }
-            }
             window.printResultReport = printResultReport;
-            window.downloadResultPDF = downloadResultPDF;
 
             function exportResultCSV() {
                 const cls = document.getElementById('res-class-filter').value;
