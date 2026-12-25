@@ -947,6 +947,7 @@
                         <button type="button" id="att-tab-student" onclick="switchAttTab('student')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100"><i class="fas fa-user-clock mr-1"></i> শিক্ষার্থীর ইতিহাস</button>
                         <button type="button" id="att-tab-absent" onclick="switchAttTab('absent')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100"><i class="fas fa-phone-alt mr-1"></i> অনুপস্থিত তালিকা</button>
                         <button type="button" id="att-tab-staff" onclick="switchAttTab('staff')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100"><i class="fas fa-chalkboard-teacher mr-1"></i> শিক্ষক-স্টাফ</button>
+                        <button type="button" id="att-tab-inout" onclick="switchAttTab('inout')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100"><i class="fas fa-clock mr-1"></i> ইন/আউট রিপোর্ট</button>
                         <button type="button" id="att-tab-holiday" onclick="switchAttTab('holiday')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100"><i class="fas fa-calendar-day mr-1"></i> ছুটির তালিকা</button>
                     </div>
 
@@ -1035,6 +1036,7 @@
                         <div id="att-h-out" class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs"></div>
                     </div>
 
+                    <div id="att-view-inout" class="hidden space-y-3"><div class="bg-white p-3 rounded-2xl border border-slate-200 grid grid-cols-2 sm:grid-cols-3 gap-2.5 items-end"><label class="block text-xs font-bold text-slate-600">ধরন<select id="io-type" onchange="renderInOut()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"><option value="s">শিক্ষার্থী</option><option value="t">শিক্ষক-স্টাফ</option></select></label><label class="block text-xs font-bold text-slate-600">শ্রেণি<select id="io-class" onchange="renderInOut()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></select></label><label class="block text-xs font-bold text-slate-600">শাখা<select id="io-section" onchange="renderInOut()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></select></label><label class="block text-xs font-bold text-slate-600">শুরুর তারিখ<input type="date" id="io-from" onchange="renderInOut()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></label><label class="block text-xs font-bold text-slate-600">শেষ তারিখ<input type="date" id="io-to" onchange="renderInOut()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></label><div class="grid grid-cols-2 gap-2"><button type="button" onclick="printInOut()" class="bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm">প্রিন্ট</button><button type="button" onclick="csvInOut()" class="bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">CSV</button></div></div><div id="io-out" class="bg-white p-3 rounded-2xl border border-slate-200 overflow-x-auto"></div></div>
                     <!-- ===== Absent list ===== -->
                     <div id="att-view-absent" class="hidden space-y-3">
                         <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-end">
@@ -5710,10 +5712,12 @@
                 if (prev) {   // keep people that are not on screen (e.g. moved to another section)
                     ['p', 'a', 'l'].forEach(k => (prev[k] || []).forEach(id => { if (!shown.has(id)) e[k].push(id); }));
                     Object.entries(prev.n || {}).forEach(([id, t]) => { if (!shown.has(id)) e.n[id] = t; });
+                    Object.entries(prev.t || {}).forEach(([id, t]) => { if (!shown.has(id)) (e.t = e.t || {})[id] = t; });
                 }
                 Object.entries(draft).forEach(([id, r]) => {
                     (r.status === 'absent' ? e.a : r.status === 'leave' ? e.l : e.p).push(id);
                     if (r.note && r.status !== 'present') e.n[id] = r.note;
+                    if (r.status === 'present' && (r.in || r.out)) (e.t = e.t || {})[id] = [r.in || '', r.out || ''];
                 });
                 return e;
             }
@@ -5721,7 +5725,7 @@
                 const draft = {};
                 people.forEach(p => {
                     const st = attStatusOf(entry, p.id) || 'present';
-                    draft[p.id] = { status: st, note: (entry && entry.n && entry.n[p.id]) || '' };
+                    draft[p.id] = { status: st, note: (entry && entry.n && entry.n[p.id]) || '', in: ((entry && entry.t && entry.t[p.id]) || [])[0] || '', out: ((entry && entry.t && entry.t[p.id]) || [])[1] || '' };
                 });
                 return draft;
             }
@@ -5744,6 +5748,7 @@
                             ${btn('present', 'bg-emerald-600 text-white')}${btn('absent', 'bg-rose-600 text-white')}${btn('leave', 'bg-amber-500 text-white')}
                         </div>
                     </div>
+                    ${rec.status === 'present' ? `<div class="mt-2 grid grid-cols-2 gap-2">${[['in', 'ইন'], ['out', 'আউট']].map(([f, lb]) => `<label class="flex items-center gap-1.5 text-xs font-bold text-slate-600">${lb}<input type="time" value="${escA(rec[f] || '')}" onchange="setAttTime('${fnPrefix}', '${id}', '${f}', this.value)" class="w-full min-w-0 px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-sm"></label>`).join('')}</div>` : ''}
                     ${rec.status !== 'present' ? `<input type="text" value="${escA(rec.note || '')}" oninput="${fnPrefix === 'setStaff' ? 'updateStaffNote' : 'updateAttendanceNote'}('${id}', this.value)" placeholder="কারণ/মন্তব্য (ঐচ্ছিক)..." class="mt-2 w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">` : ''}`;
             }
             const ATT_CARD_CLASS = 'bg-white rounded-2xl border border-slate-200 shadow-xs p-3';
@@ -5839,10 +5844,70 @@
             function updateAttendanceCounters() { attCounters(currentAttendanceDraft, ['att-count-present', 'att-count-absent', 'att-count-leave']); }
             function saveAttendanceSheet() { commitAttendance(true); }
 
+            /* ================= ইন/আউট রিপোর্ট ================= */
+            let ioRows = [], ioToken = 0;
+            const IO_HEAD = ['তারিখ', 'রোল/পদবি', 'নাম', 'অবস্থা', 'ইন', 'আউট', 'মোট সময়'];
+            function initInOut() {
+                ['class', 'section'].forEach(k => { const el = elx('io-' + k); if (!el.options.length) { el.innerHTML = elx('att-' + k).innerHTML; el.value = elx('att-' + k).value; } });
+                if (!elx('io-from').value) elx('io-from').value = todayLocal();
+                if (!elx('io-to').value) elx('io-to').value = todayLocal();
+                renderInOut();
+            }
+            function ioDuration(a, b) {
+                if (!a || !b) return '—';
+                const m = (Number(b.slice(0, 2)) * 60 + Number(b.slice(3))) - (Number(a.slice(0, 2)) * 60 + Number(a.slice(3)));
+                return m < 0 ? '—' : `${toBn(Math.floor(m / 60))} ঘ. ${toBn(m % 60)} মি.`;
+            }
+            async function renderInOut() {
+                const staff = elx('io-type').value === 't', cls = elx('io-class').value, sec = elx('io-section').value;
+                const from = elx('io-from').value, to = elx('io-to').value, out = elx('io-out'), token = ++ioToken;
+                elx('io-class').disabled = elx('io-section').disabled = staff;
+                ioRows = [];
+                const months = [];
+                let [y, m] = (from || '').split('-').map(Number);
+                while (y && to && `${y}-${attPad(m)}` <= to.slice(0, 7) && months.length < 13) { months.push(`${y}-${attPad(m)}`); if (++m > 12) { m = 1; y++; } }
+                if (!months.length || from > to || months.length > 12) { out.textContent = 'সঠিক তারিখ দিন (সর্বোচ্চ ১২ মাস)।'; return; }
+                out.textContent = 'লোড হচ্ছে...';
+                await ensureAttMonths(months, true);
+                if (token !== ioToken) return;
+                const people = staff ? db.teachers : attSheetStudents(cls, sec);
+                const map = staff ? db.staffAttendance : db.attendance;
+                const suffix = staff ? '' : `_${cls}_${sec}`;
+                Object.keys(map).filter(k => k.slice(10) === suffix && k.slice(0, 10) >= from && k.slice(0, 10) <= to).sort().forEach(k => {
+                    const e = map[k], date = k.slice(0, 10);
+                    people.forEach(p => {
+                        const st = attStatusOf(e, p.id);
+                        if (!st) return;
+                        const t = (st === 'present' && e.t && e.t[p.id]) || ['', ''];
+                        ioRows.push([toBn(date), staff ? (p.designation || '') : toBn(p.roll), staff ? p.name : p.nameBn, { present: 'উপস্থিত', absent: 'অনুপস্থিত', leave: 'ছুটি' }[st], t[0] ? toBn(t[0]) : '—', t[1] ? toBn(t[1]) : '—', ioDuration(t[0], t[1])]);
+                    });
+                });
+                out.innerHTML = ioRows.length ? ioTable() : 'এই সময়ে কোনো হাজিরা পাওয়া যায়নি।';
+            }
+            function ioTable() {
+                const cells = (r, tag) => '<tr>' + r.map(c => `<${tag} class="border border-slate-300 px-2 py-1 text-left">${escA(String(c))}</${tag}>`).join('') + '</tr>';
+                return `<table class="w-full text-xs border-collapse">${cells(IO_HEAD, 'th')}${ioRows.map(r => cells(r, 'td')).join('')}</table>`;
+            }
+            function ioTitle() {
+                return `ইন/আউট রিপোর্ট — ${elx('io-type').value === 't' ? 'শিক্ষক-স্টাফ' : elx('io-class').value + ' (' + elx('io-section').value + ')'} — ${toBn(elx('io-from').value)} থেকে ${toBn(elx('io-to').value)}`;
+            }
+            function printInOut() {
+                if (!ioRows.length) { showToast('প্রিন্ট করার মতো তথ্য নেই।', 'info'); return; }
+                openPrintModal('ইন/আউট রিপোর্ট', `<div class="p-4"><h1 class="text-center font-bold text-lg">${escA(db.schoolInfo.name)}</h1><p class="text-center text-xs font-bold mb-3">${escA(ioTitle())}</p>${ioTable()}</div>`);
+            }
+            function csvInOut() {
+                if (!ioRows.length) { showToast('ডাউনলোড করার মতো তথ্য নেই।', 'info'); return; }
+                const csv = '\ufeff' + [IO_HEAD, ...ioRows].map(r => r.map(c => `"${String(c).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`).join(',')).join('\r\n');
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+                a.download = `in-out-${elx('io-from').value}_${elx('io-to').value}.csv`;
+                a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            }
+
             /* ================= ট্যাব ================= */
             function switchAttTab(tab) {
                 flushAttendanceDraft(); flushStaffDraft();
-                ['daily', 'monthly', 'holiday', 'student', 'absent', 'staff'].forEach(t => {
+                ['daily', 'monthly', 'holiday', 'student', 'absent', 'staff', 'inout'].forEach(t => {
                     elx('att-view-' + t).classList.toggle('hidden', t !== tab);
                     const b = elx('att-tab-' + t);
                     b.className = 'shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ' + (t === tab ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100');
@@ -5853,6 +5918,7 @@
                 if (tab === 'student') initStudentHistory();
                 if (tab === 'absent') initAbsentList();
                 if (tab === 'staff') loadStaffSheet();
+                if (tab === 'inout') initInOut();
             }
 
             /* ================= মাসিক রিপোর্ট ================= */
@@ -6337,19 +6403,40 @@
                 box.className = 'rounded-xl p-3 text-sm font-bold text-center ' + (ok ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-800');
                 box.innerHTML = html;
             }
-            let scanStaffCount = 0;
+            let scanStaffCount = 0, scanStampInfo = null;
+            function setAttTime(kind, id, field, val) {
+                const staff = kind === 'setStaff';
+                const r = (staff ? staffDraft : currentAttendanceDraft)[id];
+                if (!r) return;
+                r[field] = val;
+                if (staff) { staffDirty = true; commitStaff(false); } else { attDirty = true; commitAttendance(false); }
+            }
+            // প্রথম স্ক্যান = ইন; অন্তত ১০ মিনিট পরের স্ক্যান = আউট
+            function scanStamp(e, id) {
+                const now = new Date(), hm = attPad(now.getHours()) + ':' + attPad(now.getMinutes());
+                const old = e.t && e.t[id] ? e.t[id].slice() : null;
+                const present = attStatusOf(e, id) === 'present';
+                const t = present && old ? old.slice() : ['', ''];
+                const mins = v => Number(v.slice(0, 2)) * 60 + Number(v.slice(3));
+                let label = '';
+                if (!t[0]) { t[0] = hm; label = 'ইন ' + toBn(hm); }
+                else if (!t[1] && mins(hm) - mins(t[0]) >= 10) { t[1] = hm; label = 'আউট ' + toBn(hm); }
+                scanStampInfo = { label, old, changed: !!label };
+                if (label) { (e.t = e.t || {})[id] = t; e.u = Date.now(); }
+                return !!label;
+            }
             function scanStaffCode(id) {
                 const today = todayLocal();
                 const t = db.teachers.find(x => x.id === id);
                 if (!t) { scanFeedback('এই QR কোডটি কোনো শিক্ষক-স্টাফের নয়।', false); return false; }
                 let e = db.staffAttendance[today];
                 if (!e) { e = { p: [], a: db.teachers.map(x => x.id), l: [], n: {}, u: 0 }; db.staffAttendance[today] = e; }
-                if (attStatusOf(e, t.id) === 'present') { scanFeedback(`${escA(t.name)} (শিক্ষক-স্টাফ) — আগেই উপস্থিত দেওয়া আছে`, true); return true; }
+                if (!scanStamp(e, t.id)) { scanFeedback(`${escA(t.name)} (শিক্ষক-স্টাফ) — আগেই রেকর্ড হয়েছে`, true); return true; }
                 e.a = e.a.filter(x => x !== t.id); e.l = e.l.filter(x => x !== t.id);
                 if (!e.p.includes(t.id)) e.p.push(t.id);
                 delete e.n[t.id]; e.u = Date.now();
                 saveDatabase(); scanStaffCount++;
-                scanFeedback(`✔ ${escA(t.name)} (শিক্ষক-স্টাফ) — উপস্থিত`, true); scanTone();
+                scanFeedback(`✔ ${escA(t.name)} (শিক্ষক-স্টাফ) — ${scanStampInfo.label}`, true); scanTone();
                 if (!elx('att-view-staff').classList.contains('hidden') && staffMeta && staffMeta.date === today) loadStaffSheet();
                 return true;
             }
@@ -6358,12 +6445,12 @@
                 const key = `${today}_${st.className}_${st.section}`;
                 let e = db.attendance[key];
                 if (!e) { e = { p: [], a: attSheetStudents(st.className, st.section).map(x => x.id), l: [], n: {}, u: 0 }; db.attendance[key] = e; }
-                if (attStatusOf(e, st.id) === 'present') { scanFeedback(`${escA(st.nameBn)} (${escA(st.className)}-${escA(st.section)}) — আগেই উপস্থিত দেওয়া আছে`, true); return true; }
+                if (!scanStamp(e, st.id)) { scanFeedback(`${escA(st.nameBn)} (${escA(st.className)}-${escA(st.section)}) — আগেই রেকর্ড হয়েছে`, true); return true; }
                 e.a = e.a.filter(x => x !== st.id); e.l = e.l.filter(x => x !== st.id);
                 if (!e.p.includes(st.id)) e.p.push(st.id);
                 delete e.n[st.id]; e.u = Date.now();
                 saveDatabase(); scanCount++;
-                scanFeedback(`✔ ${escA(st.nameBn)} (${escA(st.className)}-${escA(st.section)}, রোল ${toBn(st.roll)}) — উপস্থিত`, true); scanTone();
+                scanFeedback(`✔ ${escA(st.nameBn)} (${escA(st.className)}-${escA(st.section)}, রোল ${toBn(st.roll)}) — ${scanStampInfo.label}`, true); scanTone();
                 if (!elx('att-view-daily').classList.contains('hidden') && attMeta && attMeta.key === key) loadAttendanceSheet();
                 return true;
             }
@@ -6419,15 +6506,18 @@
                 const e = u.target.kind === 'staff' ? db.staffAttendance[today] : db.attendance[`${today}_${u.target.obj.className}_${u.target.obj.section}`];
                 if (e) {
                     const id = u.target.obj.id;
-                    e.p = e.p.filter(x => x !== id);
-                    (u.before === 'leave' ? e.l : e.a).push(id);
+                    if (u.before !== 'present') {
+                        e.p = e.p.filter(x => x !== id);
+                        (u.before === 'leave' ? e.l : e.a).push(id);
+                    }
+                    if (u.old) (e.t = e.t || {})[id] = u.old; else if (e.t) delete e.t[id];
                     e.u = Date.now();
                     saveDatabase();
                 }
                 if (u.target.kind === 'staff') scanStaffCount = Math.max(0, scanStaffCount - 1); else scanCount = Math.max(0, scanCount - 1);
                 scanUpdateCounts();
                 elx('scan-preview').classList.add('hidden');
-                scanFeedback('বাতিল করা হয়েছে — ' + escA(u.target.kind === 'staff' ? u.target.obj.name : u.target.obj.nameBn) + ' আবার অনুপস্থিত', false);
+                scanFeedback('বাতিল করা হয়েছে — ' + escA(u.target.kind === 'staff' ? u.target.obj.name : u.target.obj.nameBn) + ' — শেষ স্ক্যান বাতিল', false);
                 if (u.target.kind === 'staff') { if (!elx('att-view-staff').classList.contains('hidden')) loadStaffSheet(); }
                 else if (!elx('att-view-daily').classList.contains('hidden')) loadAttendanceSheet();
             }
@@ -6447,11 +6537,11 @@
                 const before = scanTodayStatus(target);
                 flushAttendanceDraft(); flushStaffDraft();
                 if (target.kind === 'staff') scanStaffCode(target.obj.id); else scanStudentCode(target.obj);
-                if (before === 'present') {
-                    showScanPreview(target, 'আগেই উপস্থিত দেওয়া আছে', false);
+                if (!scanStampInfo.changed) {
+                    showScanPreview(target, 'আগেই রেকর্ড হয়েছে', false);
                 } else {
-                    scanUndo = { target, before };
-                    showScanPreview(target, '✔ উপস্থিত দেওয়া হয়েছে', true);
+                    scanUndo = { target, before, old: scanStampInfo.old };
+                    showScanPreview(target, '✔ ' + scanStampInfo.label, true);
                 }
                 scanUpdateCounts();
                 scanHideTimer = setTimeout(() => elx('scan-preview').classList.add('hidden'), 4000);
@@ -6604,7 +6694,7 @@
                 return t ? { pct: Math.round((p / t) * 100), date: latest } : null;
             }
             function refreshAttendanceTab() {
-                const t = ['daily', 'monthly', 'holiday', 'student', 'absent', 'staff'].find(x => !elx('att-view-' + x).classList.contains('hidden')) || 'daily';
+                const t = ['daily', 'monthly', 'holiday', 'student', 'absent', 'staff', 'inout'].find(x => !elx('att-view-' + x).classList.contains('hidden')) || 'daily';
                 switchAttTab(t);
             }
 
@@ -8698,6 +8788,7 @@
             window.saveTeacher = saveTeacher;
             window.deleteTeacher = deleteTeacher;
             window.loadAttendanceSheet = loadAttendanceSheet;
+            window.setAttTime = setAttTime; window.renderInOut = renderInOut; window.printInOut = printInOut; window.csvInOut = csvInOut;
             window.setStudentAttendance = setStudentAttendance;
             window.markAllAttendance = markAllAttendance;
             window.updateAttendanceNote = updateAttendanceNote;
@@ -10110,7 +10201,7 @@
     const EDIT = {
         students: ['saveStudent', 'deleteStudent', 'confirmPromotion', 'runPromotion', 'undoLastPromotion', 'runPassout', 'restoreAlumni', 'deleteAlumni'],
         teachers: ['saveTeacher', 'deleteTeacher'],
-        attendance: ['setStudentAttendance', 'markAllAttendance', 'updateAttendanceNote', 'saveAttendanceSheet', 'setStaffAttendance', 'markAllStaffAttendance', 'saveStaffAttendance', 'updateStaffNote', 'openAttendanceScanner', 'undoLastScan', 'addMonthlyHoliday', 'removeMonthlyHoliday', 'toggleWeeklyOff'],
+        attendance: ['setStudentAttendance', 'markAllAttendance', 'updateAttendanceNote', 'saveAttendanceSheet', 'setStaffAttendance', 'markAllStaffAttendance', 'saveStaffAttendance', 'updateStaffNote', 'setAttTime', 'openAttendanceScanner', 'undoLastScan', 'addMonthlyHoliday', 'removeMonthlyHoliday', 'toggleWeeklyOff'],
         results: ['archiveCurrentResults', 'saveStudentMarks', 'addExamSubject', 'removeExamSubject', 'setMarksEntryMode', 'updateExamName', 'syncExamTitleFromControls'],
         routine: ['updateRoutineCell', 'publishNotice', 'deleteNotice'],
         fees: ['addFeeTypeQuick', 'saveFeeType', 'deleteFeeType'],
