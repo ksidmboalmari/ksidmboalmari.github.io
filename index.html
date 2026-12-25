@@ -1039,11 +1039,10 @@
 
                     <div id="att-view-inout" class="hidden space-y-3"><div class="bg-white p-3 rounded-2xl border border-slate-200 grid grid-cols-2 sm:grid-cols-3 gap-2.5 items-end"><label class="block text-xs font-bold text-slate-600">ধরন<select id="io-type" onchange="renderInOut()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"><option value="s">শিক্ষার্থী</option><option value="t">শিক্ষক-স্টাফ</option></select></label><label class="block text-xs font-bold text-slate-600">শ্রেণি<select id="io-class" onchange="renderInOut()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></select></label><label class="block text-xs font-bold text-slate-600">শাখা<select id="io-section" onchange="renderInOut()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></select></label><label class="block text-xs font-bold text-slate-600">শুরুর তারিখ<input type="date" id="io-from" onchange="renderInOut()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></label><label class="block text-xs font-bold text-slate-600">শেষ তারিখ<input type="date" id="io-to" onchange="renderInOut()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></label><div class="grid grid-cols-2 gap-2"><button type="button" onclick="printInOut()" class="bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm">প্রিন্ট</button><button type="button" onclick="csvInOut()" class="bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">CSV</button></div></div><div id="io-out" class="bg-white p-3 rounded-2xl border border-slate-200 overflow-x-auto"></div></div>
                     <div id="att-view-year" class="hidden bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
-<label class="block text-xs font-bold text-slate-600">বছর (ইংরেজিতে)<input type="number" id="ya-year" min="2020" max="2100" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm"></label>
-<button type="button" onclick="yaPrint('s')" class="w-full text-white font-bold py-2.5 rounded-xl text-sm bg-emerald-700">শিক্ষার্থী বার্ষিক হাজিরা প্রিন্ট</button>
-<button type="button" onclick="yaPrint('t')" class="w-full text-white font-bold py-2.5 rounded-xl text-sm bg-slate-800">শিক্ষক-স্টাফ বার্ষিক হাজিরা প্রিন্ট</button>
-<label class="flex gap-2 text-sm"><input type="checkbox" id="ya-extra"> ঐ বছরের নোটিশ ও রশিদও মুছুন</label>
-<button type="button" onclick="yaDelete()" class="w-full text-white font-bold py-2.5 rounded-xl text-sm bg-rose-700">ঐ বছরের হাজিরা ডিলিট</button></div>
+<label class="block text-xs font-bold text-slate-600">বছর (ইংরেজিতে)<input type="number" id="ann-year" min="2020" max="2100" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm"></label>
+<button type="button" onclick="annPrint('s')" class="w-full text-white font-bold py-2.5 rounded-xl text-sm bg-emerald-700">শিক্ষার্থী বার্ষিক হাজিরা প্রিন্ট</button>
+<button type="button" onclick="annPrint('t')" class="w-full text-white font-bold py-2.5 rounded-xl text-sm bg-slate-800">শিক্ষক-স্টাফ বার্ষিক হাজিরা প্রিন্ট</button>
+<button type="button" onclick="annDelete()" class="w-full text-white font-bold py-2.5 rounded-xl text-sm bg-rose-700">ঐ বছরের হাজিরা ডিলিট</button></div>
                     <!-- ===== Absent list ===== -->
                     <div id="att-view-absent" class="hidden space-y-3">
                         <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-2 sm:grid-cols-4 gap-2.5 items-end">
@@ -1092,6 +1091,7 @@
                 <!-- MODULE 5: FEES & ACCOUNTS (বেতন ও ফি কালেকশন) -->
                 <!-- ==================================================== -->
                 <section id="module-fees" class="app-module hidden space-y-6">
+<div data-super-only class="bg-white p-3 rounded-2xl border border-slate-200 flex flex-wrap gap-2 items-center text-sm"><b>বছরের রশিদ</b><input type="number" id="yr-r" placeholder="বছর" class="w-24 px-2 py-2 border border-slate-300 rounded-xl"><button type="button" onclick="yrDownload('r')" class="bg-emerald-700 text-white font-bold px-3 py-2 rounded-xl">ডাউনলোড</button><button type="button" onclick="yrDelete('r')" class="bg-rose-700 text-white font-bold px-3 py-2 rounded-xl">ডিলিট</button></div>
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                         <!-- Fee Collection Form -->
                         <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs h-fit">
@@ -1592,7 +1592,8 @@
                             </form>
                         </div>
 
-                        <div id="notices-full-list" class="lg:col-span-7 space-y-3"></div>
+                        <div class="lg:col-span-7 space-y-3"><div data-super-only class="bg-white p-3 rounded-2xl border border-slate-200 flex flex-wrap gap-2 items-center text-sm"><b>বছরের নোটিশ</b><input type="number" id="yr-n" placeholder="বছর" class="w-24 px-2 py-2 border border-slate-300 rounded-xl"><button type="button" onclick="yrDownload('n')" class="bg-emerald-700 text-white font-bold px-3 py-2 rounded-xl">ডাউনলোড</button><button type="button" onclick="yrDelete('n')" class="bg-rose-700 text-white font-bold px-3 py-2 rounded-xl">ডিলিট</button></div>
+<div id="notices-full-list" class="space-y-3"></div></div>
                     </div>
                 </section>
 
@@ -5912,9 +5913,9 @@
             }
 
             /* ================= বছর শেষ ================= */
-            const YA_HEAD = ['শ্রেণি/ধরন', 'শাখা', 'রোল/পদবি', 'নাম', 'উপস্থিত', 'অনুপস্থিত', 'ছুটি', 'মোট দিন', 'উপস্থিতি %'];
-            async function yaCollect() {
-                const y = elx('ya-year').value;
+            const ANN_HEAD = ['শ্রেণি/ধরন', 'শাখা', 'রোল/পদবি', 'নাম', 'উপস্থিত', 'অনুপস্থিত', 'ছুটি', 'মোট দিন', 'উপস্থিতি %'];
+            async function annCollect() {
+                const y = elx('ann-year').value;
                 if (!/^\d{4}$/.test(y)) { showToast('সঠিক বছর দিন।', 'error'); return null; }
                 try {
                     if (window.__attendanceStore) await window.__attendanceStore.ensureMonths(Array.from({ length: 12 }, (_, i) => `${y}-${attPad(i + 1)}`), true);
@@ -5940,37 +5941,65 @@
                 }).sort((a, b) => a.sort[0] - b.sort[0] || a.sort[1].localeCompare(b.sort[1], 'bn') || a.sort[2].localeCompare(b.sort[2], 'bn') || a.sort[3] - b.sort[3]).map(r => r.cells);
                 return { y, data, rows };
             }
-            function yaSave(name, text, type) {
+            function annSave(name, text, type) {
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(new Blob([text], { type }));
                 a.download = name; document.body.appendChild(a); a.click(); a.remove();
             }
-            async function yaPrint(kind) {
-                const r = await yaCollect();
+            async function annPrint(kind) {
+                const r = await annCollect();
                 if (!r) return;
                 const staff = kind === 't';
                 const rows = r.rows.filter(x => (x[0] === 'শিক্ষক-স্টাফ') === staff);
                 if (!rows.length) { showToast('এই বছরের কোনো হাজিরা পাওয়া যায়নি।', 'info'); return; }
                 const cells = (x, tag) => '<tr>' + x.map(c => `<${tag} class="border border-slate-300 px-1 py-0.5 text-left">${escA(String(c))}</${tag}>`).join('') + '</tr>';
-                openPrintModal('বার্ষিক হাজিরা', `<div class="p-4"><h1 class="text-center font-bold">${escA(db.schoolInfo.name)}</h1><p class="text-center text-xs mb-2">${staff ? 'শিক্ষক-স্টাফ' : 'শিক্ষার্থী'} বার্ষিক হাজিরা ${toBn(r.y)}</p><table class="w-full text-xs border-collapse">${cells(YA_HEAD, 'th')}${rows.map(x => cells(x, 'td')).join('')}</table></div>`);
+                openPrintModal('বার্ষিক হাজিরা', `<div class="p-4"><h1 class="text-center font-bold">${escA(db.schoolInfo.name)}</h1><p class="text-center text-xs mb-2">${staff ? 'শিক্ষক-স্টাফ' : 'শিক্ষার্থী'} বার্ষিক হাজিরা ${toBn(r.y)}</p><table class="w-full text-xs border-collapse">${cells(ANN_HEAD, 'th')}${rows.map(x => cells(x, 'td')).join('')}</table></div>`);
             }
-            async function yaDelete() {
-                const y = elx('ya-year').value;
+            async function annDelete() {
+                const y = elx('ann-year').value;
                 if (y >= todayLocal().slice(0, 4)) { showToast('বছর শেষ হওয়ার পরেই মুছতে পারবেন।', 'error'); return; }
-                const r = await yaCollect();
+                const r = await annCollect();
                 if (!r) return;
-                yaSave(`archive-${y}.json`, JSON.stringify(r.data), 'application/json');
+                annSave(`archive-${y}.json`, JSON.stringify(r.data), 'application/json');
                 if ((prompt(`${y} সালের ডাটা স্থায়ীভাবে মুছে যাবে। ব্যাকআপ ফাইল ডাউনলোড হয়েছে কিনা দেখে, প্রিন্ট নেওয়া থাকলে DELETE লিখুন।`) || '').trim().toUpperCase() !== 'DELETE') return;
                 const before = db.purgedYears || [];
                 db.purgedYears = [...new Set([...before, y])];
                 try { if (window.__attendanceStore) await window.__attendanceStore.purgeYear(y); }
                 catch (e) { db.purgedYears = before; showToast('ক্লাউড থেকে মোছা যায়নি। Firestore Rules-এ delete অনুমতি ও ইন্টারনেট দেখুন।', 'error'); return; }
                 [db.attendance, db.staffAttendance].forEach(o => Object.keys(o || {}).forEach(k => { if (k.startsWith(y + '-')) delete o[k]; }));
-                if (elx('ya-extra').checked) db.notices = db.notices.filter(n => !String(n.date).startsWith(y));
-                if (elx('ya-extra').checked) db.feeReceipts = db.feeReceipts.filter(r => !String(r.date).startsWith(y));
                 recordAuditLog(`${y} সালের আর্কাইভ করা ডাটা মুছে ফেলা হয়েছে`);
                 saveDatabase();
-                renderDashboard(); renderNoticesFullList();
+                renderDashboard();
+                showToast('মুছে ফেলা হয়েছে।', 'success');
+            }
+
+            function yrInfo(k) {
+                const y = elx('yr-' + k).value;
+                if (!/^\d{4}$/.test(y)) { showToast('বছর লিখুন, যেমন 2026', 'error'); return null; }
+                const list = (k === 'r' ? db.feeReceipts : db.notices).filter(x => String(x.date).startsWith(y));
+                if (!list.length) { showToast('এই বছরের কিছু পাওয়া যায়নি।', 'info'); return null; }
+                return { y, list };
+            }
+            function yrDownload(k) {
+                const d = yrInfo(k);
+                if (!d) return false;
+                const rows = k === 'r'
+                    ? [['রশিদ নং', 'তারিখ', 'শিক্ষার্থী', 'শ্রেণি', 'রোল', 'ফি', 'মাস', 'টাকা'], ...d.list.map(r => { const st = [...(db.alumni || []), ...db.students].find(x => x.id === r.studentId) || {}; return [r.id, r.date, st.nameBn || r.studentId, st.className || '', st.roll || '', r.type || '', r.month || '', r.amount]; })]
+                    : [['তারিখ', 'শিরোনাম', 'বিবরণ'], ...d.list.map(n => [n.date, n.title, n.body || ''])];
+                const csv = '\ufeff' + rows.map(x => x.map(c => `"${String(c).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`).join(',')).join('\r\n');
+                annSave(`${k === 'r' ? 'receipts' : 'notices'}-${d.y}.csv`, csv, 'text/csv;charset=utf-8');
+                return true;
+            }
+            function yrDelete(k) {
+                const d = yrInfo(k);
+                if (!d || !yrDownload(k)) return;
+                const what = k === 'r' ? 'রশিদ (আয়ের হিসাব কমবে, বকেয়া আবার দেখাতে পারে)' : 'নোটিশ';
+                if ((prompt(`${d.y} সালের ${d.list.length}টি ${what} মুছে যাবে। ডাউনলোড দেখে নিয়ে DELETE লিখুন।`) || '').trim().toUpperCase() !== 'DELETE') return;
+                const keep = x => !String(x.date).startsWith(d.y);
+                if (k === 'r') { db.feeReceipts = db.feeReceipts.filter(keep); renderFeesModule(); }
+                else { db.notices = db.notices.filter(keep); renderNoticesFullList(); }
+                recordAuditLog(`${d.y} সালের ${d.list.length}টি রেকর্ড মুছে ফেলা হয়েছে`);
+                saveDatabase(); renderDashboard();
                 showToast('মুছে ফেলা হয়েছে।', 'success');
             }
 
@@ -5989,7 +6018,7 @@
                 if (tab === 'absent') initAbsentList();
                 if (tab === 'staff') loadStaffSheet();
                 if (tab === 'inout') initInOut();
-                if (tab === 'year' && !elx('ya-year').value) elx('ya-year').value = todayLocal().slice(0, 4);
+                if (tab === 'year' && !elx('ann-year').value) elx('ann-year').value = todayLocal().slice(0, 4);
             }
 
             /* ================= মাসিক রিপোর্ট ================= */
@@ -8859,7 +8888,7 @@
             window.saveTeacher = saveTeacher;
             window.deleteTeacher = deleteTeacher;
             window.loadAttendanceSheet = loadAttendanceSheet;
-            window.setAttTime = setAttTime; window.yaPrint = yaPrint; window.yaDelete = yaDelete; window.renderInOut = renderInOut; window.printInOut = printInOut; window.csvInOut = csvInOut;
+            window.setAttTime = setAttTime; window.annPrint = annPrint; window.annDelete = annDelete; window.yrDownload = yrDownload; window.yrDelete = yrDelete; window.renderInOut = renderInOut; window.printInOut = printInOut; window.csvInOut = csvInOut;
             window.setStudentAttendance = setStudentAttendance;
             window.markAllAttendance = markAllAttendance;
             window.updateAttendanceNote = updateAttendanceNote;
