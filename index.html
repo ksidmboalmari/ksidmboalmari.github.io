@@ -1040,8 +1040,10 @@
                     <div id="att-view-inout" class="hidden space-y-3"><div class="bg-white p-3 rounded-2xl border border-slate-200 grid grid-cols-2 sm:grid-cols-3 gap-2.5 items-end"><label class="block text-xs font-bold text-slate-600">ধরন<select id="io-type" onchange="renderInOut()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"><option value="s">শিক্ষার্থী</option><option value="t">শিক্ষক-স্টাফ</option></select></label><label class="block text-xs font-bold text-slate-600">শ্রেণি<select id="io-class" onchange="renderInOut()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></select></label><label class="block text-xs font-bold text-slate-600">শাখা<select id="io-section" onchange="renderInOut()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></select></label><label class="block text-xs font-bold text-slate-600">শুরুর তারিখ<input type="date" id="io-from" onchange="renderInOut()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></label><label class="block text-xs font-bold text-slate-600">শেষ তারিখ<input type="date" id="io-to" onchange="renderInOut()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></label><div class="grid grid-cols-2 gap-2"><button type="button" onclick="printInOut()" class="bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm">প্রিন্ট</button><button type="button" onclick="csvInOut()" class="bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">CSV</button></div></div><div id="io-out" class="bg-white p-3 rounded-2xl border border-slate-200 overflow-x-auto"></div></div>
                     <div id="att-view-year" class="hidden bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
 <label class="block text-xs font-bold text-slate-600">বছর (ইংরেজিতে)<input type="number" id="ann-year" min="2020" max="2100" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm"></label>
-<button type="button" onclick="annPrint('s')" class="w-full text-white font-bold py-2.5 rounded-xl text-sm bg-emerald-700">শিক্ষার্থী বার্ষিক হাজিরা প্রিন্ট</button>
-<button type="button" onclick="annPrint('t')" class="w-full text-white font-bold py-2.5 rounded-xl text-sm bg-slate-800">শিক্ষক-স্টাফ বার্ষিক হাজিরা প্রিন্ট</button>
+<label class="block text-xs font-bold text-slate-600">শ্রেণি<select id="ann-class" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm"></select></label>
+<label class="block text-xs font-bold text-slate-600">শাখা<select id="ann-section" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm"></select></label>
+<button type="button" onclick="annPrint('s')" class="w-full text-white font-bold py-2.5 rounded-xl text-sm bg-emerald-700">শিক্ষার্থী ১২ মাসের হাজিরা (প্রিন্ট / ডাউনলোড)</button>
+<button type="button" onclick="annPrint('t')" class="w-full text-white font-bold py-2.5 rounded-xl text-sm bg-slate-800">শিক্ষক-স্টাফ ১২ মাসের হাজিরা (প্রিন্ট / ডাউনলোড)</button>
 <button type="button" onclick="annDelete()" class="w-full text-white font-bold py-2.5 rounded-xl text-sm bg-rose-700">ঐ বছরের হাজিরা ডিলিট</button></div>
                     <!-- ===== Absent list ===== -->
                     <div id="att-view-absent" class="hidden space-y-3">
@@ -5949,11 +5951,23 @@
             async function annPrint(kind) {
                 const r = await annCollect();
                 if (!r) return;
-                const staff = kind === 't';
-                const rows = r.rows.filter(x => (x[0] === 'শিক্ষক-স্টাফ') === staff);
-                if (!rows.length) { showToast('এই বছরের কোনো হাজিরা পাওয়া যায়নি।', 'info'); return; }
-                const cells = (x, tag) => '<tr>' + x.map(c => `<${tag} class="border border-slate-300 px-1 py-0.5 text-left">${escA(String(c))}</${tag}>`).join('') + '</tr>';
-                openPrintModal('বার্ষিক হাজিরা', `<div class="p-4"><h1 class="text-center font-bold">${escA(db.schoolInfo.name)}</h1><p class="text-center text-xs mb-2">${staff ? 'শিক্ষক-স্টাফ' : 'শিক্ষার্থী'} বার্ষিক হাজিরা ${toBn(r.y)}</p><table class="w-full text-xs border-collapse">${cells(ANN_HEAD, 'th')}${rows.map(x => cells(x, 'td')).join('')}</table></div>`);
+                const months = Array.from({ length: 12 }, (_, i) => `${r.y}-${attPad(i + 1)}`);
+                const pages = [];
+                if (kind === 't') {
+                    const info = db.schoolInfo;
+                    months.filter(m => Object.keys(r.data.staffAttendance).some(k => k.startsWith(m))).forEach(m => {
+                        pages.push(`<div class="p-4"><div class="text-center mb-3"><h1 class="text-lg font-bold">${escA(info.name)}</h1><p class="text-xs font-bold">শিক্ষক-স্টাফ মাসিক হাজিরা — ${attMonthTitle(m)}</p></div>${staffMonthlyHTML(m, true)}</div>`);
+                    });
+                } else {
+                    const sec = elx('ann-section').value, chosen = elx('ann-class').value;
+                    const classes = chosen === '*' ? [...new Set(db.students.map(st => st.className))] : [chosen];
+                    classes.filter(c => db.students.some(st => st.className === c && (sec === 'all' || st.section === sec))).forEach(c => {
+                        months.filter(m => Object.keys(r.data.attendance).some(k => k.startsWith(m) && k.split('_')[1] === c && (sec === 'all' || k.split('_')[2] === sec)))
+                            .forEach(m => pages.push(monthlyPrintPage(c, sec, m, false)));
+                    });
+                }
+                if (!pages.length) { showToast('এই বছরের কোনো হাজিরা পাওয়া যায়নি।', 'info'); return; }
+                openPrintModal(`বার্ষিক হাজিরা ${toBn(r.y)}`, pages.map((h, i) => i < pages.length - 1 ? `<div style="break-after:page;page-break-after:always">${h}</div>` : h).join(''));
             }
             async function annDelete() {
                 const y = elx('ann-year').value;
@@ -6018,6 +6032,12 @@
                 if (tab === 'absent') initAbsentList();
                 if (tab === 'staff') loadStaffSheet();
                 if (tab === 'inout') initInOut();
+                if (tab === 'year' && !elx('ann-class').options.length) {
+                    const uniq = k => [...new Set(db.students.map(st => st[k]).filter(Boolean))];
+                    const opt = v => `<option value="${escA(v)}">${escA(v)}</option>`;
+                    elx('ann-class').innerHTML = '<option value="*">সব শ্রেণি</option>' + uniq('className').map(opt).join('');
+                    elx('ann-section').innerHTML = '<option value="all">সব শাখা</option>' + uniq('section').map(opt).join('');
+                }
                 if (tab === 'year' && !elx('ann-year').value) elx('ann-year').value = todayLocal().slice(0, 4);
             }
 
