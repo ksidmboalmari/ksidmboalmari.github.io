@@ -6654,6 +6654,8 @@
                     scanFeedback('এই কোডটি কোনো শিক্ষার্থী বা শিক্ষক-স্টাফের নয়: ' + escA(text.slice(0, 30)), false);
                     return;
                 }
+                const today = todayLocal(), off = attHolidays()[today] || (attWeeklyOff().includes(new Date().getDay()) ? 'সাপ্তাহিক ছুটি' : '');
+                if (off) { elx('scan-preview').classList.add('hidden'); scanFeedback(`আজ ছুটি (${escA(off)}) — হাজিরা নেওয়া হচ্ছে না`, false); return; }
                 const before = scanTodayStatus(target);
                 flushAttendanceDraft(); flushStaffDraft();
                 if (target.kind === 'staff') scanStaffCode(target.obj.id); else scanStudentCode(target.obj);
