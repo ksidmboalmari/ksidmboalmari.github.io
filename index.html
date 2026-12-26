@@ -4672,14 +4672,14 @@
                 document.getElementById('promo-list').innerHTML = list.length ? list.map(s => {
                     const r = ranked[s.id], has = promoHasMarks(s.id);
                     const passed = has && r && r.status === 'পাশ';
-                    const checked = anyMarks ? (!has || passed) : true;
+                    const checked = passed;
                     const badge = !has ? '<span class="text-[11px] font-semibold text-slate-500">নম্বর নেই</span>' : passed ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800">উত্তীর্ণ</span>' : '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-700">অনুত্তীর্ণ</span>';
-                    return `<tr class="hover:bg-purple-50/40"><td class="py-1.5 px-3 text-center"><input type="checkbox" class="promo-chk w-4 h-4 accent-purple-700" data-id="${s.id}" data-pass="${passed ? 1 : 0}" data-has="${has ? 1 : 0}" ${checked ? 'checked' : ''} onchange="promoUpdateSummary()"></td><td class="py-1.5 px-2 text-center font-bold">${toBn(s.roll)}</td><td class="py-1.5 px-3 font-semibold">${escA(s.nameBn)}</td><td class="py-1.5 px-2">${escA(s.section)}</td><td class="py-1.5 px-2 text-center">${has && r ? toBn(r.gpa.toFixed(2)) : '-'}</td><td class="py-1.5 px-3 text-center">${badge}</td></tr>`;
+                    return `<tr class="hover:bg-purple-50/40"><td class="py-1.5 px-3 text-center"><input type="checkbox" class="promo-chk w-4 h-4 accent-purple-700" data-id="${s.id}" data-pass="${passed ? 1 : 0}" data-has="${has ? 1 : 0}" ${checked ? 'checked' : from === '১০ম' ? '' : 'disabled title="পাশ না করলে প্রমোশন হবে না"'} onchange="promoUpdateSummary()"></td><td class="py-1.5 px-2 text-center font-bold">${toBn(s.roll)}</td><td class="py-1.5 px-3 font-semibold">${escA(s.nameBn)}</td><td class="py-1.5 px-2">${escA(s.section)}</td><td class="py-1.5 px-2 text-center">${has && r ? toBn(r.gpa.toFixed(2)) : '-'}</td><td class="py-1.5 px-3 text-center">${badge}</td></tr>`;
                 }).join('') : '<tr><td colspan="6" class="py-8 text-center text-slate-400">এই শ্রেণিতে কোনো শিক্ষার্থী নেই।</td></tr>';
                 promoUpdateSummary();
             }
             function promoChecked() { return Array.from(document.querySelectorAll('.promo-chk:checked')).map(c => c.dataset.id); }
-            function promoSelectAll(on) { document.querySelectorAll('.promo-chk').forEach(c => { c.checked = on; }); promoUpdateSummary(); }
+            function promoSelectAll(on) { document.querySelectorAll('.promo-chk').forEach(c => { c.checked = on && !c.disabled; }); promoUpdateSummary(); }
             function promoSelectPassed() { document.querySelectorAll('.promo-chk').forEach(c => { c.checked = c.dataset.has === '0' || c.dataset.pass === '1'; }); promoUpdateSummary(); }
             function promoUpdateSummary() {
                 const from = document.getElementById('promo-from').value, to = document.getElementById('promo-to').value;
@@ -4714,7 +4714,7 @@
                 const from = document.getElementById('promo-from').value, to = document.getElementById('promo-to').value;
                 const targetSec = document.getElementById('promo-target-sec').value, mode = document.getElementById('promo-roll-mode').value;
                 const ids = new Set(promoChecked());
-                const movers = db.students.filter(s => ids.has(s.id));
+                const movers = db.students.filter(s => ids.has(s.id) && promoHasMarks(s.id) && evaluateStudentMarks(s.id).status === 'পাশ');
                 if (!movers.length || from === to) return;
                 // 1) keep a copy of the result before marks are cleared
                 let archived = false;
@@ -5108,7 +5108,7 @@
                         <div style="position:relative; ${info.logo ? 'padding-left:10.5mm; padding-right:2mm;' : ''}" class="bg-gradient-to-r from-emerald-900 to-teal-800 text-white px-1.5 py-1.5 text-center shrink-0">
                             ${info.logo ? logoHTML(8, 'position:absolute; left:1.5mm; top:50%; transform:translateY(-50%); background:#fff; border-radius:50%; padding:0.4mm; box-sizing:border-box;') : ''}
                             <h2 class="font-bold text-[10px] leading-tight truncate">${info.name}</h2>
-                            <p class="text-[7.5px] text-emerald-100 leading-tight truncate">${info.address} | EIIN: ${info.eiin}</p>
+                            <p class="text-[7.5px] text-emerald-100 leading-tight truncate">${info.address}</p><p class="text-[8px] font-bold text-white leading-tight">EIIN: ${info.eiin}</p>
                             <div style="display:inline-flex; align-items:center; justify-content:center; line-height:1.6; padding:0.3mm 2.6mm 0.5mm;" class="mt-0.5 bg-amber-400 text-emerald-950 text-[7.5px] font-bold rounded-full whitespace-nowrap">
                                 শিক্ষার্থী পরিচয়পত্র
                             </div>
@@ -5162,7 +5162,7 @@
                         <div style="position:relative; ${info.logo ? 'padding-left:10.5mm; padding-right:2mm;' : ''}" class="bg-gradient-to-r from-emerald-900 to-teal-800 text-white px-1.5 py-1.5 text-center shrink-0">
                             ${info.logo ? logoHTML(8, 'position:absolute; left:1.5mm; top:50%; transform:translateY(-50%); background:#fff; border-radius:50%; padding:0.4mm; box-sizing:border-box;') : ''}
                             <h2 class="font-bold text-[10px] leading-tight truncate">${info.name}</h2>
-                            <p class="text-[7.5px] text-emerald-100 leading-tight truncate">${info.address} | EIIN: ${info.eiin}</p>
+                            <p class="text-[7.5px] text-emerald-100 leading-tight truncate">${info.address}</p><p class="text-[8px] font-bold text-white leading-tight">EIIN: ${info.eiin}</p>
                             <div style="display:inline-flex; align-items:center; justify-content:center; line-height:1.6; padding:0.3mm 2.6mm 0.5mm;" class="mt-0.5 bg-amber-400 text-emerald-950 text-[7.5px] font-bold rounded-full whitespace-nowrap">শিক্ষক / স্টাফ পরিচয়পত্র</div>
                         </div>
                         <div class="px-2 py-1 text-center flex-1 flex flex-col justify-between min-h-0">
