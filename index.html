@@ -4316,7 +4316,7 @@
                 const collected = db.feeReceipts.reduce((sum, r) => sum + Number(r.amount || 0), 0);
                 // বকেয়া লিস্টের একই হিসাব (চলতি মাস)
                 let due = 0;
-                try { due = computeFeeDues('all', 'all', FEE_MONTHS[new Date().getMonth()]).rows.reduce((a, r) => a + r.total, 0); } catch (e) { setTimeout(renderDashboard, 300); }
+                try { due = computeFeeDues('all', 'all', FEE_MONTHS[new Date().getMonth()]).rows.reduce((a, r) => a + r.total, 0); } catch (e) { console.error(e); }
                 document.getElementById('dash-fee-collected').textContent = `৳ ${toBn(collected)}`;
                 document.getElementById('dash-fee-due').textContent = `৳ ${toBn(due)}`;
 
@@ -4377,10 +4377,11 @@
                 const secFilter = document.getElementById('st-filter-section')?.value || 'all';
 
                 const filtered = db.students.filter(s => {
-                    const matchQ = s.nameBn.toLowerCase().includes(q) ||
+                    if (!s) return false;
+                    const matchQ = String(s.nameBn || '').toLowerCase().includes(q) ||
                                    (s.nameEn && s.nameEn.toLowerCase().includes(q)) ||
-                                   s.code.toLowerCase().includes(q) ||
-                                   s.roll.toString().includes(q) ||
+                                   String(s.code || '').toLowerCase().includes(q) ||
+                                   String(s.roll ?? '').includes(q) ||
                                    toBn(s.roll).includes(q);
                     const matchCls = clsFilter === 'all' || s.className === clsFilter;
                     const matchSec = secFilter === 'all' || s.section === secFilter;
