@@ -1181,6 +1181,10 @@
                                     <span class="text-lg font-bold text-emerald-800" id="fee-total-preview">৳ ৫০০</span>
                                 </div>
 
+                                <label class="block text-xs font-bold text-slate-700">মওকুফ (৳)<input type="number" id="fee-waive" min="0" value="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm"></label>
+                                <label class="block text-xs font-bold text-slate-700">মন্তব্য (মওকুফ / বাকির কারণ)<input type="text" id="fee-note" maxlength="100" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm"></label>
+                                <p class="text-[11px] text-slate-500">কম টাকা নিলে ফি-এর ঘরে যত পেলেন তত লিখুন, বাকি অংশ নিজে থেকে বকেয়া থাকবে।</p>
+
                                 <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl shadow transition flex items-center justify-center gap-2">
                                     <i class="fas fa-check-circle"></i> নির্বাচিত ফি জমা নিন ও রশিদ তৈরি করুন
                                 </button>
@@ -4310,8 +4314,9 @@
                 }
 
                 const collected = db.feeReceipts.reduce((sum, r) => sum + Number(r.amount || 0), 0);
-                const expectedTotal = totalStudents * 500;
-                const due = Math.max(0, expectedTotal - collected);
+                // বকেয়া লিস্টের একই হিসাব (চলতি মাস)
+                let due = 0;
+                try { due = computeFeeDues('all', 'all', FEE_MONTHS[new Date().getMonth()]).rows.reduce((a, r) => a + r.total, 0); } catch (e) { setTimeout(renderDashboard, 300); }
                 document.getElementById('dash-fee-collected').textContent = `৳ ${toBn(collected)}`;
                 document.getElementById('dash-fee-due').textContent = `৳ ${toBn(due)}`;
 
@@ -5889,7 +5894,7 @@
                         const st = attStatusOf(e, p.id);
                         if (!st) return;
                         const t = (st === 'present' && e.t && e.t[p.id]) || ['', ''];
-                        ioRows.push([toBn(date), staff ? (p.designation || '') : toBn(p.roll), staff ? p.name : p.nameBn, { present: 'উপস্থিত', absent: 'অনুপস্থিত', leave: 'ছুটি' }[st], t[0] ? toBn(t[0]) : '—', t[1] ? toBn(t[1]) : '—', ioDuration(t[0], t[1])]);
+                        ioRows.push([toBn(date), staff ? (p.designation || '') : toBn(p.roll), staff ? p.name : p.nameBn, { present: 'উপস্থিত', absent: 'অনুপস্থিত', leave: 'ছুটি' }[st], time12(t[0]), time12(t[1]), ioDuration(t[0], t[1])]);
                     });
                 });
                 out.innerHTML = ioRows.length ? ioTable() : 'এই সময়ে কোনো হাজিরা পাওয়া যায়নি।';
@@ -6532,6 +6537,11 @@
                 if (staff) { staffDirty = true; commitStaff(false); } else { attDirty = true; commitAttendance(false); }
             }
             // প্রথম স্ক্যান = ইন; অন্তত ১০ মিনিট পরের স্ক্যান = আউট
+            function time12(v) {
+                if (!v) return '—';
+                const h = Number(v.slice(0, 2));
+                return `${toBn(h % 12 || 12)}:${toBn(v.slice(3))} ${h < 12 ? 'AM' : 'PM'}`;
+            }
             function scanStamp(e, id) {
                 const now = new Date(), hm = attPad(now.getHours()) + ':' + attPad(now.getMinutes());
                 const old = e.t && e.t[id] ? e.t[id].slice() : null;
@@ -6539,8 +6549,8 @@
                 const t = present && old ? old.slice() : ['', ''];
                 const mins = v => Number(v.slice(0, 2)) * 60 + Number(v.slice(3));
                 let label = '';
-                if (!t[0]) { t[0] = hm; label = 'ইন ' + toBn(hm); }
-                else if (!t[1] && mins(hm) - mins(t[0]) >= 10) { t[1] = hm; label = 'আউট ' + toBn(hm); }
+                if (!t[0]) { t[0] = hm; label = 'ইন ' + time12(hm); }
+                else if (!t[1] && mins(hm) - mins(t[0]) >= 10) { t[1] = hm; label = 'আউট ' + time12(hm); }
                 scanStampInfo = { label, old, changed: !!label };
                 if (label) { (e.t = e.t || {})[id] = t; e.u = Date.now(); }
                 return !!label;
@@ -7036,7 +7046,7 @@
                     const cat = chk.getAttribute('data-cat');
                     const amtInput = document.querySelector(`.fee-cat-amount[data-cat-amt="${cat}"]`);
                     const amt = Number(amtInput ? amtInput.value : 0) || 0;
-                    if (amt > 0) {
+                    if (amt > 0 || Number(document.getElementById('fee-waive').value) > 0) {
                         selectedItems.push({
                             type: cat,
                             otherLabel: cat === 'অন্যান্য' ? otherLabel : '',
@@ -7046,7 +7056,24 @@
                     }
                 });
 
-                if (selectedItems.length === 0 || totalAmount <= 0) {
+                const waive = Math.max(0, Number(document.getElementById('fee-waive').value) || 0);
+                // প্রতিটি ফি-র আগের বাকি থেকে মওকুফ ও নতুন বাকি হিসাব
+                const sid = document.getElementById('fee-student-select').value, mon = document.getElementById('fee-month').value;
+                const stu = db.students.find(x => x.id === sid);
+                let toWaive = waive, left = 0;
+                selectedItems.forEach(it => {
+                    const t = ensureFeeTypes().find(x => x.name === it.type);
+                    const base = t && stu && it.type !== 'অন্যান্য' ? Number(feeAmountFor(t, stu.className)) || 0 : 0;
+                    if (!base) return;
+                    let done = 0;
+                    db.feeReceipts.filter(r => r.studentId === sid && (!t.monthly || r.month === mon)).forEach(r => (r.items || [{ type: r.type, amount: r.amount }]).forEach(x => { if (x.type === it.type) done += Number(x.amount || 0) + Number(x.waive || 0); }));
+                    const rest = Math.max(0, base - done - it.amount);
+                    const w = Math.min(rest, toWaive);
+                    if (w) { it.waive = w; toWaive -= w; }
+                    left += rest - w;
+                });
+                if (toWaive > 0) { showToast('মওকুফের টাকা বাকির চেয়ে বেশি হতে পারে না।', 'error'); return; }
+                if (selectedItems.length === 0 || (totalAmount <= 0 && waive <= 0)) {
                     showToast('নির্বাচিত ফি-এর টাকার পরিমাণ ০-এর বেশি হতে হবে!', 'error');
                     return;
                 }
@@ -7060,11 +7087,14 @@
                     items: selectedItems,
                     month: document.getElementById('fee-month').value,
                     amount: totalAmount,
+                    waive, left,
+                    note: document.getElementById('fee-note').value.trim(),
                     date: document.getElementById('fee-date').value
                 };
                 db.feeReceipts.push(receipt);
+                document.getElementById('fee-waive').value = 0; document.getElementById('fee-note').value = '';
                 const summaryDesc = selectedItems.map(it => it.type === 'অন্যান্য' && it.otherLabel ? `${it.type} (${it.otherLabel})` : it.type).join(', ');
-                recordAuditLog(`ফি আদায় ও রশিদ ইস্যু (${receipt.id}): ৳${toBn(receipt.amount)} [${summaryDesc}]`);
+                recordAuditLog(`ফি আদায় ও রশিদ ইস্যু (${receipt.id}): ৳${toBn(receipt.amount)} [${summaryDesc}]${waive ? ` মওকুফ ৳${toBn(waive)}` : ''}`);
                 saveDatabase();
                 if (document.getElementById('fee-other-label')) document.getElementById('fee-other-label').value = '';
                 renderFeesModule();
@@ -7148,6 +7178,7 @@
                                             <td colspan="2" class="border border-slate-400 py-1 px-2 text-right">সর্বমোট আদায়:</td>
                                             <td class="border border-slate-400 py-1 px-2 text-right text-emerald-900">৳ ${toBn(r.amount)}/-</td>
                                         </tr>
+                                        ${r.waive || r.left || r.note ? `<tr class="font-bold"><td colspan="3" class="border border-slate-400 py-1 px-2 text-right">মওকুফ: ৳ ${toBn(r.waive || 0)} | বাকি: ৳ ${toBn(r.left || 0)}${r.note ? ' | ' + escA(r.note) : ''}</td></tr>` : ''}
                                     </tbody>
                                 </table>
                             </div>
@@ -7789,7 +7820,7 @@
                     items.forEach(it => {
                         const sp = (paid[r.studentId] = paid[r.studentId] || {});
                         const tp = (sp[it.type] = sp[it.type] || { all: 0, m: {} });
-                        const a = Number(it.amount) || 0;
+                        const a = (Number(it.amount) || 0) + (Number(it.waive) || 0);
                         tp.all += a;
                         tp.m[r.month] = (tp.m[r.month] || 0) + a;
                     });
