@@ -4678,9 +4678,9 @@
                 }).join('') : '<tr><td colspan="6" class="py-8 text-center text-slate-400">এই শ্রেণিতে কোনো শিক্ষার্থী নেই।</td></tr>';
                 promoUpdateSummary();
             }
-            function promoChecked() { return Array.from(document.querySelectorAll('.promo-chk:checked')).map(c => c.dataset.id); }
+            function promoChecked() { return Array.from(document.querySelectorAll('.promo-chk:checked:not(:disabled)')).map(c => c.dataset.id); }
             function promoSelectAll(on) { document.querySelectorAll('.promo-chk').forEach(c => { c.checked = on && !c.disabled; }); promoUpdateSummary(); }
-            function promoSelectPassed() { document.querySelectorAll('.promo-chk').forEach(c => { c.checked = c.dataset.has === '0' || c.dataset.pass === '1'; }); promoUpdateSummary(); }
+            function promoSelectPassed() { document.querySelectorAll('.promo-chk').forEach(c => { c.checked = c.dataset.pass === '1'; }); promoUpdateSummary(); }
             function promoUpdateSummary() {
                 const from = document.getElementById('promo-from').value, to = document.getElementById('promo-to').value;
                 const n = promoChecked().length, total = document.querySelectorAll('.promo-chk').length;
